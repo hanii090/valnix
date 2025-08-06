@@ -34,7 +34,7 @@ export default clerkMiddleware((auth, req) => {
 
   // Protect all non-public routes
   if (!isPublicRoute(req) || isProtectedRoute(req)) {
-    auth().protect()
+    auth.protect()
   }
 })
 
