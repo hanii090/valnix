@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { requireAdmin } from '@/lib/admin'
 
 export default async function AdminPage() {
-  const user = await requireAdmin()
+  await requireAdmin()
 
   return (
     <>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase'
@@ -13,8 +14,9 @@ export async function POST(req: NextRequest) {
 
   try {
     event = stripe.webhooks.constructEvent(body, sig, webhookSecret)
-  } catch (err: any) {
-    console.error('Webhook signature verification failed:', err.message)
+  } catch (err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : 'Unknown error'
+    console.error('Webhook signature verification failed:', errorMessage)
     return NextResponse.json(
       { error: 'Webhook signature verification failed' },
       { status: 400 }
@@ -58,24 +60,27 @@ export async function POST(req: NextRequest) {
 }
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  const customerId = session.customer as string
+  console.log('Processing checkout completed:', session.id)
+  
   const subscriptionId = session.subscription as string
   
-  if (!customerId || !subscriptionId) return
+  if (!subscriptionId) {
+    console.log('No subscription found in session')
+    return
+  }
 
-  // Get the subscription details
+  // Get the subscription to extract plan details
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)
-  const priceId = subscription.items.data[0]?.price.id
+  if (!subscription.items.data[0]?.price?.metadata?.planName) {
+    console.error('No plan name found in subscription metadata')
+    return
+  }
 
-  // Map price ID to plan name
-  const planName = getPlanNameFromPriceId(priceId)
-  
-  // Get user ID from customer metadata
-  const customer = await stripe.customers.retrieve(customerId)
-  const userId = (customer as Stripe.Customer).metadata?.user_id
+  const planName = subscription.items.data[0].price.metadata.planName
+  const userId = session.metadata?.user_id
 
   if (!userId) {
-    console.error('No user ID found in customer metadata')
+    console.error('No user ID found in session metadata')
     return
   }
 
@@ -86,7 +91,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       user_id: userId,
       plan_name: planName,
       stripe_id: subscriptionId,
-      renew_at: new Date(subscription.current_period_end * 1000).toISOString(),
+      renew_at: new Date((subscription as any).current_period_end * 1000).toISOString(),
     })
 
   if (error) {
@@ -97,7 +102,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 }
 
 async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
-  const subscriptionId = invoice.subscription as string
+  const subscriptionId = (invoice as any).subscription as string
   
   if (!subscriptionId) return
 
@@ -112,7 +117,7 @@ async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
   const { error } = await supabaseAdmin
     .from('subscription')
     .update({
-      renew_at: new Date(subscription.current_period_end * 1000).toISOString(),
+      renew_at: new Date((subscription as any).current_period_end * 1000).toISOString(),
     })
     .eq('user_id', userId)
 
@@ -122,7 +127,7 @@ async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
 }
 
 async function handlePaymentFailed(invoice: Stripe.Invoice) {
-  const subscriptionId = invoice.subscription as string
+  const subscriptionId = (invoice as any).subscription as string
   
   if (!subscriptionId) return
 
@@ -189,7 +194,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     .from('subscription')
     .update({
       plan_name: planName,
-      renew_at: new Date(subscription.current_period_end * 1000).toISOString(),
+      renew_at: new Date((subscription as any).current_period_end * 1000).toISOString(),
     })
     .eq('user_id', userId)
 

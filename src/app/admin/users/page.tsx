@@ -3,11 +3,10 @@ import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ArrowLeft, Users, TrendingUp } from 'lucide-react'
+import { ArrowLeft, MoreHorizontal } from 'lucide-react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { requireAdmin } from '@/lib/admin'
-const ADMIN_USER_ID = 'user_2qxxxxxxx' // Replace with your actual Clerk user ID
 
 async function getUsers() {
   const { data: users, error } = await supabase
@@ -51,7 +50,7 @@ async function getUserStats() {
 }
 
 export default async function AdminUsersPage() {
-  const user = await requireAdmin()
+  await requireAdmin()
 
   const users = await getUsers()
   const stats = await getUserStats()

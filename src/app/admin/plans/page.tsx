@@ -53,7 +53,7 @@ async function getPlanStats() {
 }
 
 export default async function AdminPlansPage() {
-  const user = await requireAdmin()
+  await requireAdmin()
 
   const plans = await getPublicPlans()
   const stats = await getPlanStats()

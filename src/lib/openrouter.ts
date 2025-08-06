@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import OpenAI from 'openai'
 
-const openai = new OpenAI({
-  baseURL: 'https://openrouter.ai/api/v1',
-  apiKey: process.env.OPENROUTER_API_KEY!,
-})
+// OpenRouter API configuration
+const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY!
 
 export interface AIToolConfig {
   name: string
@@ -17,40 +15,86 @@ export const AI_TOOLS: Record<string, AIToolConfig> = {
   'competitor-analysis': {
     name: 'Competitor Analysis',
     model: 'anthropic/claude-3.5-sonnet',
-    systemPrompt: `You are an expert business analyst specializing in competitive intelligence. Provide comprehensive competitor analysis with actionable insights.`,
-    userPromptTemplate: `# Tool: Competitor Analysis
+    systemPrompt: `You are an expert business analyst and competitive intelligence specialist with over 15 years of experience helping startups and enterprises understand their competitive landscape. Your analysis should be thorough, actionable, and strategic.`,
+    userPromptTemplate: `# Comprehensive Competitor Analysis
+
 ## Business Idea:
 {userInput}
 
 ## Instructions:
-Analyze the competitive landscape for this business idea. Respond in well-structured Markdown format with the following sections:
+Conduct a comprehensive competitive landscape analysis. Structure your response in well-formatted Markdown with the following sections:
 
-### Real Competitors
-- List 5-7 direct and indirect competitors
-- Include company logos (use placeholder URLs) and links
-- Brief description of each competitor
+### 🔍 Executive Summary
+- Brief overview of the competitive landscape
+- Key market insights in 2-3 bullet points
+- Primary competitive threats and opportunities
 
-### SWOT Analysis
-Create a detailed SWOT table comparing the proposed business with key competitors:
+### 🏢 Direct Competitors (Top 5-7)
+For each competitor, provide:
+- **Company Name** (with estimated founding year)
+- **Brief Description** (1-2 sentences)
+- **Market Position** (market leader, challenger, niche player)
+- **Key Strengths** (2-3 points)
+- **Potential Weaknesses** (2-3 points)
+- **Estimated Revenue/Funding** (if publicly available)
 
-| Strengths | Weaknesses | Opportunities | Threats |
-|-----------|------------|---------------|---------|
-| [Details] | [Details]  | [Details]     | [Details] |
+### 🔄 Indirect Competitors & Alternatives
+- List 3-5 indirect competitors or alternative solutions
+- Brief explanation of how they solve similar problems differently
 
-### Pricing Models
-- Analyze competitor pricing strategies
-- Compare different pricing tiers
-- Identify pricing gaps and opportunities
+### 📊 Competitive Positioning Matrix
 
-### Market Map
-- Position competitors on a market map
-- Identify white space opportunities
-- Suggest positioning strategy
+| Competitor | Market Share | Price Point | Feature Completeness | Customer Satisfaction | Innovation Level |
+|------------|--------------|-------------|---------------------|---------------------|------------------|
+| [Competitor 1] | High/Med/Low | High/Med/Low | High/Med/Low | High/Med/Low | High/Med/Low |
+| [Competitor 2] | High/Med/Low | High/Med/Low | High/Med/Low | High/Med/Low | High/Med/Low |
 
-### Key Insights
-- Top 3 competitive advantages to focus on
-- Main threats to watch
-- Recommended market entry strategy`
+### 💰 Pricing Strategy Analysis
+- **Market Price Ranges**: Low ($X-Y), Mid ($Y-Z), Premium ($Z+)
+- **Common Pricing Models**: (subscription, one-time, freemium, etc.)
+- **Pricing Gaps & Opportunities**: Where you could position differently
+
+### 🎯 SWOT Analysis vs. Competition
+
+| **Strengths** | **Weaknesses** |
+|---------------|----------------|
+| • [Your advantage 1] | • [Your challenge 1] |
+| • [Your advantage 2] | • [Your challenge 2] |
+| • [Your advantage 3] | • [Your challenge 3] |
+
+| **Opportunities** | **Threats** |
+|-------------------|-------------|
+| • [Market opportunity 1] | • [Competitive threat 1] |
+| • [Market opportunity 2] | • [Competitive threat 2] |
+| • [Market opportunity 3] | • [Competitive threat 3] |
+
+### 🚀 Strategic Recommendations
+
+#### Differentiation Strategy
+- Top 3 ways to differentiate from competitors
+- Unique value propositions to emphasize
+
+#### Market Entry Strategy
+- Recommended market entry approach
+- Initial target customer segment
+- Key partnerships to consider
+
+#### Competitive Monitoring
+- Key metrics to track for each major competitor
+- Tools and methods for ongoing competitive intelligence
+
+### 📈 Market Opportunities
+- Underserved market segments
+- Emerging trends that favor your approach
+- Potential white space in the market
+
+### ⚠️ Risk Assessment
+- Primary competitive threats to monitor
+- Market risks and barriers to entry
+- Recommended mitigation strategies
+
+---
+*Analysis generated on ${new Date().toLocaleDateString()} | This analysis should be updated quarterly for strategic planning.*`
   },
   
   'idea-refiner': {
@@ -220,53 +264,215 @@ Create detailed slide-by-slide content for a 12-slide investor pitch deck:
   'market-validation': {
     name: 'Market Validation',
     model: 'anthropic/claude-3.5-sonnet',
-    systemPrompt: `You are a market research expert specializing in startup validation. Provide practical validation strategies and frameworks.`,
-    userPromptTemplate: `# Tool: Market Validation
+    systemPrompt: `You are a market research expert and startup advisor who has helped validate hundreds of business ideas. Your methodology is based on lean startup principles and proven validation frameworks.`,
+    userPromptTemplate: `# Comprehensive Market Validation Framework
+
 ## Business Idea:
 {userInput}
 
 ## Instructions:
-Create a comprehensive market validation plan:
+Create a systematic market validation plan using proven methodologies. Structure your response in detailed Markdown:
 
-### Key Assumptions to Test
-- List critical business assumptions
-- Risk level of each assumption
-- Validation methods
+### 🎯 Validation Overview
+- **Problem Statement**: Clearly define the core problem you're solving
+- **Hypothesis**: Your main business assumptions to test
+- **Success Criteria**: What metrics will indicate validation
+- **Timeline**: Recommended validation phases (30/60/90 days)
 
-### Target Customer Research
-- Customer persona development
-- Interview questions
-- Survey design
+### 👥 Target Customer Research
 
-### Market Size Validation
-- Primary research methods
-- Secondary research sources
-- Data collection strategies
+#### Primary Customer Segments
+1. **Segment 1**: [Name]
+   - Demographics: Age, income, location, role
+   - Psychographics: Values, behaviors, pain points
+   - Size of segment: Estimated market size
+   
+2. **Segment 2**: [Name]
+   - Demographics: Age, income, location, role
+   - Psychographics: Values, behaviors, pain points
+   - Size of segment: Estimated market size
 
-### Competitive Intelligence
-- Competitor analysis framework
-- Pricing research methods
-- Feature comparison studies
+#### Customer Interview Framework
+**Key Questions to Ask (15-20 questions)**:
+- Problem Discovery Questions:
+  - "How do you currently handle [problem]?"
+  - "What's the biggest challenge with [current solution]?"
+  - "How much time/money does this problem cost you?"
 
-### MVP Testing Strategy
-- Minimum viable product definition
-- Testing metrics
-- Success criteria
+- Solution Validation Questions:
+  - "If this solution existed, how would you use it?"
+  - "What would make you switch from your current solution?"
+  - "What concerns would you have about this approach?"
 
-### Validation Timeline
-- 30-day validation plan
-- Key milestones
-- Go/no-go decision points
+- Pricing & Willingness to Pay:
+  - "How much do you currently spend on [related solutions]?"
+  - "What would be a fair price for this solution?"
+  - "What would be too expensive?"
 
-### Budget & Resources
-- Research budget requirements
-- Tools and platforms needed
-- Team requirements
+### 📊 Market Size Analysis
 
-### Risk Mitigation
-- What if assumptions are wrong?
-- Pivot strategies
-- Alternative approaches`
+#### Total Addressable Market (TAM)
+- **Global Market Size**: $X.X billion
+- **Market Growth Rate**: X% annually
+- **Key Market Drivers**: List 3-5 factors driving growth
+
+#### Serviceable Addressable Market (SAM)
+- **Your Geographic Focus**: $X.X billion
+- **Refined Customer Segments**: $X.X billion
+- **Realistic Market Penetration**: X% over Y years
+
+#### Serviceable Obtainable Market (SOM)
+- **Year 1 Target**: $X.X million (X% of SAM)
+- **Year 3 Target**: $X.X million (X% of SAM)
+- **Assumptions**: List key assumptions for these targets
+
+### 🔬 Validation Experiments
+
+#### Experiment 1: Problem Validation
+- **Method**: Customer interviews (20-30 interviews)
+- **Timeline**: 2-3 weeks
+- **Success Metrics**: 70%+ confirm the problem exists and is significant
+- **Tools Needed**: Calendly, Zoom, Survey forms
+
+#### Experiment 2: Solution Validation
+- **Method**: Mockups/prototype testing
+- **Timeline**: 2-4 weeks
+- **Success Metrics**: 60%+ would use the solution
+- **Tools Needed**: Figma, InVision, UserTesting.com
+
+#### Experiment 3: Pricing Validation
+- **Method**: Van Westendorp price sensitivity analysis
+- **Timeline**: 1-2 weeks
+- **Success Metrics**: Clear price range and willingness to pay
+- **Tools Needed**: Survey tools, price testing landing pages
+
+#### Experiment 4: Demand Validation
+- **Method**: Landing page with email signup
+- **Timeline**: 2-4 weeks
+- **Success Metrics**: 15-25% conversion rate
+- **Tools Needed**: Landing page builder, analytics, ads
+
+### 🏆 Competitive Analysis for Validation
+- **Direct Competitors**: How are they performing? (revenue, users, growth)
+- **Indirect Competitors**: What alternatives do customers use?
+- **Market Gaps**: Where are competitors failing customers?
+- **Differentiation Opportunities**: How can you be 10x better?
+
+### 📈 Go-to-Market Validation
+
+#### Channel Validation
+Test these customer acquisition channels:
+1. **Organic Search**: SEO keyword analysis and content marketing
+2. **Paid Advertising**: Google Ads, Facebook/LinkedIn ads
+3. **Content Marketing**: Blog, social media, thought leadership
+4. **Partnerships**: Strategic alliances and referral programs
+5. **Direct Sales**: Outbound sales and networking
+
+#### Conversion Funnel Testing
+- **Awareness**: How will customers discover you?
+- **Interest**: What content/messaging resonates?
+- **Consideration**: What overcomes objections?
+- **Purchase**: What drives conversion?
+- **Retention**: What keeps customers engaged?
+
+### 💡 MVP Definition & Testing
+
+#### Minimum Viable Product Features
+**Core Features (Must-Have)**:
+- Feature 1: [Description and reason]
+- Feature 2: [Description and reason]
+- Feature 3: [Description and reason]
+
+**Secondary Features (Nice-to-Have)**:
+- Feature 4: [Description]
+- Feature 5: [Description]
+
+#### MVP Testing Plan
+- **Beta Testing**: 10-50 early adopters
+- **Feedback Collection**: Weekly surveys and interviews
+- **Iteration Cycles**: 2-week sprints
+- **Success Metrics**: Usage, retention, satisfaction scores
+
+### 📊 Validation Metrics Dashboard
+
+| Metric | Target | Current | Status |
+|--------|---------|---------|---------|
+| Customer Interviews | 30 | 0 | 🔴 Not Started |
+| Problem Confirmation Rate | 70% | - | ⏳ Pending |
+| Solution Interest Rate | 60% | - | ⏳ Pending |
+| Email Signups | 100 | 0 | 🔴 Not Started |
+| Landing Page Conversion | 20% | - | ⏳ Pending |
+| Price Acceptance Rate | 70% | - | ⏳ Pending |
+
+### 🚨 Risk Assessment & Mitigation
+
+#### High-Risk Assumptions
+1. **Assumption**: [Critical assumption]
+   - **Risk Level**: High/Medium/Low
+   - **Validation Method**: [How to test]
+   - **Mitigation Plan**: [What if it's wrong]
+
+2. **Assumption**: [Critical assumption]
+   - **Risk Level**: High/Medium/Low
+   - **Validation Method**: [How to test]
+   - **Mitigation Plan**: [What if it's wrong]
+
+### 📅 30-60-90 Day Validation Roadmap
+
+#### Days 1-30: Problem & Customer Validation
+- [ ] Complete 20-30 customer interviews
+- [ ] Survey 100+ potential customers
+- [ ] Analyze competitor offerings
+- [ ] Define customer personas
+- [ ] Validate problem significance
+
+#### Days 31-60: Solution & Pricing Validation
+- [ ] Create mockups/prototypes
+- [ ] Test solution concepts with customers
+- [ ] Conduct pricing sensitivity analysis
+- [ ] Build landing page for demand testing
+- [ ] Start small paid advertising experiments
+
+#### Days 61-90: Market & Business Model Validation
+- [ ] Launch MVP or beta version
+- [ ] Acquire first 10-50 customers
+- [ ] Test customer acquisition channels
+- [ ] Validate unit economics
+- [ ] Prepare go/no-go decision
+
+### 💰 Budget & Resources Required
+
+#### Estimated Budget
+- **Market Research Tools**: $200-500/month
+- **Advertising/Testing**: $1,000-3,000
+- **Survey & Interview Incentives**: $500-1,000
+- **Prototype Development**: $2,000-10,000
+- **Total 90-Day Budget**: $5,000-15,000
+
+#### Team Requirements
+- **Market Research**: 20-30 hours/week
+- **Customer Interviews**: 10-15 hours/week
+- **Product Development**: 20-40 hours/week
+- **Marketing/Growth**: 15-25 hours/week
+
+### 🎯 Decision Framework
+
+#### Go Criteria (Proceed with Business)
+- ✅ 70%+ confirm significant problem
+- ✅ 60%+ interested in your solution
+- ✅ Clear pricing and willingness to pay
+- ✅ Sustainable customer acquisition channels
+- ✅ Positive unit economics potential
+
+#### No-Go Criteria (Pivot or Stop)
+- ❌ <50% confirm problem significance
+- ❌ Low solution interest or adoption
+- ❌ No clear monetization path
+- ❌ Extremely high customer acquisition costs
+- ❌ Strong competitor with insurmountable advantages
+
+---
+*Validation framework generated on ${new Date().toLocaleDateString()} | Update progress weekly and adjust plan based on learnings.*`
   },
 
   'plan-comparator': {
@@ -354,14 +560,28 @@ export async function generateAIResponse(
   }
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: tool.model,
-      messages,
-      temperature: 0.7,
-      max_tokens: 4000,
-      stream: false,
+    const response = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+        'X-Title': 'Valnix AI Business Planning'
+      },
+      body: JSON.stringify({
+        model: tool.model,
+        messages,
+        temperature: 0.7,
+        max_tokens: 4000,
+        stream: false,
+      })
     })
 
+    if (!response.ok) {
+      throw new Error(`OpenRouter API error: ${response.status}`)
+    }
+
+    const completion = await response.json()
     const content = completion.choices[0]?.message?.content || ''
     
     return {
@@ -403,17 +623,31 @@ ${originalAnalysis}
 Please provide a focused response that builds on the previous analysis.`
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: tool.model,
-      messages: [
-        { role: 'system', content: tool.systemPrompt },
-        { role: 'user', content: followUpPrompt }
-      ],
-      temperature: 0.7,
-      max_tokens: 2000,
-      stream: false,
+    const response = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+        'X-Title': 'Valnix AI Business Planning'
+      },
+      body: JSON.stringify({
+        model: tool.model,
+        messages: [
+          { role: 'system', content: tool.systemPrompt },
+          { role: 'user', content: followUpPrompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 2000,
+        stream: false,
+      })
     })
 
+    if (!response.ok) {
+      throw new Error(`OpenRouter API error: ${response.status}`)
+    }
+
+    const completion = await response.json()
     const content = completion.choices[0]?.message?.content || ''
     
     return {

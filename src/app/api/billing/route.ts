@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { currentUser } from '@clerk/nextjs/server'
+import { currentUser, User } from '@clerk/nextjs/server'
 import { stripe, PRICING_PLANS } from '@/lib/stripe'
 import { supabase } from '@/lib/supabase'
 
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function createCheckoutSession(user: any, planName: string, interval: string) {
+async function createCheckoutSession(user: User, planName: string, interval: string) {
   const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
   
   if (!plan || planName === 'free') {
@@ -87,7 +87,7 @@ async function createCheckoutSession(user: any, planName: string, interval: stri
   return NextResponse.json({ url: session.url })
 }
 
-async function createBillingPortal(user: any) {
+async function createBillingPortal(user: User) {
   const customerId = await getStripeCustomerId(user)
   
   if (!customerId) {
@@ -105,7 +105,7 @@ async function createBillingPortal(user: any) {
   return NextResponse.json({ url: session.url })
 }
 
-async function cancelSubscription(user: any) {
+async function cancelSubscription(user: User) {
   const { data: subscription } = await supabase
     .from('subscription')
     .select('stripe_id')
@@ -124,7 +124,7 @@ async function cancelSubscription(user: any) {
   return NextResponse.json({ success: true })
 }
 
-async function getStripeCustomerId(user: any): Promise<string | null> {
+async function getStripeCustomerId(user: User): Promise<string | null> {
   // First, check if we have a customer ID in our database
   const { data: subscription } = await supabase
     .from('subscription')

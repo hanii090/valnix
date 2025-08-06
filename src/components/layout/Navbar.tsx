@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Sparkles, User, LogOut } from 'lucide-react';
 import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
+import { isAdmin } from '@/lib/admin';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
@@ -66,7 +67,7 @@ export function Navbar() {
                   Account
                 </Link>
                 {/* Show admin link only for admin users */}
-                {user?.id === 'user_2qxxxxxxx' && (
+                {isAdmin(user?.id || '') && (
                   <Link
                     href="/admin"
                     className="text-muted-foreground hover:text-foreground transition-colors"
@@ -105,7 +106,7 @@ export function Navbar() {
               <>
                 <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                   <User className="w-4 h-4" />
-                  <span>{user?.firstName || user?.emailAddresses[0].emailAddress}</span>
+                  <span>{user?.firstName || user?.emailAddresses?.[0]?.emailAddress || 'User'}</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={handleSignOut}>
                   <LogOut className="w-4 h-4 mr-2" />
@@ -194,7 +195,7 @@ export function Navbar() {
                     <>
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <User className="w-4 h-4" />
-                        <span>{user?.firstName || user?.emailAddresses[0].emailAddress}</span>
+                        <span>{user?.firstName || user?.emailAddresses?.[0]?.emailAddress || 'User'}</span>
                       </div>
                       <Button variant="ghost" onClick={handleSignOut}>
                         <LogOut className="w-4 h-4 mr-2" />
