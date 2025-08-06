@@ -109,7 +109,7 @@ export function cleanupOldAutoSaves() {
           if (new Date(parsedData.savedAt).getTime() < cutoffTime) {
             localStorage.removeItem(`valnix-autosave-${key}`)
           }
-        } catch (error) {
+        } catch {
           // Invalid data, remove it
           localStorage.removeItem(`valnix-autosave-${key}`)
         }

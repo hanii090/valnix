@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -40,13 +40,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
     'Other'
   ]
 
-  useEffect(() => {
-    if (initialPlans.length === 0) {
-      fetchPlans()
-    }
-  }, [selectedCategory])
-
-  const fetchPlans = async (pageNum = 1, reset = true) => {
+  const fetchPlans = useCallback(async (pageNum = 1, reset = true) => {
     setLoading(true)
 
     try {
@@ -78,7 +72,13 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedCategory])
+
+  useEffect(() => {
+    if (initialPlans.length === 0) {
+      fetchPlans()
+    }
+  }, [fetchPlans, initialPlans.length])
 
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category)

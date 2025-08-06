@@ -3,16 +3,15 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PRICING_PLANS } from '@/lib/stripe'
 import { Check } from 'lucide-react'
 
 interface PricingCardsProps {
   currentPlan?: string
-  onPlanSelect?: (planName: string, interval: string) => void
 }
 
-export function PricingCards({ currentPlan = 'free', onPlanSelect }: PricingCardsProps) {
+export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   const [loading, setLoading] = useState<string | null>(null)
   const [interval, setInterval] = useState<'month' | 'year'>('month')
 
@@ -66,8 +65,8 @@ export function PricingCards({ currentPlan = 'free', onPlanSelect }: PricingCard
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {Object.entries(PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
-          const price = interval === 'year' ? plan.yearlyPrice : plan.price
-          const yearlyDiscount = plan.yearlyPrice ? getYearlyDiscount(plan.price || 0, plan.yearlyPrice) : 0
+          const price = interval === 'year' && 'yearlyPrice' in plan ? plan.yearlyPrice : plan.price
+          const yearlyDiscount = 'yearlyPrice' in plan && plan.yearlyPrice ? getYearlyDiscount(plan.price || 0, plan.yearlyPrice) : 0
 
           return (
             <Card 
@@ -98,7 +97,7 @@ export function PricingCards({ currentPlan = 'free', onPlanSelect }: PricingCard
                         </span>
                       </div>
                     )}
-                    {interval === 'year' && plan.yearlyPrice && yearlyDiscount > 0 && (
+                    {interval === 'year' && 'yearlyPrice' in plan && plan.yearlyPrice && yearlyDiscount > 0 && (
                       <div className="text-sm text-green-600 font-medium">
                         Save {yearlyDiscount}% yearly
                       </div>

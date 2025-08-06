@@ -30,9 +30,7 @@ import {
   ChevronRight,
   Brain,
   History,
-  Settings,
   Search,
-  Filter,
   File,
   X
 } from 'lucide-react'

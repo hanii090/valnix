@@ -28,7 +28,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
 
     // Get today's usage
     const today = new Date().toISOString().split('T')[0]
-    const { data: usage, error: usageError } = await supabase
+    const { data: usage } = await supabase
       .from('usage')
       .select('count')
       .eq('user_id', userId)

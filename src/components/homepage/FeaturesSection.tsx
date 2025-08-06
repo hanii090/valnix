@@ -5,8 +5,6 @@ import {
   FileText, 
   BarChart3, 
   Shield,
-  Zap,
-  Globe,
   CheckCircle 
 } from 'lucide-react';
 

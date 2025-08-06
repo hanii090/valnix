@@ -1,4 +1,5 @@
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { PDFDocument, rgb, StandardFonts, PDFFont } from 'pdf-lib'
 
 export interface PDFExportOptions {
   title: string
@@ -33,7 +34,6 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
   // Embed fonts
   const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica)
   const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
-  const courierFont = await pdfDoc.embedFont(StandardFonts.Courier)
 
   // Add first page
   let page = pdfDoc.addPage()
@@ -104,7 +104,7 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
   yPosition -= 40
 
   // Process markdown content
-  const lines = parseMarkdownToLines(content)
+  const lines = parseMarkdownToLines(content, helveticaFont, helveticaBoldFont)
   
   for (const line of lines) {
     // Check if we need a new page
@@ -117,7 +117,7 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
     
     // Split long lines
     const maxWidth = width - 100 - indent
-    const wrappedLines = wrapText(text, maxWidth, fontSize, font)
+    const wrappedLines = wrapText(text, maxWidth, fontSize)
     
     for (const wrappedLine of wrappedLines) {
       if (yPosition < 100) {
@@ -184,7 +184,11 @@ interface ParsedLine {
   indent: number
 }
 
-function parseMarkdownToLines(markdown: string): ParsedLine[] {
+function parseMarkdownToLines(
+  markdown: string, 
+  helveticaFont: PDFFont, 
+  helveticaBoldFont: PDFFont
+): ParsedLine[] {
   const lines: ParsedLine[] = []
   const markdownLines = markdown.split('\n')
   
@@ -198,7 +202,7 @@ function parseMarkdownToLines(markdown: string): ParsedLine[] {
       lines.push({
         text: '',
         fontSize: 8,
-        font: 'helvetica',
+        font: helveticaFont,
         color: baseColor,
         indent: 0
       })
@@ -276,7 +280,7 @@ function parseMarkdownToLines(markdown: string): ParsedLine[] {
   return lines
 }
 
-function wrapText(text: string, maxWidth: number, fontSize: number, font: any): string[] {
+function wrapText(text: string, maxWidth: number, fontSize: number): string[] {
   if (!text) return ['']
   
   // Simple text wrapping - in production, you'd want more sophisticated wrapping

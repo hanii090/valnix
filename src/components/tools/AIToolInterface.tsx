@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AI_TOOLS } from '@/lib/openrouter'
 import { TOOLS } from '@/lib/constants'
 import { getTemplatesForTool, type ToolTemplate } from '@/lib/tool-templates'
@@ -36,10 +36,7 @@ import {
   Star,
   Save,
   Download,
-  Settings,
   Info,
-  ChevronDown,
-  ChevronUp,
   ChevronRight,
   Eye,
   Globe,
