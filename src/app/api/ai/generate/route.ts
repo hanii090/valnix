@@ -3,6 +3,8 @@ import { currentUser } from '@clerk/nextjs/server'
 import { generateAIResponse, generateFollowUp } from '@/lib/openrouter'
 import { supabase } from '@/lib/supabase'
 import { checkUsageLimit, incrementUsage } from '@/lib/usage'
+import { responseCache, findSimilarCachedResponse } from '@/lib/cache'
+import { requestQueue, rateLimiter, RateLimitError, QueueFullError } from '@/lib/queue'
 
 // Enhanced analytics tracking
 interface AnalyticsEvent {
@@ -24,6 +26,30 @@ async function trackAnalytics(event: AnalyticsEvent) {
   }
 }
 
+// Simple readability score calculation
+function calculateReadabilityScore(text: string): number {
+  const sentences = text.split(/[.!?]+/).length - 1
+  const words = text.split(/\s+/).length
+  const syllables = text.split(/[aeiouAEIOU]/).length - 1
+  
+  if (sentences === 0 || words === 0) return 0
+  
+  // Simplified Flesch Reading Ease formula
+  const score = 206.835 - (1.015 * (words / sentences)) - (84.6 * (syllables / words))
+  return Math.max(0, Math.min(100, score))
+}
+
+// Quality-based prompts enhancement
+function enhancePromptForQuality(basePrompt: string, quality: string): string {
+  const qualityEnhancements = {
+    quick: '\n\nIMPORTANT: Provide a concise but comprehensive analysis. Focus on the most critical insights and keep responses clear and actionable.',
+    standard: '\n\nIMPORTANT: Provide a balanced, thorough analysis with detailed insights and practical recommendations.',
+    comprehensive: '\n\nIMPORTANT: Provide an in-depth, comprehensive analysis with extensive research, detailed examples, multiple perspectives, and advanced strategic insights. Include additional sections for implementation strategies and risk mitigation.'
+  }
+  
+  return basePrompt + (qualityEnhancements[quality as keyof typeof qualityEnhancements] || qualityEnhancements.standard)
+}
+
 export async function POST(req: NextRequest) {
   try {
     const user = await currentUser()
@@ -36,11 +62,19 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { toolName, userInput, analysisId, followUpQuestion } = body
+    const { toolName, userInput, analysisId, followUpQuestion, quality = 'standard' } = body
 
     if (!toolName || (!userInput && !followUpQuestion)) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+
+    // Validate quality parameter
+    if (!['quick', 'standard', 'comprehensive'].includes(quality)) {
+      return NextResponse.json(
+        { error: 'Invalid quality parameter. Must be: quick, standard, or comprehensive' },
         { status: 400 }
       )
     }
@@ -52,40 +86,68 @@ export async function POST(req: NextRequest) {
       tool_name: toolName,
       metadata: {
         input_length: userInput?.length || followUpQuestion?.length,
-        has_analysis_id: !!analysisId
+        has_analysis_id: !!analysisId,
+        quality_level: quality
       },
       timestamp: new Date().toISOString()
     })
 
-    // Check usage limits (only for new analyses, not follow-ups)
-    if (!followUpQuestion) {
-      const usageCheck = await checkUsageLimit(user.id)
-      
-      if (!usageCheck.canUse) {
-        await trackAnalytics({
-          user_id: user.id,
-          event_type: 'generation_failed',
-          tool_name: toolName,
-          metadata: {
-            failure_reason: 'usage_limit_exceeded',
-            current_usage: usageCheck.currentUsage,
-            limit: usageCheck.limit
-          },
-          timestamp: new Date().toISOString()
-        })
+    // Enhanced rate limiting
+    const userRateLimit = rateLimiter.checkUserLimit(user.id, 10, 60000) // 10 requests per minute
+    const globalRateLimit = rateLimiter.checkGlobalLimit(100, 60000) // 100 global requests per minute
 
-        return NextResponse.json(
-          { 
-            error: 'Usage limit exceeded',
-            usage: usageCheck
-          },
-          { status: 429 }
-        )
+    if (!userRateLimit) {
+      const resetTime = rateLimiter.getUserResetTime(user.id)
+      const retryAfter = resetTime ? Math.ceil((resetTime - Date.now()) / 1000) : 60
+
+      return NextResponse.json(
+        { 
+          error: 'Rate limit exceeded. Please try again later.',
+          retryAfter,
+          remaining: rateLimiter.getUserRemainingRequests(user.id)
+        },
+        { 
+          status: 429,
+          headers: {
+            'Retry-After': retryAfter.toString(),
+            'X-RateLimit-Remaining': rateLimiter.getUserRemainingRequests(user.id).toString()
+          }
+        }
+      )
+    }
+
+    if (!globalRateLimit) {
+      return NextResponse.json(
+        { error: 'Service temporarily unavailable. Please try again later.' },
+        { status: 503 }
+      )
+    }
+
+    // Check cache for similar requests (only for new analyses)
+    if (!followUpQuestion) {
+      const cacheKey = `${userInput}_${toolName}_${quality}`
+      let cachedResult = responseCache.get(userInput, toolName, quality)
+      
+      if (!cachedResult) {
+        // Try to find similar cached response
+        cachedResult = findSimilarCachedResponse(userInput, toolName, quality, 0.85)
+      }
+
+      if (cachedResult) {
+        // Return cached result with indication it's from cache
+        return NextResponse.json({
+          ...cachedResult,
+          metadata: {
+            ...cachedResult.metadata,
+            fromCache: true,
+            cacheHit: true
+          }
+        })
       }
     }
 
     let result: { markdown: string; rawJson: Record<string, unknown> }
-    let analysisRecord: any = null
+    let analysisRecord: { id: string } | null = null
 
     if (followUpQuestion && analysisId) {
       // Handle follow-up question
@@ -137,49 +199,115 @@ export async function POST(req: NextRequest) {
         .eq('user_id', user.id)
 
     } else {
-      // Handle new analysis with enhanced metadata
-      result = await generateAIResponse(toolName, userInput)
+      // Handle new analysis with queuing system
+      try {
+        result = await requestQueue.enqueue(
+          user.id,
+          toolName,
+          userInput,
+          quality,
+          () => generateAIResponse(toolName, userInput, quality),
+          1 // Default priority
+        )
 
-      // Calculate analysis quality metrics
-      const analysisMetrics = {
-        word_count: result.markdown.split(' ').length,
-        section_count: (result.markdown.match(/^##/gm) || []).length,
-        has_tables: result.markdown.includes('|'),
-        has_lists: result.markdown.includes('- ') || result.markdown.includes('* '),
-        generation_time: Date.now(),
-        input_length: userInput.length
-      }
-
-      // Save to database with enhanced metadata
-      const { data: analysis, error: dbError } = await supabase
-        .from('analysis')
-        .insert({
-          user_id: user.id,
-          tool_name: toolName,
-          inputs: { 
-            userInput,
-            timestamp: new Date().toISOString(),
-            user_agent: req.headers.get('user-agent') || 'unknown'
-          },
-          markdown_output: result.markdown,
-          raw_json: {
+        // Cache the result for future requests
+        responseCache.set(userInput, toolName, quality, {
+          ...result,
+          metadata: {
             ...result.rawJson,
+            userInput, // Store for similarity matching
+            cached: true,
+            generatedAt: new Date().toISOString()
+          }
+        })
+
+        // Calculate analysis quality metrics
+        const analysisMetrics = {
+          word_count: result.markdown.split(' ').length,
+          section_count: (result.markdown.match(/^##/gm) || []).length,
+          has_tables: result.markdown.includes('|'),
+          has_lists: result.markdown.includes('- ') || result.markdown.includes('* '),
+          generation_time: Date.now(),
+          input_length: userInput.length,
+          quality_level: quality,
+          readability_score: calculateReadabilityScore(result.markdown)
+        }
+
+        // Save to database with enhanced metadata
+        const { data: analysis, error: analysisError } = await supabase
+          .from('analysis')
+          .insert({
+            user_id: user.id,
+            tool_name: toolName,
+            user_input: userInput,
+            markdown_output: result.markdown,
+            raw_json: {
+              ...result.rawJson,
+              quality_level: quality,
+              analysis_metrics: analysisMetrics
+            }
+          })
+          .select()
+          .single()
+
+        if (analysisError) {
+          console.error('Database error:', analysisError)
+          // Don't fail the request, just log the error
+        } else {
+          result.metadata = {
+            ...result.rawJson,
+            analysisId: analysis.id,
+            title: `${toolName.replace('-', ' ')} Analysis`,
+            metrics: analysisMetrics
+          }
+        }
+
+        // Increment usage only after successful generation
+        await incrementUsage(user.id)
+
+      } catch (queueError) {
+        // Handle specific queue errors
+        if (queueError instanceof QueueFullError) {
+          return NextResponse.json(
+            { error: 'Service is currently busy. Please try again in a few moments.' },
+            { status: 503 }
+          )
+        }
+        
+        if (queueError instanceof RateLimitError) {
+          return NextResponse.json(
+            { 
+              error: 'Rate limit exceeded. Please try again later.',
+              retryAfter: queueError.retryAfter 
+            },
+            { 
+              status: 429,
+              headers: queueError.retryAfter ? {
+                'Retry-After': queueError.retryAfter.toString()
+              } : {}
+            }
+          )
+        }
+
+        // Generic error
+        throw queueError
+      }
+    }
             metrics: analysisMetrics
           }
         })
-        .select()
+        .select('id')
         .single()
 
-      if (dbError) {
-        console.error('Database error:', dbError)
-        
+      if (analysisError) {
+        console.error('Analysis save error:', analysisError)
         await trackAnalytics({
           user_id: user.id,
           event_type: 'generation_failed',
           tool_name: toolName,
           metadata: {
-            failure_reason: 'database_error',
-            error: dbError.message
+            failure_reason: 'database_save_error',
+            error: analysisError.message
           },
           timestamp: new Date().toISOString()
         })
@@ -193,10 +321,12 @@ export async function POST(req: NextRequest) {
       analysisRecord = analysis
 
       // Increment usage count
-      await incrementUsage(user.id)
-
-      // Add analysis ID to result
-      result.rawJson.analysisId = analysis.id
+      try {
+        await incrementUsage(user.id)
+      } catch (usageError) {
+        console.error('Usage increment error:', usageError)
+        // Don't fail the request if usage increment fails
+      }
     }
 
     // Track successful completion
@@ -207,49 +337,47 @@ export async function POST(req: NextRequest) {
       metadata: {
         analysis_id: analysisRecord?.id || analysisId,
         is_follow_up: !!followUpQuestion,
-        word_count: result.markdown.split(' ').length
+        word_count: result.markdown.split(' ').length,
+        quality_level: quality
       },
       timestamp: new Date().toISOString()
     })
 
     return NextResponse.json({
-      success: true,
       markdown: result.markdown,
       metadata: {
         ...result.rawJson,
         analysisId: analysisRecord?.id || analysisId,
         isFollowUp: !!followUpQuestion,
+        qualityLevel: quality,
         generatedAt: new Date().toISOString()
       }
     })
 
   } catch (error) {
-    console.error('AI generation error:', error)
+    console.error('Generation error:', error)
     
     // Track error
-    const user = await currentUser()
-    if (user) {
-      await trackAnalytics({
-        user_id: user.id,
-        event_type: 'generation_failed',
-        tool_name: 'unknown',
-        metadata: {
-          failure_reason: 'unexpected_error',
-          error: error instanceof Error ? error.message : 'unknown_error'
-        },
-        timestamp: new Date().toISOString()
-      })
-    }
-    
-    if (error instanceof Error && error.message.includes('usage limit')) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 429 }
-      )
+    try {
+      const user = await currentUser()
+      if (user) {
+        await trackAnalytics({
+          user_id: user.id,
+          event_type: 'generation_failed',
+          tool_name: 'unknown',
+          metadata: {
+            failure_reason: 'server_error',
+            error: error instanceof Error ? error.message : 'Unknown error'
+          },
+          timestamp: new Date().toISOString()
+        })
+      }
+    } catch (analyticsError) {
+      console.error('Analytics error tracking failed:', analyticsError)
     }
 
     return NextResponse.json(
-      { error: 'Failed to generate analysis' },
+      { error: 'Internal server error. Please try again.' },
       { status: 500 }
     )
   }

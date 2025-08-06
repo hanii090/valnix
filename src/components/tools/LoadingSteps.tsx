@@ -3,149 +3,267 @@
 import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { Sparkles, Brain, Zap, Target, TrendingUp } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { 
+  Sparkles, 
+  Brain, 
+  Zap, 
+  Target, 
+  TrendingUp, 
+  Users, 
+  BarChart3, 
+  FileText, 
+  Globe,
+  CheckCircle,
+  Loader2,
+  Clock
+} from 'lucide-react'
 
 interface LoadingStepsProps {
   toolName: string
   isVisible: boolean
+  currentStep?: number
+  totalSteps?: number
 }
 
-const loadingSteps = [
-  {
-    icon: Brain,
-    title: 'Analyzing your business idea',
-    description: 'Processing your inputs and understanding the context',
-    duration: 2000
-  },
-  {
-    icon: TrendingUp,
-    title: 'Researching market data',
-    description: 'Gathering relevant market insights and trends',
-    duration: 3000
-  },
-  {
-    icon: Target,
-    title: 'Generating strategic insights',
-    description: 'Creating personalized recommendations',
-    duration: 4000
-  },
-  {
-    icon: Sparkles,
-    title: 'Finalizing your analysis',
-    description: 'Formatting and structuring your results',
-    duration: 1000
-  }
-]
+interface LoadingStep {
+  icon: React.ElementType
+  title: string
+  description: string
+  duration: number
+  color: string
+}
 
-export function LoadingSteps({ toolName, isVisible }: LoadingStepsProps) {
-  const [currentStep, setCurrentStep] = useState(0)
+const getToolLoadingSteps = (toolName: string): LoadingStep[] => {
+  const baseSteps = [
+    {
+      icon: Brain,
+      title: 'Analyzing your input',
+      description: 'Processing and understanding your business idea',
+      duration: 2000,
+      color: 'text-blue-600'
+    },
+    {
+      icon: Globe,
+      title: 'Market research',
+      description: 'Gathering relevant market data and insights',
+      duration: 3000,
+      color: 'text-green-600'
+    },
+    {
+      icon: Sparkles,
+      title: 'AI generation',
+      description: 'Creating your personalized analysis',
+      duration: 4000,
+      color: 'text-purple-600'
+    },
+    {
+      icon: Target,
+      title: 'Finalizing results',
+      description: 'Formatting and structuring your insights',
+      duration: 1000,
+      color: 'text-orange-600'
+    }
+  ]
+
+  const toolSpecificSteps: Record<string, LoadingStep[]> = {
+    'competitor-analysis': [
+      {
+        icon: Users,
+        title: 'Identifying competitors',
+        description: 'Finding direct and indirect competitors',
+        duration: 2500,
+        color: 'text-blue-600'
+      },
+      {
+        icon: BarChart3,
+        title: 'Competitive analysis',
+        description: 'Analyzing strengths, weaknesses, and strategies',
+        duration: 3500,
+        color: 'text-green-600'
+      },
+      ...baseSteps.slice(2)
+    ],
+    'market-validation': [
+      {
+        icon: TrendingUp,
+        title: 'Market sizing',
+        description: 'Evaluating market size and opportunity',
+        duration: 2800,
+        color: 'text-blue-600'
+      },
+      {
+        icon: Target,
+        title: 'Validation framework',
+        description: 'Creating validation strategies and metrics',
+        duration: 3200,
+        color: 'text-green-600'
+      },
+      ...baseSteps.slice(2)
+    ],
+    'pitch-generator': [
+      {
+        icon: FileText,
+        title: 'Story crafting',
+        description: 'Building compelling narrative structure',
+        duration: 2500,
+        color: 'text-blue-600'
+      },
+      {
+        icon: Zap,
+        title: 'Persuasion elements',
+        description: 'Identifying key persuasion points',
+        duration: 3000,
+        color: 'text-green-600'
+      },
+      ...baseSteps.slice(2)
+    ]
+  }
+
+  return toolSpecificSteps[toolName] || baseSteps
+}
+
+export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps }: LoadingStepsProps) {
+  const [activeStep, setActiveStep] = useState(0)
   const [progress, setProgress] = useState(0)
+  const [completedSteps, setCompletedSteps] = useState<number[]>([])
+  
+  const steps = getToolLoadingSteps(toolName)
+  const actualTotalSteps = totalSteps || steps.length
 
   useEffect(() => {
     if (!isVisible) {
-      setCurrentStep(0)
+      setActiveStep(0)
       setProgress(0)
+      setCompletedSteps([])
       return
     }
 
-    const totalDuration = loadingSteps.reduce((sum, step) => sum + step.duration, 0)
-    let elapsed = 0
+    // Use provided currentStep or simulate progress
+    if (currentStep !== undefined && currentStep >= 0) {
+      setActiveStep(currentStep)
+      setProgress((currentStep / actualTotalSteps) * 100)
+      setCompletedSteps(Array.from({ length: currentStep }, (_, i) => i))
+      return
+    }
 
-    const interval = setInterval(() => {
-      elapsed += 100
-      const newProgress = Math.min((elapsed / totalDuration) * 100, 95) // Stop at 95% to wait for actual completion
-      setProgress(newProgress)
-
-      // Update current step based on elapsed time
-      let stepTime = 0
-      for (let i = 0; i < loadingSteps.length; i++) {
-        stepTime += loadingSteps[i].duration
-        if (elapsed < stepTime) {
-          setCurrentStep(i)
-          break
+    // Simulate step progression
+    let stepIndex = 0
+    const progressInterval = setInterval(() => {
+      if (stepIndex < steps.length) {
+        setActiveStep(stepIndex)
+        setProgress(((stepIndex + 1) / steps.length) * 100)
+        
+        if (stepIndex > 0) {
+          setCompletedSteps(prev => [...prev, stepIndex - 1])
         }
+        
+        stepIndex++
+      } else {
+        setCompletedSteps(Array.from({ length: steps.length }, (_, i) => i))
+        clearInterval(progressInterval)
       }
-    }, 100)
+    }, 2500)
 
-    return () => clearInterval(interval)
-  }, [isVisible])
+    return () => clearInterval(progressInterval)
+  }, [isVisible, currentStep, actualTotalSteps, steps.length])
 
   if (!isVisible) return null
 
   return (
-    <Card className="p-8 bg-gradient-to-br from-brand/5 to-brand-light/5 border-brand/20">
-      <div className="text-center mb-6">
-        <div className="w-16 h-16 bg-gradient-to-br from-brand to-brand-light rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <Zap className="w-8 h-8 text-white animate-pulse" />
-        </div>
-        <h3 className="text-xl font-semibold mb-2">Generating Your {toolName}</h3>
-        <p className="text-muted-foreground">Our AI is crafting a personalized analysis for you</p>
-      </div>
-
+    <Card className="p-6 bg-gradient-to-br from-background to-muted/10 border border-muted/30 shadow-lg">
       <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-brand to-brand-light rounded-xl flex items-center justify-center">
+              <Brain className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-lg">AI Analysis in Progress</h3>
+              <p className="text-sm text-muted-foreground">
+                Processing your {toolName.replace('-', ' ')} request
+              </p>
+            </div>
+          </div>
+          <Badge variant="secondary" className="flex items-center space-x-1">
+            <Clock className="w-3 h-3" />
+            <span>~2-3 min</span>
+          </Badge>
+        </div>
+
+        {/* Progress Bar */}
         <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span>Progress</span>
-            <span>{Math.round(progress)}%</span>
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Progress</span>
+            <span className="font-medium">{Math.round(progress)}%</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>
 
+        {/* Steps */}
         <div className="space-y-4">
-          {loadingSteps.map((step, index) => {
+          {steps.map((step, index) => {
             const IconComponent = step.icon
-            const isActive = index === currentStep
-            const isCompleted = index < currentStep
-
+            const isCompleted = completedSteps.includes(index)
+            const isActive = activeStep === index
+            
             return (
-              <div
-                key={index}
-                className={`flex items-start space-x-4 p-4 rounded-lg transition-all duration-300 ${
-                  isActive
-                    ? 'bg-brand/10 border border-brand/30'
-                    : isCompleted
-                    ? 'bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800'
-                    : 'bg-muted/30 border border-transparent'
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300 ${
-                    isActive
-                      ? 'bg-brand text-white'
-                      : isCompleted
-                      ? 'bg-green-500 text-white'
+              <div key={index} className="flex items-start space-x-4">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 ${
+                  isCompleted 
+                    ? 'bg-green-500 text-white' 
+                    : isActive 
+                      ? 'bg-brand text-white animate-pulse' 
                       : 'bg-muted text-muted-foreground'
-                  }`}
-                >
+                }`}>
                   {isCompleted ? (
-                    <div className="w-2 h-2 bg-white rounded-full" />
+                    <CheckCircle className="w-5 h-5" />
+                  ) : isActive ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <IconComponent className={`w-5 h-5 ${isActive ? 'animate-pulse' : ''}`} />
+                    <IconComponent className="w-5 h-5" />
                   )}
                 </div>
-                <div className="flex-1">
-                  <h4
-                    className={`font-medium transition-colors duration-300 ${
-                      isActive
-                        ? 'text-brand'
-                        : isCompleted
-                        ? 'text-green-600 dark:text-green-400'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    {step.title}
-                  </h4>
-                  <p className="text-sm text-muted-foreground mt-1">{step.description}</p>
+                
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <h4 className={`font-medium transition-colors ${
+                      isCompleted || isActive ? 'text-foreground' : 'text-muted-foreground'
+                    }`}>
+                      {step.title}
+                    </h4>
+                    {isActive && (
+                      <Badge variant="outline" size="sm">
+                        Active
+                      </Badge>
+                    )}
+                    {isCompleted && (
+                      <Badge variant="secondary" size="sm" className="bg-green-100 text-green-700">
+                        Done
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {step.description}
+                  </p>
                 </div>
               </div>
             )
           })}
         </div>
 
-        <div className="text-center">
-          <p className="text-xs text-muted-foreground">
-            This usually takes 30-60 seconds • Powered by advanced AI models
-          </p>
+        {/* Estimated Time */}
+        <div className="pt-4 border-t border-muted/30">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground flex items-center">
+              <Sparkles className="w-4 h-4 mr-2" />
+              AI is working hard on your analysis
+            </span>
+            <span className="text-muted-foreground">
+              Est. {Math.ceil((steps.reduce((acc, step) => acc + step.duration, 0)) / 1000)}s remaining
+            </span>
+          </div>
         </div>
       </div>
     </Card>

@@ -536,6 +536,7 @@ Compare multiple business plans or strategies:
 export async function generateAIResponse(
   toolName: string,
   userInput: string,
+  quality: string = 'standard',
   conversationHistory?: string
 ): Promise<{
   markdown: string
@@ -546,12 +547,33 @@ export async function generateAIResponse(
     throw new Error(`Unknown tool: ${toolName}`)
   }
 
-  // Build the prompt
-  const userPrompt = tool.userPromptTemplate.replace('{userInput}', userInput)
+  // Quality-based enhancements
+  const qualityEnhancements = {
+    quick: {
+      maxTokens: 2000,
+      temperature: 0.5,
+      enhancement: '\n\nIMPORTANT: Provide a concise but comprehensive analysis. Focus on the most critical insights and keep responses clear and actionable. Aim for brevity while maintaining quality.'
+    },
+    standard: {
+      maxTokens: 4000,
+      temperature: 0.7,
+      enhancement: '\n\nIMPORTANT: Provide a balanced, thorough analysis with detailed insights and practical recommendations.'
+    },
+    comprehensive: {
+      maxTokens: 6000,
+      temperature: 0.8,
+      enhancement: '\n\nIMPORTANT: Provide an in-depth, comprehensive analysis with extensive research, detailed examples, multiple perspectives, and advanced strategic insights. Include additional sections for implementation strategies, risk mitigation, and long-term considerations.'
+    }
+  }
+
+  const qualityConfig = qualityEnhancements[quality as keyof typeof qualityEnhancements] || qualityEnhancements.standard
+
+  // Build the enhanced prompt
+  const enhancedPrompt = tool.userPromptTemplate.replace('{userInput}', userInput) + qualityConfig.enhancement
   
   const messages: any[] = [
     { role: 'system', content: tool.systemPrompt },
-    { role: 'user', content: userPrompt }
+    { role: 'user', content: enhancedPrompt }
   ]
 
   // Add conversation history if provided
@@ -571,8 +593,8 @@ export async function generateAIResponse(
       body: JSON.stringify({
         model: tool.model,
         messages,
-        temperature: 0.7,
-        max_tokens: 4000,
+        temperature: qualityConfig.temperature,
+        max_tokens: qualityConfig.maxTokens,
         stream: false,
       })
     })
@@ -664,5 +686,120 @@ Please provide a focused response that builds on the previous analysis.`
   } catch (error) {
     console.error('OpenRouter API error:', error)
     throw new Error('Failed to generate follow-up response')
+  }
+}
+
+export async function generateAIResponseStream(
+  toolName: string,
+  userInput: string,
+  quality: string = 'standard'
+): Promise<ReadableStream<Uint8Array>> {
+  const tool = AI_TOOLS[toolName]
+  if (!tool) {
+    throw new Error(`Unknown tool: ${toolName}`)
+  }
+
+  // Quality-based enhancements
+  const qualityEnhancements = {
+    quick: {
+      maxTokens: 2000,
+      temperature: 0.5,
+      enhancement: '\n\nIMPORTANT: Provide a concise but comprehensive analysis. Focus on the most critical insights and keep responses clear and actionable. Aim for brevity while maintaining quality.'
+    },
+    standard: {
+      maxTokens: 4000,
+      temperature: 0.7,
+      enhancement: '\n\nIMPORTANT: Provide a balanced, thorough analysis with detailed insights and practical recommendations.'
+    },
+    comprehensive: {
+      maxTokens: 6000,
+      temperature: 0.8,
+      enhancement: '\n\nIMPORTANT: Provide an in-depth, comprehensive analysis with extensive research, detailed examples, multiple perspectives, and advanced strategic insights. Include additional sections for implementation strategies, risk mitigation, and long-term considerations.'
+    }
+  }
+
+  const qualityConfig = qualityEnhancements[quality as keyof typeof qualityEnhancements] || qualityEnhancements.standard
+
+  // Build the enhanced prompt
+  const enhancedPrompt = tool.userPromptTemplate.replace('{userInput}', userInput) + qualityConfig.enhancement
+
+  try {
+    const response = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+        'X-Title': 'Valnix AI Business Planning'
+      },
+      body: JSON.stringify({
+        model: tool.model,
+        messages: [
+          { role: 'system', content: tool.systemPrompt },
+          { role: 'user', content: enhancedPrompt }
+        ],
+        temperature: qualityConfig.temperature,
+        max_tokens: qualityConfig.maxTokens,
+        stream: true,
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error(`OpenRouter API error: ${response.status}`)
+    }
+
+    if (!response.body) {
+      throw new Error('No response body received')
+    }
+
+    // Transform the SSE stream to extract content
+    return new ReadableStream({
+      start(controller) {
+        const reader = response.body!.getReader()
+        const decoder = new TextDecoder()
+
+        const pump = async () => {
+          try {
+            while (true) {
+              const { done, value } = await reader.read()
+              if (done) break
+
+              const chunk = decoder.decode(value, { stream: true })
+              const lines = chunk.split('\n').filter(line => line.trim())
+
+              for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                  const data = line.slice(6).trim()
+                  
+                  if (data === '[DONE]') {
+                    controller.close()
+                    return
+                  }
+
+                  try {
+                    const parsed = JSON.parse(data)
+                    const content = parsed.choices[0]?.delta?.content
+                    
+                    if (content) {
+                      controller.enqueue(new TextEncoder().encode(content))
+                    }
+                  } catch {
+                    // Skip malformed JSON
+                    continue
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            controller.error(error)
+          }
+        }
+
+        pump()
+      }
+    })
+  } catch (error) {
+    console.error('AI streaming error:', error)
+    throw error
   }
 }
