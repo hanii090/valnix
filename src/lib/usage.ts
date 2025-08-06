@@ -1,0 +1,194 @@
+import { supabase, supabaseAdmin } from './supabase'
+import { getDailyLimit } from './stripe'
+
+export interface UsageResult {
+  canUse: boolean
+  currentUsage: number
+  dailyLimit: number
+  planName: string
+  remainingUses: number
+}
+
+export async function checkUsageLimit(userId: string): Promise<UsageResult> {
+  try {
+    // Get user's current plan
+    const { data: subscription, error: subError } = await supabase
+      .from('subscription')
+      .select('plan_name')
+      .eq('user_id', userId)
+      .single()
+
+    if (subError) {
+      console.error('Error fetching subscription:', subError)
+      throw new Error('Failed to fetch subscription')
+    }
+
+    const planName = subscription?.plan_name || 'Free'
+    const dailyLimit = getDailyLimit(planName)
+
+    // Get today's usage
+    const today = new Date().toISOString().split('T')[0]
+    const { data: usage, error: usageError } = await supabase
+      .from('usage')
+      .select('count')
+      .eq('user_id', userId)
+      .eq('date', today)
+      .single()
+
+    const currentUsage = usage?.count || 0
+    const remainingUses = Math.max(0, dailyLimit - currentUsage)
+    const canUse = dailyLimit === Infinity || currentUsage < dailyLimit
+
+    return {
+      canUse,
+      currentUsage,
+      dailyLimit,
+      planName,
+      remainingUses
+    }
+  } catch (error) {
+    console.error('Error checking usage limit:', error)
+    throw error
+  }
+}
+
+export async function incrementUsage(userId: string): Promise<void> {
+  try {
+    const today = new Date().toISOString().split('T')[0]
+    
+    // Get current subscription to update plan_tier
+    const { data: subscription } = await supabase
+      .from('subscription')
+      .select('plan_name')
+      .eq('user_id', userId)
+      .single()
+
+    const planTier = subscription?.plan_name || 'Free'
+
+    // Try to increment existing usage record
+    const { data: existingUsage } = await supabase
+      .from('usage')
+      .select('count')
+      .eq('user_id', userId)
+      .eq('date', today)
+      .single()
+
+    if (existingUsage) {
+      // Update existing record
+      const { error: updateError } = await supabase
+        .from('usage')
+        .update({ 
+          count: existingUsage.count + 1,
+          plan_tier: planTier
+        })
+        .eq('user_id', userId)
+        .eq('date', today)
+
+      if (updateError) {
+        console.error('Error updating usage:', updateError)
+        throw new Error('Failed to update usage')
+      }
+    } else {
+      // Create new record for today
+      const { error: insertError } = await supabase
+        .from('usage')
+        .insert({
+          user_id: userId,
+          date: today,
+          count: 1,
+          plan_tier: planTier
+        })
+
+      if (insertError) {
+        console.error('Error inserting usage:', insertError)
+        throw new Error('Failed to insert usage')
+      }
+    }
+  } catch (error) {
+    console.error('Error incrementing usage:', error)
+    throw error
+  }
+}
+
+export async function getUserUsageHistory(userId: string, days: number = 30) {
+  try {
+    const { data, error } = await supabase
+      .from('usage')
+      .select('date, count, plan_tier')
+      .eq('user_id', userId)
+      .order('date', { ascending: false })
+      .limit(days)
+
+    if (error) {
+      console.error('Error fetching usage history:', error)
+      throw new Error('Failed to fetch usage history')
+    }
+
+    return data || []
+  } catch (error) {
+    console.error('Error getting usage history:', error)
+    throw error
+  }
+}
+
+export async function resetDailyUsage(): Promise<void> {
+  try {
+    // This function is called by a daily cron job
+    const { error } = await supabaseAdmin.rpc('reset_daily_usage')
+
+    if (error) {
+      console.error('Error resetting daily usage:', error)
+      throw new Error('Failed to reset daily usage')
+    }
+  } catch (error) {
+    console.error('Error in resetDailyUsage:', error)
+    throw error
+  }
+}
+
+export async function getUsageStats(userId: string) {
+  try {
+    const today = new Date().toISOString().split('T')[0]
+    const lastWeek = new Date()
+    lastWeek.setDate(lastWeek.getDate() - 7)
+    const lastWeekStr = lastWeek.toISOString().split('T')[0]
+
+    // Get today's usage
+    const { data: todayUsage } = await supabase
+      .from('usage')
+      .select('count')
+      .eq('user_id', userId)
+      .eq('date', today)
+      .single()
+
+    // Get last 7 days usage
+    const { data: weekUsage } = await supabase
+      .from('usage')
+      .select('count')
+      .eq('user_id', userId)
+      .gte('date', lastWeekStr)
+
+    // Get current plan
+    const { data: subscription } = await supabase
+      .from('subscription')
+      .select('plan_name')
+      .eq('user_id', userId)
+      .single()
+
+    const planName = subscription?.plan_name || 'Free'
+    const dailyLimit = getDailyLimit(planName)
+    const todayCount = todayUsage?.count || 0
+    const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0
+
+    return {
+      today: todayCount,
+      weekTotal,
+      dailyLimit,
+      planName,
+      remainingToday: dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - todayCount)
+    }
+  } catch (error) {
+    console.error('Error getting usage stats:', error)
+    throw error
+  }
+}

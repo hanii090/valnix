@@ -1,0 +1,86 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowRight, Play } from 'lucide-react';
+import { useHeroAnimation } from '@/lib/gsap/animations';
+
+export function HeroSection() {
+  const heroRef = useHeroAnimation();
+
+  return (
+    <section
+      ref={heroRef}
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background"
+    >
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="gradient-ring absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-gradient-to-bl from-brand/10 to-transparent rounded-full blur-2xl"></div>
+        <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-brand-light/10 to-transparent rounded-full blur-2xl"></div>
+      </div>
+
+      <div className="relative z-10 container mx-auto px-4 lg:px-8 text-center">
+        <div className="max-w-4xl mx-auto">
+          {/* Badge */}
+          <div className="inline-flex items-center px-4 py-2 mb-8 bg-card border border-border rounded-full text-sm text-muted-foreground">
+            <span className="w-2 h-2 bg-brand rounded-full mr-2"></span>
+            AI-powered business planning
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
+            <span className="text-balance">
+              AI-powered{' '}
+              <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">
+                Business Planning
+              </span>{' '}
+              for Founders
+            </span>
+          </h1>
+
+          {/* Description */}
+          <p className="hero-description text-lg md:text-xl text-muted-foreground mb-8 text-balance max-w-2xl mx-auto leading-relaxed">
+            Build winning business plans with AI. Get market analysis, financial projections, 
+            and strategic insights to validate and grow your startup in minutes, not weeks.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="hero-buttons flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+            <Button size="lg" className="group" asChild>
+              <Link href="/auth/sign-up">
+                Start Free
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="group" asChild>
+              <Link href="/plan-gallery">
+                <Play className="w-4 h-4 mr-2" />
+                View Gallery
+              </Link>
+            </Button>
+          </div>
+
+          {/* Social Proof */}
+          <div className="flex flex-col items-center space-y-4 text-muted-foreground">
+            <p className="text-sm">Trusted by 10,000+ founders worldwide</p>
+            <div className="flex items-center space-x-8 opacity-60">
+              {/* Logo placeholders - replace with actual company logos */}
+              <div className="w-20 h-8 bg-muted-foreground/20 rounded"></div>
+              <div className="w-16 h-8 bg-muted-foreground/20 rounded"></div>
+              <div className="w-24 h-8 bg-muted-foreground/20 rounded"></div>
+              <div className="w-18 h-8 bg-muted-foreground/20 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <div className="w-6 h-10 border-2 border-muted-foreground/30 rounded-full flex justify-center">
+          <div className="w-1 h-3 bg-muted-foreground/50 rounded-full mt-2"></div>
+        </div>
+      </div>
+    </section>
+  );
+}

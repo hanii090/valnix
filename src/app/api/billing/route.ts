@@ -1,0 +1,148 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { currentUser } from '@clerk/nextjs/server'
+import { stripe, PRICING_PLANS } from '@/lib/stripe'
+import { supabase } from '@/lib/supabase'
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await currentUser()
+    
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const body = await req.json()
+    const { action, planName, interval = 'month' } = body
+
+    if (action === 'create-checkout') {
+      return await createCheckoutSession(user, planName, interval)
+    } else if (action === 'create-portal') {
+      return await createBillingPortal(user)
+    } else if (action === 'cancel-subscription') {
+      return await cancelSubscription(user)
+    }
+
+    return NextResponse.json(
+      { error: 'Invalid action' },
+      { status: 400 }
+    )
+
+  } catch (error) {
+    console.error('Billing API error:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
+
+async function createCheckoutSession(user: any, planName: string, interval: string) {
+  const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
+  
+  if (!plan || planName === 'free') {
+    return NextResponse.json(
+      { error: 'Invalid plan' },
+      { status: 400 }
+    )
+  }
+
+  // Get or create Stripe customer
+  let customerId = await getStripeCustomerId(user)
+  
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: user.emailAddresses[0]?.emailAddress,
+      name: `${user.firstName} ${user.lastName}`,
+      metadata: {
+        user_id: user.id,
+      },
+    })
+    customerId = customer.id
+  }
+
+  const priceId = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
+
+  const session = await stripe.checkout.sessions.create({
+    customer: customerId,
+    payment_method_types: ['card'],
+    line_items: [
+      {
+        price: priceId,
+        quantity: 1,
+      },
+    ],
+    mode: 'subscription',
+    success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?success=true`,
+    cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
+    allow_promotion_codes: true,
+    billing_address_collection: 'required',
+    customer_update: {
+      address: 'auto',
+    },
+  })
+
+  return NextResponse.json({ url: session.url })
+}
+
+async function createBillingPortal(user: any) {
+  const customerId = await getStripeCustomerId(user)
+  
+  if (!customerId) {
+    return NextResponse.json(
+      { error: 'No subscription found' },
+      { status: 404 }
+    )
+  }
+
+  const session = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard`,
+  })
+
+  return NextResponse.json({ url: session.url })
+}
+
+async function cancelSubscription(user: any) {
+  const { data: subscription } = await supabase
+    .from('subscription')
+    .select('stripe_id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!subscription?.stripe_id) {
+    return NextResponse.json(
+      { error: 'No active subscription found' },
+      { status: 404 }
+    )
+  }
+
+  await stripe.subscriptions.cancel(subscription.stripe_id)
+
+  return NextResponse.json({ success: true })
+}
+
+async function getStripeCustomerId(user: any): Promise<string | null> {
+  // First, check if we have a customer ID in our database
+  const { data: subscription } = await supabase
+    .from('subscription')
+    .select('stripe_id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (subscription?.stripe_id) {
+    // Get the subscription to find the customer
+    const stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripe_id)
+    return stripeSubscription.customer as string
+  }
+
+  // Search for existing customer by email
+  const customers = await stripe.customers.list({
+    email: user.emailAddresses[0]?.emailAddress,
+    limit: 1,
+  })
+
+  return customers.data[0]?.id || null
+}

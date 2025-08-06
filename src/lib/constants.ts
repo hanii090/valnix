@@ -1,0 +1,174 @@
+// Valnix App Constants
+
+export const BRAND_COLORS = {
+  primary: '#F7A400',
+  light: '#FFCC70',
+  dark: '#0C0C0F',
+} as const;
+
+export const PLAN_LIMITS = {
+  free: {
+    name: 'Free',
+    price: 0,
+    dailyGenerations: 5,
+    features: ['5 AI generations/day', 'Basic business tools', 'Community support'],
+  },
+  starter: {
+    name: 'Starter',
+    price: 10,
+    dailyGenerations: 25,
+    features: ['25 AI generations/day', 'All business tools', 'Email support', 'PDF export'],
+  },
+  pro: {
+    name: 'Pro',
+    price: 29,
+    dailyGenerations: 100,
+    features: ['100 AI generations/day', 'Priority support', 'Advanced analytics', 'Custom templates'],
+  },
+  business: {
+    name: 'Business',
+    price: 79,
+    dailyGenerations: -1, // unlimited
+    features: ['Unlimited AI generations', 'Dedicated account manager', 'Custom integrations', 'White-label options'],
+  },
+} as const;
+
+export const TOOLS = [
+  {
+    id: 'competitor-analysis',
+    name: 'Competitor Analysis',
+    icon: '🔍',
+    description: 'Research and analyze your competition to find your competitive advantage',
+    shortDescription: 'Research competitors',
+  },
+  {
+    id: 'idea-refiner',
+    name: 'Idea Refiner',
+    icon: '💡',
+    description: 'Refine and improve your business concept with expert insights',
+    shortDescription: 'Refine business ideas',
+  },
+  {
+    id: 'pitch-generator',
+    name: 'Pitch Generator',
+    icon: '🎯',
+    description: 'Create compelling investor pitches that secure funding',
+    shortDescription: 'Generate investor pitches',
+  },
+  {
+    id: 'pitch-deck-builder',
+    name: 'Pitch Deck Builder',
+    icon: '📊',
+    description: 'Build slide-by-slide pitch deck content for presentations',
+    shortDescription: 'Build pitch decks',
+  },
+  {
+    id: 'market-validation',
+    name: 'Market Validation',
+    icon: '📈',
+    description: 'Validate your market opportunity and business assumptions',
+    shortDescription: 'Validate market fit',
+  },
+  {
+    id: 'plan-comparator',
+    name: 'Plan Comparator',
+    icon: '⚖️',
+    description: 'Compare different business strategies and approaches',
+    shortDescription: 'Compare strategies',
+  },
+] as const;
+
+export const BUSINESS_CATEGORIES = [
+  'All',
+  'Technology',
+  'E-commerce',
+  'SaaS',
+  'Healthcare',
+  'Fintech',
+  'Education',
+  'Food & Beverage',
+  'Retail',
+  'Manufacturing',
+  'Services',
+  'Real Estate',
+] as const;
+
+export const TESTIMONIALS = [
+  {
+    name: 'Sarah Chen',
+    role: 'Founder, TechStart',
+    content: 'Valnix helped me create a comprehensive business plan that secured $2M in Series A funding. The AI insights were incredibly valuable.',
+    avatar: '/testimonials/sarah.jpg',
+  },
+  {
+    name: 'Michael Rodriguez',
+    role: 'CEO, GrowthCo',
+    content: 'The market analysis tool saved me weeks of research. The data quality and insights are on par with expensive consulting firms.',
+    avatar: '/testimonials/michael.jpg',
+  },
+  {
+    name: 'Emily Johnson',
+    role: 'Co-founder, InnovateLab',
+    content: 'Building financial projections used to take forever. Now I can generate accurate forecasts in minutes, not days.',
+    avatar: '/testimonials/emily.jpg',
+  },
+] as const;
+
+export const FAQ_ITEMS = [
+  {
+    question: 'How accurate are the AI-generated business plans?',
+    answer: 'Our AI models are trained on thousands of successful business plans and real market data. While they provide excellent starting points and insights, we always recommend reviewing and customizing the output for your specific situation.',
+  },
+  {
+    question: 'Can I export my business plans?',
+    answer: 'Yes! All paid plans include PDF export functionality. You can also copy content as markdown or plain text for use in other applications.',
+  },
+  {
+    question: 'What kind of support do you offer?',
+    answer: 'Free users get community support through our forums. Paid users receive email support with response times based on their plan level. Business plan users get dedicated account management.',
+  },
+  {
+    question: 'Do you offer team collaboration features?',
+    answer: 'Yes, Pro and Business plans include team collaboration features, allowing multiple team members to work on business plans together with version control and commenting.',
+  },
+  {
+    question: 'How does billing work?',
+    answer: 'We offer monthly and annual billing options. Annual plans come with a 20% discount. You can upgrade, downgrade, or cancel at any time.',
+  },
+] as const;
+
+export const ANIMATION_DURATIONS = {
+  fast: 0.3,
+  normal: 0.6,
+  slow: 1.0,
+} as const;
+
+// Admin Configuration
+export const ADMIN_CONFIG = {
+  // TODO: Replace with your actual Clerk User ID
+  // Get this by logging into your app and checking the user object or browser cookies
+  ADMIN_USER_ID: process.env.ADMIN_USER_ID || 'user_2qxxxxxxx',
+} as const;
+
+// App Configuration
+export const APP_CONFIG = {
+  name: 'Valnix',
+  description: 'AI-Powered Business Planning SaaS',
+  url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  supportEmail: 'support@valnix.com',
+} as const;
+
+// Usage limits mapping for easy access
+export const DAILY_LIMITS = {
+  Free: 5,
+  Starter: 25,
+  Pro: 100,
+  Business: -1, // unlimited
+} as const;
+
+// Tool categories for organization
+export const TOOL_CATEGORIES = {
+  analysis: ['competitor-analysis', 'market-validation'],
+  ideation: ['idea-refiner', 'plan-comparator'],
+  presentation: ['pitch-generator', 'pitch-deck-builder'],
+} as const;

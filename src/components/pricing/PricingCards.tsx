@@ -1,0 +1,151 @@
+'use client'
+
+import { useState } from 'react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PRICING_PLANS } from '@/lib/stripe'
+import { Check } from 'lucide-react'
+
+interface PricingCardsProps {
+  currentPlan?: string
+  onPlanSelect?: (planName: string, interval: string) => void
+}
+
+export function PricingCards({ currentPlan = 'free', onPlanSelect }: PricingCardsProps) {
+  const [loading, setLoading] = useState<string | null>(null)
+  const [interval, setInterval] = useState<'month' | 'year'>('month')
+
+  const handleUpgrade = async (planName: string) => {
+    if (planName === 'free') return
+
+    setLoading(planName)
+
+    try {
+      const response = await fetch('/api/billing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create-checkout',
+          planName,
+          interval
+        })
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.url) {
+        window.location.href = data.url
+      } else {
+        console.error('Checkout error:', data.error)
+      }
+    } catch (error) {
+      console.error('Billing error:', error)
+    } finally {
+      setLoading(null)
+    }
+  }
+
+  const getYearlyDiscount = (monthlyPrice: number, yearlyPrice: number) => {
+    const yearlyMonthly = yearlyPrice / 12
+    const discount = ((monthlyPrice - yearlyMonthly) / monthlyPrice) * 100
+    return Math.round(discount)
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center">
+        <Tabs value={interval} onValueChange={(value) => setInterval(value as 'month' | 'year')}>
+          <TabsList className="grid w-fit mx-auto grid-cols-2">
+            <TabsTrigger value="month">Monthly</TabsTrigger>
+            <TabsTrigger value="year">Yearly</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {Object.entries(PRICING_PLANS).map(([key, plan]) => {
+          const isCurrentPlan = currentPlan.toLowerCase() === key
+          const price = interval === 'year' ? plan.yearlyPrice : plan.price
+          const yearlyDiscount = plan.yearlyPrice ? getYearlyDiscount(plan.price || 0, plan.yearlyPrice) : 0
+
+          return (
+            <Card 
+              key={key} 
+              className={`p-6 relative ${
+                key === 'pro' ? 'ring-2 ring-blue-500' : ''
+              } ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
+            >
+              {key === 'pro' && (
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                    Most Popular
+                  </span>
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold">{plan.name}</h3>
+                  <div className="mt-2">
+                    {price === 0 ? (
+                      <span className="text-2xl font-bold">Free</span>
+                    ) : (
+                      <div className="flex items-baseline">
+                        <span className="text-2xl font-bold">£{price}</span>
+                        <span className="text-gray-500 ml-1">
+                          /{interval === 'year' ? 'year' : 'month'}
+                        </span>
+                      </div>
+                    )}
+                    {interval === 'year' && plan.yearlyPrice && yearlyDiscount > 0 && (
+                      <div className="text-sm text-green-600 font-medium">
+                        Save {yearlyDiscount}% yearly
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">
+                    {plan.dailyLimit === Infinity ? 'Unlimited' : plan.dailyLimit} analyses per day
+                  </div>
+                </div>
+
+                <ul className="space-y-2 text-sm">
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2">
+                      <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Button
+                  onClick={() => handleUpgrade(key)}
+                  disabled={loading === key || isCurrentPlan}
+                  className="w-full"
+                  variant={key === 'pro' ? 'default' : 'outline'}
+                >
+                  {loading === key ? 'Processing...' : 
+                   isCurrentPlan ? 'Current Plan' :
+                   key === 'free' ? 'Get Started' : 'Upgrade'}
+                </Button>
+
+                {isCurrentPlan && currentPlan !== 'free' && (
+                  <p className="text-xs text-center text-gray-500">
+                    Your current plan
+                  </p>
+                )}
+              </div>
+            </Card>
+          )
+        })}
+      </div>
+
+      <div className="text-center text-sm text-gray-600">
+        <p>All plans include 14-day free trial • Cancel anytime • No setup fees</p>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,143 @@
+-- Enable Row Level Security
+ALTER TABLE IF EXISTS public.analysis ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.usage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.subscription ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.public_plan ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.referral ENABLE ROW LEVEL SECURITY;
+
+-- Analysis table
+CREATE TABLE IF NOT EXISTS public.analysis (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  tool_name TEXT NOT NULL,
+  inputs JSONB NOT NULL,
+  markdown_output TEXT NOT NULL,
+  raw_json JSONB,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Usage table
+CREATE TABLE IF NOT EXISTS public.usage (
+  user_id TEXT NOT NULL,
+  date DATE NOT NULL DEFAULT CURRENT_DATE,
+  count INTEGER DEFAULT 0,
+  plan_tier TEXT NOT NULL DEFAULT 'Free',
+  PRIMARY KEY (user_id, date)
+);
+
+-- Subscription table
+CREATE TABLE IF NOT EXISTS public.subscription (
+  user_id TEXT PRIMARY KEY,
+  plan_name TEXT NOT NULL DEFAULT 'Free' CHECK (plan_name IN ('Free', 'Starter', 'Pro', 'Business')),
+  stripe_id TEXT,
+  renew_at TIMESTAMP WITH TIME ZONE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Public plan table
+CREATE TABLE IF NOT EXISTS public.public_plan (
+  plan_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  markdown_output TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  public_url TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Referral table
+CREATE TABLE IF NOT EXISTS public.referral (
+  user_id TEXT PRIMARY KEY,
+  referral_code TEXT UNIQUE NOT NULL,
+  referred_users TEXT[] DEFAULT '{}',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_analysis_user_id ON public.analysis(user_id);
+CREATE INDEX IF NOT EXISTS idx_analysis_created_at ON public.analysis(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analysis_tool_name ON public.analysis(tool_name);
+CREATE INDEX IF NOT EXISTS idx_usage_user_date ON public.usage(user_id, date);
+CREATE INDEX IF NOT EXISTS idx_public_plan_url ON public.public_plan(public_url);
+CREATE INDEX IF NOT EXISTS idx_public_plan_category ON public.public_plan(category);
+
+-- Row Level Security Policies
+
+-- Analysis policies
+CREATE POLICY "Users can view their own analysis" ON public.analysis
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own analysis" ON public.analysis
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can update their own analysis" ON public.analysis
+  FOR UPDATE USING (auth.uid()::text = user_id);
+
+-- Usage policies
+CREATE POLICY "Users can view their own usage" ON public.usage
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own usage" ON public.usage
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can update their own usage" ON public.usage
+  FOR UPDATE USING (auth.uid()::text = user_id);
+
+-- Subscription policies
+CREATE POLICY "Users can view their own subscription" ON public.subscription
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own subscription" ON public.subscription
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can update their own subscription" ON public.subscription
+  FOR UPDATE USING (auth.uid()::text = user_id);
+
+-- Public plan policies (public read access)
+CREATE POLICY "Anyone can view public plans" ON public.public_plan
+  FOR SELECT USING (true);
+
+CREATE POLICY "Users can insert their own public plans" ON public.public_plan
+  FOR INSERT WITH CHECK (auth.uid()::text = created_by);
+
+CREATE POLICY "Users can update their own public plans" ON public.public_plan
+  FOR UPDATE USING (auth.uid()::text = created_by);
+
+-- Referral policies
+CREATE POLICY "Users can view their own referral" ON public.referral
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own referral" ON public.referral
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can update their own referral" ON public.referral
+  FOR UPDATE USING (auth.uid()::text = user_id);
+
+-- Function to update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+-- Trigger for subscription table
+CREATE TRIGGER update_subscription_updated_at 
+  BEFORE UPDATE ON public.subscription
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Function to reset daily usage (run via cron)
+CREATE OR REPLACE FUNCTION reset_daily_usage()
+RETURNS void AS $$
+BEGIN
+  INSERT INTO public.usage (user_id, date, count, plan_tier)
+  SELECT DISTINCT user_id, CURRENT_DATE, 0, plan_name
+  FROM public.subscription
+  WHERE user_id NOT IN (
+    SELECT user_id FROM public.usage WHERE date = CURRENT_DATE
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
