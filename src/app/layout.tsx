@@ -19,7 +19,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      afterSignInUrl="/dashboard"
+      afterSignUpUrl="/dashboard"
+      signInUrl="/auth/sign-in"
+      signUpUrl="/auth/sign-up"
+    >
       <html lang="en" className="dark">
         <body className={`${figtree.variable} font-sans antialiased`}>
           {children}

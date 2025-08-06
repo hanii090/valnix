@@ -21,6 +21,7 @@ export default function SignInPage() {
             <div className="w-full max-w-md">
               <SignIn 
                 redirectUrl="/dashboard"
+                afterSignInUrl="/dashboard"
                 appearance={{
                   elements: {
                     rootBox: "mx-auto",

@@ -21,6 +21,7 @@ export default function SignUpPage() {
             <div className="w-full max-w-md">
               <SignUp 
                 redirectUrl="/dashboard"
+                afterSignUpUrl="/dashboard"
                 appearance={{
                   elements: {
                     rootBox: "mx-auto",

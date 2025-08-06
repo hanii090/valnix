@@ -54,6 +54,12 @@ export function Navbar() {
                   Gallery
                 </Link>
                 <Link
+                  href="/billing"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Billing
+                </Link>
+                <Link
                   href="/account"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
@@ -146,6 +152,12 @@ export function Navbar() {
                       className="text-lg text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Gallery
+                    </Link>
+                    <Link
+                      href="/account"
+                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Account
                     </Link>
                     <Link
                       href="/billing"
