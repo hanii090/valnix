@@ -32,8 +32,8 @@ export default clerkMiddleware((auth, req) => {
     return NextResponse.redirect(new URL('/dashboard', req.url))
   }
 
-  // Protect all non-public routes
-  if (!isPublicRoute(req) || isProtectedRoute(req)) {
+  // Protect routes that are explicitly protected or not public
+  if (isProtectedRoute(req) || !isPublicRoute(req)) {
     auth.protect()
   }
 })
