@@ -17,21 +17,22 @@ export async function GET(req: NextRequest) {
     const timeframe = searchParams.get('timeframe') || '7d' // 7d, 30d, 90d, all
 
     // Calculate date range
-    let dateFilter = ''
-    if (timeframe !== 'all') {
-      const days = parseInt(timeframe.replace('d', ''))
-      const startDate = new Date()
-      startDate.setDate(startDate.getDate() - days)
-      dateFilter = `and created_at >= '${startDate.toISOString()}'`
-    }
-
-    // Fetch recent analyses
-    const { data: recentAnalyses } = await supabase
+    let query = supabase
       .from('analysis')
       .select('id, tool_name, created_at, inputs')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(10)
+
+    if (timeframe !== 'all') {
+      const days = parseInt(timeframe.replace('d', ''))
+      const startDate = new Date()
+      startDate.setDate(startDate.getDate() - days)
+      query = query.gte('created_at', startDate.toISOString())
+    }
+
+    // Fetch recent analyses
+    const { data: recentAnalyses } = await query
 
     // Fetch usage analytics
     const { data: usageData } = await supabase

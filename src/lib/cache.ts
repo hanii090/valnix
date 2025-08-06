@@ -1,7 +1,7 @@
 import { createHash } from 'crypto'
 
 interface CacheEntry {
-  data: any
+  data: unknown
   timestamp: number
   expiresAt: number
   hits: number
@@ -50,7 +50,7 @@ class MemoryCache {
     }
   }
 
-  set(input: string, toolName: string, quality: string, data: any, ttl?: number): void {
+  set(input: string, toolName: string, quality: string, data: unknown, ttl?: number): void {
     const key = this.generateKey(input, toolName, quality)
     const now = Date.now()
     const expiresAt = now + (ttl || this.defaultTTL)
@@ -65,7 +65,7 @@ class MemoryCache {
     this.cleanup()
   }
 
-  get(input: string, toolName: string, quality: string): any | null {
+  get(input: string, toolName: string, quality: string): unknown | null {
     const key = this.generateKey(input, toolName, quality)
     const entry = this.cache.get(key)
 
@@ -142,7 +142,7 @@ export function findSimilarCachedResponse(
   toolName: string, 
   quality: string, 
   threshold: number = 0.8
-): any | null {
+): unknown | null {
   const entries = Array.from(responseCache['cache'].entries())
   
   for (const [key, entry] of entries) {
@@ -150,7 +150,8 @@ export function findSimilarCachedResponse(
       // Extract original input from cache metadata if available
       // This would require storing the original input in the cache entry
       // For now, we'll use a simple approach
-      const similarity = calculateSimilarity(input, entry.data.metadata?.userInput || '')
+      const entryData = entry.data as { metadata?: { userInput?: string } }
+      const similarity = calculateSimilarity(input, entryData.metadata?.userInput || '')
       
       if (similarity >= threshold) {
         entry.hits++

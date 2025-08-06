@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Sparkles, User, LogOut } from 'lucide-react';
 import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
-import { isAdmin } from '@/lib/admin';
+import { isAdminClient } from '@/lib/admin-client';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
@@ -67,7 +67,7 @@ export function Navbar() {
                   Account
                 </Link>
                 {/* Show admin link only for admin users */}
-                {isAdmin(user?.id || '') && (
+                {isAdminClient(user?.id) && (
                   <Link
                     href="/admin"
                     className="text-muted-foreground hover:text-foreground transition-colors"

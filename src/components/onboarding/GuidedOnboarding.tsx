@@ -114,7 +114,7 @@ const onboardingSteps: OnboardingStep[] = [
             <h4 className="font-medium">Describe Your Business</h4>
             <p className="text-sm text-muted-foreground">
               Tell us about your business idea, target market, and goals. The more detail you provide, 
-              the better insights you'll receive.
+              the better insights you&apos;ll receive.
             </p>
           </div>
         </div>
@@ -176,7 +176,7 @@ const onboardingSteps: OnboardingStep[] = [
             <div>
               <div className="font-medium text-sm">Try Different Quality Levels</div>
               <div className="text-xs text-muted-foreground">
-                Use 'Quick' for rapid insights, 'Comprehensive' for detailed analysis
+                Use &apos;Quick&apos; for rapid insights, &apos;Comprehensive&apos; for detailed analysis
               </div>
             </div>
           </div>
@@ -204,7 +204,7 @@ const onboardingSteps: OnboardingStep[] = [
         <div className="w-16 h-16 bg-gradient-to-br from-brand to-brand-light rounded-full flex items-center justify-center mx-auto">
           <Target className="w-8 h-8 text-white" />
         </div>
-        <h3 className="text-lg font-semibold">You're All Set!</h3>
+        <h3 className="text-lg font-semibold">You&apos;re All Set!</h3>
         <p className="text-muted-foreground">
           Start with any tool that matches your current needs. You can always come back 
           and try others as your business evolves.

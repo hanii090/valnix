@@ -44,7 +44,7 @@ import {
   Eye,
   Globe,
   Database,
-  Template,
+  File,
   X
 } from 'lucide-react'
 import { useGSAPAnimation } from '@/lib/gsap/animations'
@@ -480,7 +480,7 @@ For example:
                 onClick={() => setShowTemplates(true)}
                 className="flex items-center space-x-2"
               >
-                <Template className="w-4 h-4" />
+                <File className="w-4 h-4" />
                 <span>Use Template</span>
                 <Badge variant="secondary" className="ml-1">{templates.length}</Badge>
               </Button>
@@ -873,7 +873,7 @@ Examples:
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center space-x-2">
-              <Template className="w-5 h-5" />
+              <File className="w-5 h-5" />
               <span>Choose a Template</span>
             </DialogTitle>
           </DialogHeader>

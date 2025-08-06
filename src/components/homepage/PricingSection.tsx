@@ -87,7 +87,7 @@ export function PricingSection() {
             Simple, Transparent Pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the plan that's right for your business. All plans include our core AI business planning tools.
+            Choose the plan that&apos;s right for your business. All plans include our core AI business planning tools.
           </p>
         </div>
 

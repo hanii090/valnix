@@ -61,7 +61,7 @@ export default async function PricingPage() {
                   What happens when I reach my daily limit?
                 </h3>
                 <p className="text-muted-foreground">
-                  You'll be prompted to upgrade your plan or wait until the next day when your limit resets. 
+                  You&apos;ll be prompted to upgrade your plan or wait until the next day when your limit resets. 
                   You can still access your previous analyses and export them to PDF.
                 </p>
               </div>
@@ -72,7 +72,7 @@ export default async function PricingPage() {
                 </h3>
                 <p className="text-muted-foreground">
                   Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately, 
-                  and we'll prorate any billing adjustments.
+                  and we&apos;ll prorate any billing adjustments.
                 </p>
               </div>
 
@@ -81,7 +81,7 @@ export default async function PricingPage() {
                   Do you offer refunds?
                 </h3>
                 <p className="text-muted-foreground">
-                  We offer a 14-day money-back guarantee on all paid plans. If you're not satisfied, 
+                  We offer a 14-day money-back guarantee on all paid plans. If you&apos;re not satisfied, 
                   contact our support team for a full refund.
                 </p>
               </div>

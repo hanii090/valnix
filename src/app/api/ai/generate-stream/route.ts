@@ -21,12 +21,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Check usage limits
-    const { allowed, remaining } = await checkUsageLimit(user.id)
-    if (!allowed) {
+    const { canUse, remainingUses } = await checkUsageLimit(user.id)
+    if (!canUse) {
       return new Response(
         JSON.stringify({ 
           error: 'Usage limit exceeded. Please upgrade your plan to continue.',
-          remaining: 0 
+          remaining: remainingUses 
         }),
         { status: 429, headers: { 'Content-Type': 'application/json' } }
       )
@@ -70,7 +70,6 @@ export async function POST(request: NextRequest) {
 
           // Process streaming response
           const reader = responseStream.getReader()
-          let buffer = ''
 
           while (true) {
             const { done, value } = await reader.read()
@@ -78,7 +77,6 @@ export async function POST(request: NextRequest) {
             if (done) break
 
             const chunk = new TextDecoder().decode(value)
-            buffer += chunk
             fullContent += chunk
 
             // Send content chunks

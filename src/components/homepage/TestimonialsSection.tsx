@@ -73,7 +73,7 @@ export function TestimonialsSection() {
               <div className="relative mb-6">
                 <Quote className="w-6 h-6 text-brand/30 absolute -top-2 -left-1" />
                 <p className="text-foreground italic pl-4">
-                  "{testimonial.content}"
+                  &ldquo;{testimonial.content}&rdquo;
                 </p>
               </div>
 

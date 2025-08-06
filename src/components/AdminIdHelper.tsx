@@ -92,29 +92,3 @@ export function AdminIdHelper() {
     </Card>
   )
 }
-
-/**
- * Usage Instructions:
- * 
- * 1. Temporarily add this component to your dashboard:
- * 
- *    ```tsx
- *    import { AdminIdHelper } from '@/components/AdminIdHelper'
- * 
- *    export default function DashboardPage() {
- *      return (
- *        <div>
- *          <AdminIdHelper />
- *          {/* rest of your dashboard */}
- *        </div>
- *      )
- *    }
- *    ```
- * 
- * 2. Sign in to your app
- * 3. Copy your Clerk User ID
- * 4. Add ADMIN_USER_ID to .env.local
- * 5. Remove this component
- * 6. Restart server
- * 7. Access /admin
- */
