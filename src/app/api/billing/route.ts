@@ -74,33 +74,48 @@ async function createCheckoutSession(user: User, planName: string, interval: str
   const priceId = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
   
   // Validate that price ID is properly configured
-  if (!priceId || priceId.includes('replace_me')) {
+  if (!priceId || priceId.includes('replace_me') || priceId === '') {
+    console.error(`Billing configuration error for ${planName} plan. Price ID: ${priceId}`)
     return NextResponse.json(
-      { error: 'Billing not properly configured. Please contact support.' },
+      { error: 'Billing configuration incomplete. Please contact support or try again later.' },
       { status: 503 }
     )
   }
 
-  const session = await stripe.checkout.sessions.create({
-    customer: customerId,
-    payment_method_types: ['card'],
-    line_items: [
-      {
-        price: priceId,
-        quantity: 1,
+  try {
+    const session = await stripe.checkout.sessions.create({
+      customer: customerId,
+      payment_method_types: ['card'],
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      mode: 'subscription',
+      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?success=true&plan=${planName}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
+      allow_promotion_codes: true,
+      billing_address_collection: 'required',
+      customer_update: {
+        address: 'auto',
       },
-    ],
-    mode: 'subscription',
-    success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?success=true`,
-    cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
-    allow_promotion_codes: true,
-    billing_address_collection: 'required',
-    customer_update: {
-      address: 'auto',
-    },
-  })
+      metadata: {
+        user_id: user.id,
+        plan_name: planName,
+        interval: interval
+      }
+    })
 
-  return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: session.url })
+  } catch (stripeError: unknown) {
+    console.error('Stripe checkout session creation failed:', stripeError)
+    const errorMessage = stripeError instanceof Error ? stripeError.message : 'Unknown payment processing error'
+    return NextResponse.json(
+      { error: `Payment processing error: ${errorMessage}` },
+      { status: 500 }
+    )
+  }
 }
 
 async function createBillingPortal(user: User) {

@@ -14,11 +14,13 @@ interface PricingCardsProps {
 export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   const [loading, setLoading] = useState<string | null>(null)
   const [interval, setInterval] = useState<'month' | 'year'>('month')
+  const [error, setError] = useState<string | null>(null)
 
   const handleUpgrade = async (planName: string) => {
     if (planName === 'free') return
 
     setLoading(planName)
+    setError(null)
 
     try {
       const response = await fetch('/api/billing', {
@@ -26,7 +28,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'create-checkout',
-          planName,
+          planName: planName.toLowerCase(),
           interval
         })
       })
@@ -36,10 +38,12 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       if (response.ok && data.url) {
         window.location.href = data.url
       } else {
+        setError(data.error || 'Failed to create checkout session')
         console.error('Checkout error:', data.error)
       }
     } catch (error) {
       console.error('Billing error:', error)
+      setError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(null)
     }
@@ -61,6 +65,12 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           </TabsList>
         </Tabs>
       </div>
+
+      {error && (
+        <div className="text-center text-red-600 text-sm bg-red-50 p-3 rounded-lg">
+          {error}
+        </div>
+      )}
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {Object.entries(PRICING_PLANS).map(([key, plan]) => {

@@ -2,62 +2,105 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 export const useGSAPAnimation = () => {
-  const elementRef = useRef<HTMLElement>(null);
+  const elementRef = useRef<HTMLDivElement>(null);
 
-  // Fade in animation
-  const fadeIn = (element?: HTMLElement, duration = 0.6, delay = 0) => {
+  // Enhanced fade in animation with better easing
+  const fadeIn = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
       gsap.fromTo(
         target,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration, delay, ease: 'power2.out' }
+        { 
+          opacity: 0, 
+          y: 40,
+          scale: 0.95 
+        },
+        { 
+          opacity: 1, 
+          y: 0,
+          scale: 1,
+          duration, 
+          delay, 
+          ease: 'power3.out' 
+        }
       );
     }
   };
 
-  // Scale in animation
-  const scaleIn = (element?: HTMLElement, duration = 0.6, delay = 0) => {
+  // Enhanced scale in animation
+  const scaleIn = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
       gsap.fromTo(
         target,
-        { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, duration, delay, ease: 'back.out(1.7)' }
+        { 
+          opacity: 0, 
+          scale: 0.8,
+          rotation: -5 
+        },
+        { 
+          opacity: 1, 
+          scale: 1,
+          rotation: 0,
+          duration, 
+          delay, 
+          ease: 'back.out(1.4)' 
+        }
       );
     }
   };
 
-  // Slide in from left
-  const slideInLeft = (element?: HTMLElement, duration = 0.6, delay = 0) => {
+  // Enhanced slide animations
+  const slideInLeft = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
       gsap.fromTo(
         target,
-        { opacity: 0, x: -50 },
-        { opacity: 1, x: 0, duration, delay, ease: 'power2.out' }
+        { 
+          opacity: 0, 
+          x: -60,
+          scale: 0.95 
+        },
+        { 
+          opacity: 1, 
+          x: 0,
+          scale: 1,
+          duration, 
+          delay, 
+          ease: 'power3.out' 
+        }
       );
     }
   };
 
-  // Slide in from right
-  const slideInRight = (element?: HTMLElement, duration = 0.6, delay = 0) => {
+  const slideInRight = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
       gsap.fromTo(
         target,
-        { opacity: 0, x: 50 },
-        { opacity: 1, x: 0, duration, delay, ease: 'power2.out' }
+        { 
+          opacity: 0, 
+          x: 60,
+          scale: 0.95 
+        },
+        { 
+          opacity: 1, 
+          x: 0,
+          scale: 1,
+          duration, 
+          delay, 
+          ease: 'power3.out' 
+        }
       );
     }
   };
 
-  // Stagger animation for multiple elements
+  // Enhanced stagger animation
   const staggerAnimation = (
     selector: string,
-    duration = 0.6,
-    stagger = 0.2,
-    animationType: 'fadeIn' | 'scaleIn' | 'slideUp' = 'fadeIn'
+    duration = 0.8,
+    stagger = 0.15,
+    animationType: 'fadeIn' | 'scaleIn' | 'slideUp' | 'slideInLeft' | 'slideInRight' = 'fadeIn'
   ) => {
     const elements = gsap.utils.toArray(selector);
     
@@ -65,22 +108,91 @@ export const useGSAPAnimation = () => {
       case 'fadeIn':
         gsap.fromTo(
           elements,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration, stagger, ease: 'power2.out' }
+          { 
+            opacity: 0, 
+            y: 50,
+            scale: 0.9 
+          },
+          { 
+            opacity: 1, 
+            y: 0,
+            scale: 1,
+            duration, 
+            stagger, 
+            ease: 'power3.out' 
+          }
         );
         break;
       case 'scaleIn':
         gsap.fromTo(
           elements,
-          { opacity: 0, scale: 0.8 },
-          { opacity: 1, scale: 1, duration, stagger, ease: 'back.out(1.7)' }
+          { 
+            opacity: 0, 
+            scale: 0.7,
+            rotation: -10 
+          },
+          { 
+            opacity: 1, 
+            scale: 1,
+            rotation: 0,
+            duration, 
+            stagger, 
+            ease: 'back.out(1.4)' 
+          }
         );
         break;
       case 'slideUp':
         gsap.fromTo(
           elements,
-          { opacity: 0, y: 50 },
-          { opacity: 1, y: 0, duration, stagger, ease: 'power2.out' }
+          { 
+            opacity: 0, 
+            y: 80,
+            scale: 0.9 
+          },
+          { 
+            opacity: 1, 
+            y: 0,
+            scale: 1,
+            duration, 
+            stagger, 
+            ease: 'power3.out' 
+          }
+        );
+        break;
+      case 'slideInLeft':
+        gsap.fromTo(
+          elements,
+          { 
+            opacity: 0, 
+            x: -80,
+            scale: 0.9 
+          },
+          { 
+            opacity: 1, 
+            x: 0,
+            scale: 1,
+            duration, 
+            stagger, 
+            ease: 'power3.out' 
+          }
+        );
+        break;
+      case 'slideInRight':
+        gsap.fromTo(
+          elements,
+          { 
+            opacity: 0, 
+            x: 80,
+            scale: 0.9 
+          },
+          { 
+            opacity: 1, 
+            x: 0,
+            scale: 1,
+            duration, 
+            stagger, 
+            ease: 'power3.out' 
+          }
         );
         break;
     }
@@ -96,38 +208,68 @@ export const useGSAPAnimation = () => {
   };
 };
 
-// Hero background animation
+// Enhanced Hero background animation
 export const useHeroAnimation = () => {
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (heroRef.current) {
-      // Animate background gradient
+      // Enhanced background gradient animation
       gsap.to('.gradient-ring', {
         rotation: 360,
-        duration: 20,
+        duration: 25,
         repeat: -1,
         ease: 'none',
       });
 
-      // Animate hero content
+      // Enhanced hero content animation timeline
       const tl = gsap.timeline();
       tl.fromTo(
         '.hero-title',
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }
+        { 
+          opacity: 0, 
+          y: 60,
+          scale: 0.9 
+        },
+        { 
+          opacity: 1, 
+          y: 0,
+          scale: 1,
+          duration: 1.2, 
+          ease: 'power3.out' 
+        }
       )
         .fromTo(
           '.hero-description',
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' },
-          '-=0.5'
+          { 
+            opacity: 0, 
+            y: 40,
+            scale: 0.95 
+          },
+          { 
+            opacity: 1, 
+            y: 0,
+            scale: 1,
+            duration: 1, 
+            ease: 'power3.out' 
+          },
+          '-=0.6'
         )
         .fromTo(
           '.hero-buttons',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
-          '-=0.3'
+          { 
+            opacity: 0, 
+            y: 30,
+            scale: 0.9 
+          },
+          { 
+            opacity: 1, 
+            y: 0,
+            scale: 1,
+            duration: 0.8, 
+            ease: 'back.out(1.4)' 
+          },
+          '-=0.4'
         );
     }
   }, []);
@@ -135,16 +277,26 @@ export const useHeroAnimation = () => {
   return heroRef;
 };
 
-// Navbar animation
+// Enhanced Navbar animation
 export const useNavbarAnimation = () => {
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (navRef.current) {
       gsap.fromTo(
         navRef.current,
-        { opacity: 0, y: -20 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }
+        { 
+          opacity: 0, 
+          y: -30,
+          scale: 0.98 
+        },
+        { 
+          opacity: 1, 
+          y: 0,
+          scale: 1,
+          duration: 0.8, 
+          ease: 'power3.out' 
+        }
       );
     }
   }, []);
@@ -152,7 +304,7 @@ export const useNavbarAnimation = () => {
   return navRef;
 };
 
-// Card hover animations
+// Enhanced Card hover animations
 export const useCardHoverAnimation = () => {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -163,7 +315,7 @@ export const useCardHoverAnimation = () => {
     const handleMouseEnter = () => {
       gsap.to(card, {
         scale: 1.05,
-        y: -10,
+        y: -8,
         duration: 0.3,
         ease: 'power2.out',
       });
@@ -190,12 +342,12 @@ export const useCardHoverAnimation = () => {
   return cardRef;
 };
 
-// Scroll-triggered animations
+// Enhanced Scroll-triggered animations with Intersection Observer
 export const useScrollAnimation = (
   animationType: 'fadeIn' | 'slideUp' | 'scaleIn' = 'fadeIn',
   threshold = 0.1
 ) => {
-  const elementRef = useRef<HTMLElement>(null);
+  const elementRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = elementRef.current;
@@ -209,25 +361,56 @@ export const useScrollAnimation = (
               case 'fadeIn':
                 gsap.fromTo(
                   entry.target,
-                  { opacity: 0, y: 30 },
-                  { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
+                  { 
+                    opacity: 0, 
+                    y: 50,
+                    scale: 0.95 
+                  },
+                  { 
+                    opacity: 1, 
+                    y: 0,
+                    scale: 1,
+                    duration: 1, 
+                    ease: 'power3.out' 
+                  }
                 );
                 break;
               case 'slideUp':
                 gsap.fromTo(
                   entry.target,
-                  { opacity: 0, y: 50 },
-                  { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
+                  { 
+                    opacity: 0, 
+                    y: 80,
+                    scale: 0.9 
+                  },
+                  { 
+                    opacity: 1, 
+                    y: 0,
+                    scale: 1,
+                    duration: 1, 
+                    ease: 'power3.out' 
+                  }
                 );
                 break;
               case 'scaleIn':
                 gsap.fromTo(
                   entry.target,
-                  { opacity: 0, scale: 0.8 },
-                  { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.7)' }
+                  { 
+                    opacity: 0, 
+                    scale: 0.7,
+                    rotation: -5 
+                  },
+                  { 
+                    opacity: 1, 
+                    scale: 1,
+                    rotation: 0,
+                    duration: 1, 
+                    ease: 'back.out(1.4)' 
+                  }
                 );
                 break;
             }
+            observer.unobserve(entry.target);
           }
         });
       },

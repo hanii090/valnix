@@ -15,16 +15,16 @@ export function HeroSection() {
     >
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="gradient-ring absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-gradient-to-bl from-brand/10 to-transparent rounded-full blur-2xl"></div>
-        <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-brand-light/10 to-transparent rounded-full blur-2xl"></div>
+        <div className="gradient-ring absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-primary/20 to-blue-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-gradient-to-bl from-primary/10 to-transparent rounded-full blur-2xl"></div>
+        <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full blur-2xl"></div>
       </div>
 
       <div className="relative z-10 container mx-auto px-4 lg:px-8 text-center">
         <div className="max-w-4xl mx-auto">
           {/* Badge */}
           <div className="inline-flex items-center px-4 py-2 mb-8 bg-card border border-border rounded-full text-sm text-muted-foreground">
-            <span className="w-2 h-2 bg-brand rounded-full mr-2"></span>
+            <span className="w-2 h-2 bg-primary rounded-full mr-2"></span>
             AI-powered business planning
           </div>
 
@@ -32,7 +32,7 @@ export function HeroSection() {
           <h1 className="hero-title text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
             <span className="text-balance">
               AI-powered{' '}
-              <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-primary via-blue-500 to-cyan-500 bg-clip-text text-transparent">
                 Business Planning
               </span>{' '}
               for Founders

@@ -1,6 +1,10 @@
+'use client';
+
+import { useEffect } from 'react';
 import { Check, Star, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations';
 
 const plans = [
   {
@@ -79,14 +83,32 @@ const plans = [
 ];
 
 export function PricingSection() {
+  const headerRef = useScrollAnimation('fadeIn', 0.1);
+  const { staggerAnimation } = useGSAPAnimation();
+
+  useEffect(() => {
+    // Animate pricing cards with stagger
+    const timer = setTimeout(() => {
+      staggerAnimation('.pricing-card', 0.6, 0.15, 'scaleIn');
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [staggerAnimation]);
+
   return (
-    <section id="pricing" className="py-24 bg-accent/5">
+    <section id="pricing" className="py-24 bg-gradient-to-br from-background via-accent/5 to-background">
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-foreground mb-4">
-            Simple, Transparent Pricing
+        <div ref={headerRef} className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+            <span className="text-balance">
+              Simple,{' '}
+              <span className="bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
+                Transparent
+              </span>{' '}
+              Pricing
+            </span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
             Choose the plan that&apos;s right for your business. All plans include our core AI business planning tools.
           </p>
         </div>
@@ -95,74 +117,80 @@ export function PricingSection() {
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`relative bg-card border rounded-2xl p-8 ${
+              className={`pricing-card relative group bg-card/50 backdrop-blur-sm border rounded-2xl p-8 transition-all duration-300 transform hover:-translate-y-2 ${
                 plan.popular 
-                  ? 'border-brand shadow-lg scale-105' 
-                  : 'border-border'
+                  ? 'border-brand shadow-xl ring-2 ring-brand/20 scale-105' 
+                  : 'border-border hover:border-brand/30 hover:shadow-lg'
               }`}
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-brand text-white px-4 py-1 rounded-full text-sm font-medium flex items-center">
-                    <Star className="w-4 h-4 mr-1" />
+                  <span className="bg-gradient-to-r from-brand to-brand-light text-white px-4 py-2 rounded-full text-sm font-medium flex items-center shadow-lg">
+                    <Star className="w-4 h-4 mr-1 fill-white" />
                     Most Popular
                   </span>
                 </div>
               )}
 
               <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold text-foreground mb-2">
+                <h3 className="text-2xl font-bold text-foreground mb-2 group-hover:text-brand transition-colors duration-300">
                   {plan.name}
                 </h3>
                 <div className="mb-4">
-                  <span className="text-4xl font-bold text-foreground">
+                  <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">
                     {plan.price}
                   </span>
-                  <span className="text-muted-foreground ml-2">
+                  <span className="text-muted-foreground ml-2 text-sm">
                     {plan.period}
                   </span>
                 </div>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground leading-relaxed">
                   {plan.description}
                 </p>
               </div>
 
               <ul className="space-y-4 mb-8">
                 {plan.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-start">
-                    <Check className="w-5 h-5 text-brand flex-shrink-0 mt-0.5 mr-3" />
-                    <span className="text-foreground">{feature}</span>
+                  <li key={featureIndex} className="flex items-start group/item">
+                    <div className="w-5 h-5 bg-gradient-to-br from-brand to-brand-light rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 mr-3 group-hover/item:scale-110 transition-transform duration-300">
+                      <Check className="w-3 h-3 text-white" />
+                    </div>
+                    <span className="text-foreground text-sm leading-relaxed">{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <Button 
                 asChild 
-                className={`w-full ${
+                className={`w-full group/btn transition-all duration-300 ${
                   plan.popular 
-                    ? 'bg-brand hover:bg-brand/90' 
-                    : 'bg-background border border-border text-foreground hover:bg-accent'
+                    ? 'bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand text-white shadow-lg' 
+                    : 'bg-background border border-border text-foreground hover:bg-gradient-to-r hover:from-brand hover:to-brand-light hover:text-white hover:border-transparent'
                 }`}
               >
                 <Link href={plan.href} className="flex items-center justify-center">
                   {plan.cta}
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform duration-300" />
                 </Link>
               </Button>
             </div>
           ))}
         </div>
 
-        <div className="text-center mt-12">
-          <p className="text-muted-foreground mb-4">
-            All plans include a 7-day money-back guarantee
-          </p>
-          <Link
-            href="/pricing"
-            className="inline-flex items-center text-brand hover:text-brand/80 font-medium"
-          >
-            View detailed pricing comparison →
-          </Link>
+        <div className="text-center mt-16">
+          <div className="inline-flex items-center px-6 py-3 bg-card/50 backdrop-blur-sm border border-border rounded-full mb-4">
+            <Check className="w-5 h-5 text-brand mr-2" />
+            <span className="text-muted-foreground">7-day money-back guarantee on all plans</span>
+          </div>
+          <div>
+            <Link
+              href="/pricing"
+              className="inline-flex items-center text-brand hover:text-brand-light font-medium transition-colors duration-300 group"
+            >
+              View detailed pricing comparison
+              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
