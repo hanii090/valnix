@@ -78,10 +78,35 @@ async function handleGenerate(request: NextRequest) {
   }
 
   // Generate AI response
-  const aiResponse = await generateAIResponse(toolName, userInput, quality)
-  
-  if (!aiResponse?.markdown) {
-    throw new ValidationError('Failed to generate AI response')
+  let aiResponse;
+  try {
+    console.log(`Generating AI response for tool: ${toolName}`)
+    aiResponse = await generateAIResponse(toolName, userInput, quality)
+    
+    if (!aiResponse?.markdown) {
+      console.error('No markdown in AI response')
+      throw new ValidationError('Failed to generate AI response: Empty response')
+    }
+  } catch (error) {
+    console.error('Error generating AI response:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
+    
+    // In development, provide a fallback response instead of throwing an error
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Using fallback response in development mode')
+      aiResponse = {
+        markdown: `# Fallback Response for ${toolName}\n\nThis is a fallback response generated because the AI service encountered an error: ${errorMessage}\n\nIn a production environment, you would receive a detailed analysis based on your input. Please check your environment configuration and try again.`,
+        rawJson: {
+          error: errorMessage,
+          isFallback: true,
+          toolName,
+          quality,
+          timestamp: new Date().toISOString()
+        }
+      }
+    } else {
+      throw new ValidationError(`Failed to generate AI response: ${errorMessage}`)
+    }
   }
 
   const responseContent = aiResponse.markdown
@@ -161,14 +186,22 @@ async function handleGenerate(request: NextRequest) {
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   try {
-    return await handleGenerate(request)
+    const result = await handleGenerate(request)
+    return result
   } catch (error) {
+    console.error('Error in generate API route:', error)
     const appError = error instanceof Error ? error : new Error(String(error))
-    return createErrorResponse(appError, {
+    
+    // For development mode, we'll return a more detailed error
+    const additionalContext = {
       url: request.url,
       userAgent: request.headers.get('user-agent') || undefined,
       ip: request.headers.get('x-forwarded-for') || undefined,
-    })
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV || 'unknown'
+    }
+    
+    return createErrorResponse(appError, additionalContext)
   }
 })
 

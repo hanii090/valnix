@@ -2,7 +2,12 @@
 
 // OpenRouter API configuration
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY!
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
+
+// Validate API key configuration
+if (!OPENROUTER_API_KEY) {
+  console.error('OPENROUTER_API_KEY environment variable is missing')
+}
 
 export interface AIToolConfig {
   name: string
@@ -94,7 +99,7 @@ For each competitor, provide:
 - Recommended mitigation strategies
 
 ---
-*Analysis generated on ${new Date().toLocaleDateString()} | This analysis should be updated quarterly for strategic planning.*`
+*Analysis generated on \${new Date().toLocaleDateString()} | This analysis should be updated quarterly for strategic planning.*`
   },
   
   'idea-refiner': {
@@ -543,9 +548,35 @@ export async function generateAIResponse(
   markdown: string
   rawJson: any
 }> {
+  // Log for debugging purposes
+  console.log(`Generating AI response for tool: ${toolName}, quality: ${quality}, retry: ${retryCount}`)
+  
+  // Validate OpenRouter API key
+  if (!OPENROUTER_API_KEY) {
+    throw new Error('OpenRouter API key is not configured. Please check your environment variables.')
+  }
+  
+  // Validate input parameters
+  if (!toolName) {
+    throw new Error('Tool name is required')
+  }
+  
+  if (!userInput || userInput.trim().length < 10) {
+    throw new Error('User input must be at least 10 characters')
+  }
+  
+  // Get tool configuration
   const tool = AI_TOOLS[toolName]
   if (!tool) {
+    console.error(`Unknown tool: ${toolName}`)
+    console.error(`Available tools: ${Object.keys(AI_TOOLS).join(', ')}`)
     throw new Error(`Unknown tool: ${toolName}`)
+  }
+  
+  // Validate OpenRouter API key
+  if (!OPENROUTER_API_KEY) {
+    console.error('OPENROUTER_API_KEY is not configured')
+    throw new Error('OpenRouter API key is not configured')
   }
 
   // Quality-based enhancements
@@ -583,52 +614,111 @@ export async function generateAIResponse(
   }
 
   try {
+    // Debug log for API request
+    console.log(`OpenRouter request:
+      - Tool: ${toolName}
+      - Model: ${tool.model}
+      - Quality: ${quality}
+      - Temperature: ${qualityConfig.temperature}
+      - Max tokens: ${qualityConfig.maxTokens}
+      - Messages count: ${messages.length}
+    `)
+    
+    // Additional check to make sure the API key is not empty
+    if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY.trim() === '') {
+      throw new Error('OpenRouter API key is empty. Please configure it in your environment variables.')
+    }
+    
+    // Create headers with proper authentication
+    const headers = {
+      'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+      'X-Title': 'Valnix AI Business Planning'
+    }
+    
+    // Prepare request body
+    const requestBody = {
+      model: tool.model,
+      messages,
+      temperature: qualityConfig.temperature,
+      max_tokens: qualityConfig.maxTokens,
+      stream: false,
+    }
+    
     const response = await fetch(OPENROUTER_API_URL, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-        'X-Title': 'Valnix AI Business Planning'
-      },
-      body: JSON.stringify({
-        model: tool.model,
-        messages,
-        temperature: qualityConfig.temperature,
-        max_tokens: qualityConfig.maxTokens,
-        stream: false,
-      })
+      headers,
+      body: JSON.stringify(requestBody)
     })
 
     if (!response.ok) {
-      const errorText = await response.text()
-      const error = new Error(`OpenRouter API error: ${response.status} - ${errorText}`)
+      let errorText;
+      let errorJson;
+      
+      try {
+        errorJson = await response.json();
+        errorText = JSON.stringify(errorJson);
+      } catch (e) {
+        try {
+          errorText = await response.text();
+        } catch (e2) {
+          errorText = 'Unable to get error details';
+        }
+      }
+      
+      console.error(`OpenRouter API error: ${response.status} - ${errorText}`);
+      console.error(`Request details:
+        - Tool: ${toolName}
+        - Model: ${tool.model}
+        - Status: ${response.status}
+      `);
       
       // Handle specific error types
       if (response.status === 429) {
         // Rate limit - wait and retry
         if (retryCount < 3) {
-          console.log(`Rate limited, retrying in ${(retryCount + 1) * 2}s...`)
-          await new Promise(resolve => setTimeout(resolve, (retryCount + 1) * 2000))
-          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
+          const retryDelay = (retryCount + 1) * 2000;
+          console.log(`Rate limited, retrying in ${retryDelay/1000}s...`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1);
         }
-        throw new Error('Rate limit exceeded. Please try again in a few minutes.')
+        throw new Error('Rate limit exceeded. Please try again in a few minutes.');
       }
       
       if (response.status === 500 || response.status === 503) {
         // Server error - retry once
         if (retryCount < 2) {
-          console.log(`Server error, retrying in ${(retryCount + 1) * 3}s...`)
-          await new Promise(resolve => setTimeout(resolve, (retryCount + 1) * 3000))
-          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
+          const retryDelay = (retryCount + 1) * 3000;
+          console.log(`Server error, retrying in ${retryDelay/1000}s...`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1);
         }
-        throw new Error('AI service is temporarily unavailable. Please try again later.')
+        throw new Error('AI service is temporarily unavailable. Please try again later.');
       }
       
-      if (response.status === 401) {
-        throw new Error('AI service authentication failed. Please contact support.')
+      if (response.status === 401 || response.status === 403) {
+        throw new Error('AI service authentication failed. Please check API credentials.');
       }
       
+      // Fallback to mock response for development
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Using mock AI response in development mode')
+        return {
+          markdown: `# Mock Response for ${tool.name}\n\nThis is a mock response generated because the AI service is currently unavailable. This would normally contain a detailed analysis based on your input.\n\n## Key Points\n- This is a placeholder\n- Real analysis would be comprehensive\n- Try again later when the service is available`,
+          rawJson: {
+            model: tool.model,
+            usage: { prompt_tokens: 100, completion_tokens: 200, total_tokens: 300 },
+            timestamp: new Date().toISOString(),
+            toolName,
+            userInput,
+            retryCount,
+            isMock: true
+          }
+        }
+      }
+      
+      const error = new Error(`OpenRouter API error: ${response.status} - ${errorText}`)
       throw error
     }
 

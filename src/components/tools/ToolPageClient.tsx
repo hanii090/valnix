@@ -31,7 +31,8 @@ import {
   History,
   Search,
   File,
-  X
+  X,
+  AlertCircle,
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -137,6 +138,27 @@ const getToolSpecificTips = (toolName: string): ToolTip[] => {
 export function ToolPageClient({ toolName }: ToolPageClientProps) {
   const [recentAnalyses, setRecentAnalyses] = useState<Array<{id: string, title: string, date: string}>>([])
   const [showTemplates, setShowTemplates] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  
+  // Validate toolName
+  const validTools = [
+    'competitor-analysis',
+    'idea-refiner', 
+    'pitch-generator',
+    'pitch-deck-builder',
+    'market-validation',
+    'plan-comparator'
+  ]
+  
+  useEffect(() => {
+    if (!validTools.includes(toolName)) {
+      console.error(`Invalid tool name: ${toolName}`)
+      setError(`The tool "${toolName}" does not exist`)
+    } else {
+      setError(null)
+    }
+  }, [toolName])
+  
   const tool = TOOLS.find(t => t.id === toolName)
   const toolTips = getToolSpecificTips(toolName)
   const templates = getTemplatesForTool(toolName)
@@ -211,6 +233,54 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
   }
 
   const ToolIcon = getToolIcon()
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+        <div className="container mx-auto px-4 lg:px-8 py-12">
+          <Link href="/dashboard">
+            <Button variant="ghost" className="flex items-center space-x-2 text-muted-foreground hover:text-foreground mb-4">
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </Button>
+          </Link>
+          
+          <div className="rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 p-8 text-center">
+            <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-semibold mb-4">Tool Not Found</h2>
+            <p className="text-lg text-muted-foreground mb-6">{error}</p>
+            <Button asChild>
+              <Link href="/dashboard">Return to Dashboard</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  
+  if (!tool) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+        <div className="container mx-auto px-4 lg:px-8 py-12">
+          <Link href="/dashboard">
+            <Button variant="ghost" className="flex items-center space-x-2 text-muted-foreground hover:text-foreground mb-4">
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </Button>
+          </Link>
+          
+          <div className="rounded-xl bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-800 p-8 text-center">
+            <AlertCircle className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-semibold mb-4">Tool Configuration Missing</h2>
+            <p className="text-lg text-muted-foreground mb-6">The configuration for this tool could not be found.</p>
+            <Button asChild>
+              <Link href="/dashboard">Return to Dashboard</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">

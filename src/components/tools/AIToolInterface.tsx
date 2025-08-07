@@ -124,6 +124,21 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
     // Load access control data
     const checkAccess = async () => {
       try {
+        // Make sure toolName is valid before making API calls
+        if (!toolName) {
+          console.error('No tool name provided for access check')
+          setError('Invalid tool configuration')
+          return
+        }
+        
+        // Check if tool exists in the constants
+        const isValidTool = TOOLS.some(t => t.id === toolName)
+        if (!isValidTool) {
+          console.error(`Invalid tool name: ${toolName}`)
+          setError(`Invalid tool: ${toolName}`)
+          return
+        }
+        
         const [accessResponse, usageResponse] = await Promise.all([
           fetch('/api/usage/check-tool-access', {
             method: 'POST',
@@ -135,15 +150,28 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
         
         if (accessResponse.ok) {
           const accessData = await accessResponse.json()
-          setToolAccess(accessData)
+          if (accessData.error) {
+            console.error('Tool access error:', accessData.error)
+            setError(accessData.error)
+          } else {
+            setToolAccess(accessData)
+          }
+        } else {
+          const errorData = await accessResponse.json()
+          console.error('Tool access check failed:', errorData)
+          setError(errorData.error || 'Failed to check tool access')
         }
         
         if (usageResponse.ok) {
           const usageData = await usageResponse.json()
           setUsageInfo(usageData)
+        } else {
+          const errorData = await usageResponse.json()
+          console.error('Usage check failed:', errorData)
         }
       } catch (error) {
         console.error('Error checking access:', error)
+        setError('Failed to verify tool access')
       }
     }
     
@@ -198,12 +226,34 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
     return () => clearInterval(progressInterval)
   }, [loading, toolName])
 
-  if (!tool || !toolInfo) {
+  if (!toolName) {
     return (
       <Card className="p-8 text-center">
         <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Tool Not Found</h3>
-        <p className="text-muted-foreground">The requested tool could not be found.</p>
+        <h3 className="text-lg font-semibold mb-2">Missing Tool Parameter</h3>
+        <p className="text-muted-foreground">No tool name was provided.</p>
+      </Card>
+    )
+  }
+  
+  if (!tool) {
+    console.error(`Tool configuration not found for: ${toolName}`)
+    return (
+      <Card className="p-8 text-center">
+        <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Tool Configuration Not Found</h3>
+        <p className="text-muted-foreground">The configuration for tool &quot;{toolName}&quot; could not be found.</p>
+      </Card>
+    )
+  }
+  
+  if (!toolInfo) {
+    console.error(`Tool info not found for: ${toolName}`)
+    return (
+      <Card className="p-8 text-center">
+        <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Tool Information Not Found</h3>
+        <p className="text-muted-foreground">The information for tool &quot;{toolName}&quot; could not be found.</p>
       </Card>
     )
   }
@@ -259,6 +309,12 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
     saveCurrentInput()
 
     try {
+      if (!toolName || !AI_TOOLS[toolName]) {
+        throw new Error(`Invalid tool configuration for: ${toolName}`)
+      }
+
+      console.log('Generating analysis for tool:', toolName)
+      
       const response = await fetch('/api/ai/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -270,13 +326,33 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
       })
 
       const data = await response.json()
-
+      console.log('API response status:', response.status)
+      
       if (!response.ok) {
         if (response.status === 429) {
           setError('Usage limit exceeded. Please upgrade your plan to continue.')
+        } else if (response.status === 401 || response.status === 403) {
+          setError('Authentication error. Please sign in again.')
+        } else if (response.status === 400) {
+          setError(data.error || 'Invalid input. Please check your input and try again.')
         } else {
-          setError(data.error || 'Failed to generate analysis')
+          console.error('API error:', data)
+          setError(data.error || `Failed to generate analysis (${response.status})`)
         }
+        return
+      }
+      
+      // Check for different response formats to ensure backward compatibility
+      let content = data.content || data.markdown_output || (data.data && data.data.content);
+      
+      if (!content && typeof data === 'string') {
+        // Handle case where the response might be a string directly
+        content = data;
+      }
+      
+      if (!content) {
+        console.error('Invalid response format:', data)
+        setError('Invalid response format. Please try again or contact support.')
         return
       }
 
@@ -284,11 +360,20 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
       setGenerationStages(prev => prev.map(stage => ({ ...stage, completed: true, active: false })))
       setCurrentStageIndex(-1)
       
-      setResult(data)
-      onResult?.(data)
+      const resultObject = {
+        markdown: content,
+        metadata: data.metadata || {
+          title: `${tool.name} Analysis`,
+          analysisId: data.analysisId || `${Date.now()}`,
+          quality: analysisQuality
+        }
+      };
+      
+      setResult(resultObject)
+      onResult?.(resultObject)
     } catch (error) {
       console.error('Generate error:', error)
-      setError('Network error. Please try again.')
+      setError(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}. Please try again.`)
     } finally {
       setLoading(false)
     }

@@ -26,8 +26,27 @@ export default async function ToolPage({
 
   const { tool } = await params
 
+  // Validate tool
+  if (!tool || typeof tool !== 'string') {
+    console.error('Invalid tool param:', tool)
+    redirect('/dashboard')
+  }
+
   if (!validTools.includes(tool)) {
+    console.error(`Tool not found: ${tool}`)
     notFound()
+  }
+  
+  // Check if tool exists in AI_TOOLS configuration
+  try {
+    // Dynamic import of constants to avoid server/client mismatch
+    const { AI_TOOLS } = await import('@/lib/openrouter')
+    if (!AI_TOOLS[tool]) {
+      console.error(`Tool configuration missing: ${tool}`)
+      // Still render the page, the client component will handle this error
+    }
+  } catch (error) {
+    console.error('Error checking tool config:', error)
   }
 
   return (

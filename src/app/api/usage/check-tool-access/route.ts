@@ -5,6 +5,7 @@ import {
   createErrorResponse, 
   createSuccessResponse,
   AuthenticationError,
+  ValidationError,
   withErrorHandling
 } from '@/lib/errors'
 
@@ -19,12 +20,30 @@ async function handleCheckToolAccess(request: NextRequest) {
   const { toolId } = body
 
   if (!toolId) {
-    throw new Error('Tool ID is required')
+    throw new ValidationError('Tool ID is required')
   }
 
-  const result = await checkToolAccess(user.id, toolId)
+  // Validate that this is a known tool ID
+  const validTools = [
+    'competitor-analysis',
+    'idea-refiner', 
+    'pitch-generator',
+    'pitch-deck-builder',
+    'market-validation',
+    'plan-comparator'
+  ]
   
-  return createSuccessResponse(result)
+  if (!validTools.includes(toolId)) {
+    throw new ValidationError(`Invalid tool ID: ${toolId}`)
+  }
+
+  try {
+    const result = await checkToolAccess(user.id, toolId)
+    return createSuccessResponse(result)
+  } catch (error) {
+    console.error(`Error checking access for tool ${toolId}:`, error)
+    throw error
+  }
 }
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
