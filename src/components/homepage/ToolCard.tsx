@@ -17,25 +17,38 @@ interface ToolCardProps {
 }
 
 // Determine the required plan for a tool
-function getRequiredPlan(toolId: ToolId): 'Free' | 'Starter' | 'Pro' {
+function getRequiredPlan(toolId: ToolId): 'Free' | 'Premium' | 'Pro' {
   if ((PLAN_LIMITS.free.allowedTools as readonly ToolId[]).includes(toolId)) {
     return 'Free'
-  } else if ((PLAN_LIMITS.starter.allowedTools as readonly ToolId[]).includes(toolId)) {
-    return 'Starter'  
+  } else if ((PLAN_LIMITS.premium.allowedTools as readonly ToolId[]).includes(toolId)) {
+    return 'Premium'  
   } else {
     return 'Pro'
   }
 }
 
 interface ToolCardProps {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-  shortDescription: string;
+  id: ToolId
+  name: string
+  icon: React.ElementType
+  description: string
+  shortDescription: string
+  category: string
+  color: {
+    from: string
+    to: string
+  }
 }
 
-export function ToolCard({ id, name, icon, description, shortDescription }: ToolCardProps) {
+export function ToolCard({ 
+  id, 
+  name, 
+  icon: Icon, 
+  description, 
+  shortDescription,
+  category,
+  color
+}: ToolCardProps) {
   const cardRef = useCardHoverAnimation();
   const requiredPlan = getRequiredPlan(id as ToolId);
   const isFree = requiredPlan === 'Free';

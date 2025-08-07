@@ -19,26 +19,26 @@ export const PRICING_PLANS = {
     name: 'Free',
     price: 0,
     interval: null,
-    dailyLimit: 1,
+    dailyLimit: 3,
     featuresCount: 2,
     features: [
-      '1 AI generation per day',
+      '3 AI generations per day',
       'Access to 2 basic tools',
       'Basic business planning',
       'Community support'
     ]
   },
-  starter: {
-    name: 'Starter',
+  premium: {
+    name: 'Premium',
     price: 9.99,
     yearlyPrice: 99.90,
     interval: 'month',
-    dailyLimit: 10,
+    dailyLimit: 15,
     featuresCount: 4,
-    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_MONTHLY_PRICE_ID, 'Starter Monthly'),
-    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_YEARLY_PRICE_ID, 'Starter Yearly'),
+    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID, 'Premium Monthly'),
+    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID, 'Premium Yearly'),
     features: [
-      '10 AI generations per day',
+      '15 AI generations per day',
       'Access to 4 business tools',
       'PDF export',
       'Email support',

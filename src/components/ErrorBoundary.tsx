@@ -29,17 +29,54 @@ export class ErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo)
     
+    // Get more context about the error
+    const errorDetails = {
+      message: error.message,
+      stack: error.stack,
+      componentStack: errorInfo.componentStack,
+      name: error.name,
+      time: new Date().toISOString(),
+      url: typeof window !== 'undefined' ? window.location.href : '',
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+    }
+    
+    // Store additional details for debugging but don't expose in UI
     this.setState({
       error,
       errorInfo
     })
+
+    // Check for auth-related errors
+    const isAuthError = 
+      error.message.includes('authentication') || 
+      error.message.includes('unauthorized') || 
+      error.message.includes('sign in') ||
+      error.message.includes('auth') ||
+      error.stack?.includes('clerk') ||
+      errorInfo.componentStack?.includes('auth')
+    
+    // Auto redirect if it's an auth error
+    if (isAuthError && typeof window !== 'undefined') {
+      console.log('Auth error detected, will redirect to login in 3 seconds...')
+      setTimeout(() => {
+        window.location.href = `/auth/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`
+      }, 3000)
+    }
 
     // Call optional error callback
     this.props.onError?.(error, errorInfo)
 
     // In production, you might want to log this to an error reporting service
     if (process.env.NODE_ENV === 'production') {
-      // TODO: Send to error reporting service (Sentry, LogRocket, etc.)
+      try {
+        // Log error to console in structured format
+        console.error('VALNIX ERROR:', JSON.stringify(errorDetails))
+        
+        // Optional: Send to error reporting service if implemented
+        // sendErrorToReportingService(errorDetails)
+      } catch (loggingError) {
+        console.error('Error while logging error:', loggingError)
+      }
     }
   }
 
@@ -62,21 +99,55 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback
       }
 
+      // Check for specific error types to provide better guidance
+      const isAuthError = this.state.error?.message?.includes('authentication') || 
+                          this.state.error?.message?.includes('unauthorized') || 
+                          this.state.error?.message?.includes('sign in') ||
+                          this.state.error?.stack?.includes('clerk') ||
+                          this.state.errorInfo?.componentStack?.includes('auth');
+      
+      const isNetworkError = this.state.error?.message?.includes('network') || 
+                            this.state.error?.message?.includes('fetch') ||
+                            this.state.error?.message?.includes('timeout') ||
+                            this.state.error?.message?.includes('connect');
+                            
+      const isTimeoutError = this.state.error?.message?.includes('timeout') ||
+                            this.state.error?.message?.includes('timed out');
+      
+      let errorTitle = 'Something went wrong';
+      let errorMessage = 'We\'re sorry! An unexpected error occurred. Please try refreshing the page or return to the homepage.';
+      const errorIcon = <AlertTriangle size={32} className="text-red-600" />;
+      let errorBgColor = 'bg-red-100';
+      
+      if (isAuthError) {
+        errorTitle = 'Authentication Required';
+        errorMessage = 'You need to sign in to access this page. Redirecting to login page...';
+        errorBgColor = 'bg-amber-100';
+      } else if (isNetworkError) {
+        errorTitle = 'Network Connection Issue';
+        errorMessage = 'There was a problem connecting to the server. Please check your internet connection and try again.';
+        errorBgColor = 'bg-orange-100';
+      } else if (isTimeoutError) {
+        errorTitle = 'Request Timeout';
+        errorMessage = 'The server is taking too long to respond. This could be due to high traffic or connectivity issues.';
+        errorBgColor = 'bg-orange-100';
+      }
+
       return (
         <div className="min-h-screen flex items-center justify-center bg-background px-4">
           <Card className="w-full max-w-md p-6 text-center">
             <div className="flex justify-center mb-4">
-              <div className="p-3 bg-red-100 rounded-full">
-                <AlertTriangle size={32} className="text-red-600" />
+              <div className={`p-3 ${errorBgColor} rounded-full`}>
+                {errorIcon}
               </div>
             </div>
             
             <h2 className="text-xl font-semibold text-foreground mb-2">
-              Something went wrong
+              {errorTitle}
             </h2>
             
             <p className="text-muted-foreground mb-6">
-              We&apos;re sorry! An unexpected error occurred. Please try refreshing the page or return to the homepage.
+              {errorMessage}
             </p>
 
             {/* Error Details (Development Only) */}
@@ -91,15 +162,18 @@ export class ErrorBoundary extends Component<Props, State> {
                     <strong>Error:</strong> {this.state.error.message}
                   </div>
                   <div>
+                    <strong>Error Name:</strong> {this.state.error.name}
+                  </div>
+                  <div>
                     <strong>Stack:</strong>
-                    <pre className="mt-1 whitespace-pre-wrap text-xs">
+                    <pre className="mt-1 whitespace-pre-wrap text-xs overflow-auto max-h-32">
                       {this.state.error.stack}
                     </pre>
                   </div>
                   {this.state.errorInfo && (
                     <div>
                       <strong>Component Stack:</strong>
-                      <pre className="mt-1 whitespace-pre-wrap text-xs">
+                      <pre className="mt-1 whitespace-pre-wrap text-xs overflow-auto max-h-32">
                         {this.state.errorInfo.componentStack}
                       </pre>
                     </div>

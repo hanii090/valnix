@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
+import { TOOLS } from '@/lib/constants'
 
 const validTools = [
   'competitor-analysis',
@@ -18,35 +19,47 @@ export default async function ToolPage({
 }: { 
   params: Promise<{ tool: string }> 
 }) {
+  // Get current authenticated user
   const user = await currentUser()
 
+  // Proper auth handling with redirect URL to prevent double login
   if (!user) {
-    redirect('/auth/sign-in')
+    const currentPath = `/tools/${(await params).tool}`
+    redirect(`/auth/sign-in?redirect_url=${encodeURIComponent(currentPath)}`)
   }
 
+  // Extract and validate tool parameter
   const { tool } = await params
 
-  // Validate tool
+  // Validate tool parameter
   if (!tool || typeof tool !== 'string') {
     console.error('Invalid tool param:', tool)
     redirect('/dashboard')
   }
 
+  // Validate against known valid tools
   if (!validTools.includes(tool)) {
     console.error(`Tool not found: ${tool}`)
     notFound()
   }
   
-  // Check if tool exists in AI_TOOLS configuration
+  // Check if tool exists in TOOLS constant first, as it's more reliable
+  const toolInfo = TOOLS.find(t => t.id === tool)
+  if (!toolInfo) {
+    console.error(`Tool not found in TOOLS constant: ${tool}`)
+    return notFound()
+  }
+  
+  // Optionally check if tool exists in AI_TOOLS configuration
+  // but don't block rendering if it doesn't exist - client component will handle
   try {
     // Dynamic import of constants to avoid server/client mismatch
     const { AI_TOOLS } = await import('@/lib/openrouter')
     if (!AI_TOOLS[tool]) {
-      console.error(`Tool configuration missing: ${tool}`)
-      // Still render the page, the client component will handle this error
+      console.warn(`Tool AI configuration missing: ${tool} - using fallbacks`)
     }
   } catch (error) {
-    console.error('Error checking tool config:', error)
+    console.warn('Non-critical error checking AI tool config:', error)
   }
 
   return (

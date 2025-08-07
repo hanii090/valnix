@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { NextResponse } from 'next/server'
+import { TOOLS } from './constants'
+import { supabase } from './supabase'
 
 // OpenRouter API configuration
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
@@ -7,6 +10,151 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 // Validate API key configuration
 if (!OPENROUTER_API_KEY) {
   console.error('OPENROUTER_API_KEY environment variable is missing')
+}
+
+// Function to handle streaming AI responses
+export async function streamingResponse(prompt: string, toolId: string, options: any = {}, userId: string) {
+  try {
+    const toolConfig = AI_TOOLS[toolId]
+    
+    if (!toolConfig) {
+      return NextResponse.json({ error: 'Invalid tool ID' }, { status: 400 })
+    }
+    
+    const { systemPrompt, userPromptTemplate, model } = toolConfig
+    
+    // Format user prompt with template
+    const formattedUserPrompt = userPromptTemplate.replace('{userInput}', prompt)
+
+    // Build messages for OpenRouter API
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: formattedUserPrompt }
+    ]
+
+    // Stream the response
+    const stream = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'HTTP-Referer': 'https://valnix.app',
+        'X-Title': 'Valnix AI Platform'
+      },
+      body: JSON.stringify({
+        model: model || 'anthropic/claude-3.5-sonnet',
+        messages,
+        stream: true,
+        max_tokens: options.maxTokens || 4000,
+        temperature: options.temperature || 0.7
+      }),
+    })
+
+    if (!stream.ok) {
+      const error = await stream.json()
+      console.error('OpenRouter API error:', error)
+      return NextResponse.json(
+        { error: 'AI provider error', details: error }, 
+        { status: stream.status }
+      )
+    }
+
+    // Create a transform stream to save the complete response
+    let completeResponse = ''
+    
+    // Return the stream to the client
+    const { readable, writable } = new TransformStream()
+    const writer = writable.getWriter()
+    
+    // Process the stream from OpenRouter
+    const reader = stream.body?.getReader()
+    if (!reader) {
+      return NextResponse.json({ error: 'Stream reader could not be created' }, { status: 500 })
+    }
+    
+    // Process and forward the stream
+    processStream(reader, writer, (chunk: string) => {
+      completeResponse += chunk
+    }).then(async () => {
+      try {
+        // Save the complete response to the database
+        const tool = TOOLS.find(t => t.id === toolId)
+        
+        await supabase.from('analysis').insert({
+          user_id: userId,
+          tool_name: tool?.name || toolId,
+          inputs: { prompt },
+          markdown_output: completeResponse,
+          raw_json: { prompt, options }
+        })
+      } catch (error) {
+        console.error('Error saving analysis to database:', error)
+      }
+    }).catch(error => {
+      console.error('Stream processing error:', error)
+    })
+    
+    return new NextResponse(readable, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive'
+      }
+    })
+  } catch (error) {
+    console.error('Error in streamingResponse:', error)
+    return NextResponse.json(
+      { error: 'Failed to stream AI response' }, 
+      { status: 500 }
+    )
+  }
+}
+
+// Helper function to process streaming response
+async function processStream(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  writer: WritableStreamDefaultWriter<Uint8Array>,
+  onChunk: (chunk: string) => void
+): Promise<void> {
+  const decoder = new TextDecoder()
+  const encoder = new TextEncoder()
+  
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      
+      const chunk = decoder.decode(value, { stream: true })
+      
+      // Process SSE format
+      const lines = chunk.split('\n')
+      let textChunk = ''
+      
+      for (const line of lines) {
+        if (line.startsWith('data:')) {
+          const data = line.slice(5).trim()
+          if (data === '[DONE]') continue
+          
+          try {
+            const parsed = JSON.parse(data)
+            const content = parsed.choices?.[0]?.delta?.content || ''
+            if (content) {
+              textChunk += content
+              onChunk(content)
+            }
+          } catch (err) {
+            console.warn('Error parsing SSE data:', err)
+          }
+        }
+      }
+      
+      if (textChunk) {
+        writer.write(encoder.encode(textChunk))
+      }
+    }
+  } finally {
+    writer.close()
+  }
 }
 
 export interface AIToolConfig {

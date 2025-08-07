@@ -1,0 +1,236 @@
+'use client'
+
+import { useState } from 'react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Brain,
+  Loader2,
+  CheckCircle,
+  Copy,
+  Download,
+  Share,
+  MessageSquare,
+  Save,
+  AlertCircle
+} from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+
+interface Competitor {
+  name: string
+  url?: string
+  description: string
+  strengths: string[]
+  weaknesses: string[]
+  targetMarket: string
+  pricing?: string
+}
+
+export function CompetitorAnalysisTool() {
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<{ 
+    markdown: string
+    competitors: Competitor[]
+    summary: string
+    recommendations: string[]
+  } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const handleAnalyze = async () => {
+    if (!input.trim()) return
+
+    setLoading(true)
+    setError(null)
+
+    try {
+      // In Phase 1, we'll mock the analysis
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      setResult({
+        markdown: "# Competitive Analysis Report\n\n## Market Overview\nDetailed analysis of your competitive landscape...",
+        competitors: [
+          {
+            name: "Example Competitor 1",
+            description: "Leading player in the market...",
+            strengths: ["Strong brand presence", "Large customer base"],
+            weaknesses: ["Higher pricing", "Limited features"],
+            targetMarket: "Enterprise businesses"
+          }
+        ],
+        summary: "Based on the analysis...",
+        recommendations: [
+          "Focus on differentiation through unique features",
+          "Target underserved market segments"
+        ]
+      })
+    } catch (err) {
+      setError('Failed to generate analysis. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCopy = () => {
+    if (result?.markdown) {
+      navigator.clipboard.writeText(result.markdown)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Input Section */}
+      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
+        <div className="space-y-6">
+          <div className="flex items-center space-x-3">
+            <Brain className="w-6 h-6 text-brand" />
+            <h2 className="text-xl font-semibold">Describe Your Competitors</h2>
+          </div>
+          
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="List your main competitors and describe their offerings, target market, and key features..."
+            className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
+            disabled={loading}
+          />
+
+          <Button
+            onClick={handleAnalyze}
+            disabled={loading || !input.trim()}
+            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-3 animate-spin" />
+                Analyzing Competitors...
+              </>
+            ) : (
+              <>
+                <Brain className="w-5 h-5 mr-3" />
+                Generate Analysis
+              </>
+            )}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Results Section */}
+      {result && (
+        <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
+          <Tabs defaultValue="analysis" className="w-full">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
+              <div className="flex items-center space-x-3">
+                <CheckCircle className="w-6 h-6 text-green-500" />
+                <h3 className="text-xl font-semibold">Analysis Complete</h3>
+              </div>
+              
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="flex items-center space-x-2"
+                >
+                  {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  <span>{copied ? 'Copied!' : 'Copy'}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                >
+                  <Share className="w-4 h-4" />
+                  <span>Share</span>
+                </Button>
+              </div>
+            </div>
+
+            <TabsList>
+              <TabsTrigger value="analysis">Analysis</TabsTrigger>
+              <TabsTrigger value="competitors">Competitors</TabsTrigger>
+              <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="analysis" className="mt-6">
+              <div className="prose prose-lg dark:prose-invert max-w-none">
+                <ReactMarkdown>{result.markdown}</ReactMarkdown>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="competitors" className="mt-6">
+              <div className="grid gap-4">
+                {result.competitors.map((competitor, index) => (
+                  <Card key={index} className="p-6">
+                    <h4 className="text-lg font-semibold mb-2">{competitor.name}</h4>
+                    <p className="text-muted-foreground mb-4">{competitor.description}</p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <h5 className="font-medium mb-2">Strengths</h5>
+                        <ul className="list-disc list-inside space-y-1">
+                          {competitor.strengths.map((strength, i) => (
+                            <li key={i} className="text-sm text-muted-foreground">{strength}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h5 className="font-medium mb-2">Weaknesses</h5>
+                        <ul className="list-disc list-inside space-y-1">
+                          {competitor.weaknesses.map((weakness, i) => (
+                            <li key={i} className="text-sm text-muted-foreground">{weakness}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="recommendations" className="mt-6">
+              <Card className="p-6">
+                <h4 className="text-lg font-semibold mb-4">Strategic Recommendations</h4>
+                <ul className="space-y-4">
+                  {result.recommendations.map((rec, index) => (
+                    <li key={index} className="flex items-start space-x-3">
+                      <div className="w-6 h-6 rounded-full bg-brand/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-brand text-sm">{index + 1}</span>
+                      </div>
+                      <p className="text-muted-foreground">{rec}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </Card>
+      )}
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="font-medium">Analysis Failed</p>
+            <p>{error}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

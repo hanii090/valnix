@@ -1,8 +1,29 @@
-import { SignIn } from '@clerk/nextjs';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+'use client'
+
+import { SignIn } from '@clerk/nextjs'
+import { Navbar } from '@/components/layout/Navbar'
+import { Footer } from '@/components/layout/Footer'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export default function SignInPage() {
+  const searchParams = useSearchParams()
+  const [redirectPath, setRedirectPath] = useState('/dashboard')
+  
+  useEffect(() => {
+    // Get the redirect_url from URL query parameters
+    const redirectUrl = searchParams.get('redirect_url')
+    if (redirectUrl) {
+      // Validate redirect URL (make sure it's internal)
+      if (redirectUrl.startsWith('/') && !redirectUrl.startsWith('//')) {
+        setRedirectPath(redirectUrl)
+        console.log('Will redirect to:', redirectUrl)
+      } else {
+        console.warn('Invalid redirect URL detected:', redirectUrl)
+      }
+    }
+  }, [searchParams])
+
   return (
     <>
       <Navbar />
@@ -20,8 +41,8 @@ export default function SignInPage() {
             
             <div className="w-full max-w-md">
               <SignIn 
-                redirectUrl="/dashboard"
-                afterSignInUrl="/dashboard"
+                redirectUrl={redirectPath}
+                afterSignInUrl={redirectPath}
                 appearance={{
                   elements: {
                     rootBox: "mx-auto",
@@ -42,5 +63,5 @@ export default function SignInPage() {
       </main>
       <Footer />
     </>
-  );
+  )
 }

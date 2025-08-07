@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { UsageTracker } from '@/components/dashboard/UsageTracker'
 import { Card } from '@/components/ui/card'
@@ -18,6 +18,8 @@ import {
   Zap
 } from 'lucide-react'
 import Link from 'next/link'
+import gsap from 'gsap'
+import { useGSAPAnimation } from '@/lib/gsap/animations'
 
 interface RecentAnalysis {
   id: string
@@ -98,6 +100,44 @@ export function DashboardClient() {
     return 'Good evening'
   }
 
+  // Setup GSAP animations
+  const { elementRef: statsRef, staggerAnimation } = useGSAPAnimation();
+  const totalAnalysesRef = useRef<HTMLParagraphElement>(null);
+  const weeklyActivityRef = useRef<HTMLParagraphElement>(null);
+  
+  // Add count-up animation for stats
+  useEffect(() => {
+    if (analyticsData && totalAnalysesRef.current && weeklyActivityRef.current) {
+      // Animate total analyses
+      gsap.fromTo(
+        totalAnalysesRef.current,
+        { innerHTML: '0' },
+        {
+          innerHTML: analyticsData.totalAnalyses || 0,
+          duration: 1.5,
+          ease: 'power1.out',
+          snap: { innerHTML: 1 }
+        }
+      );
+
+      // Animate weekly activity
+      const weeklyValue = analyticsData.weeklyActivity?.reduce((sum, day) => sum + day.count, 0) || 0;
+      gsap.fromTo(
+        weeklyActivityRef.current,
+        { innerHTML: '0' },
+        {
+          innerHTML: weeklyValue,
+          duration: 1.5,
+          ease: 'power1.out',
+          snap: { innerHTML: 1 }
+        }
+      );
+      
+      // Stagger animate the stat cards
+      staggerAnimation('.stat-card', 0.8, 0.15, 'fadeIn');
+    }
+  }, [analyticsData, staggerAnimation]);
+
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
       {/* Header Section */}
@@ -117,25 +157,25 @@ export function DashboardClient() {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="p-6 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 border-blue-200 dark:border-blue-800">
+        <div ref={statsRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card className="stat-card p-6 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 border-blue-200 dark:border-blue-800">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Analyses</p>
-                <p className="text-3xl font-bold text-blue-700 dark:text-blue-300">
-                  {analyticsData?.totalAnalyses || 0}
+                <p ref={totalAnalysesRef} className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+                  0
                 </p>
               </div>
               <Activity className="w-8 h-8 text-blue-500" />
             </div>
           </Card>
 
-          <Card className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200 dark:border-green-800">
+          <Card className="stat-card p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200 dark:border-green-800">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600 dark:text-green-400">This Week</p>
-                <p className="text-3xl font-bold text-green-700 dark:text-green-300">
-                  {analyticsData?.weeklyActivity?.reduce((sum, day) => sum + day.count, 0) || 0}
+                <p ref={weeklyActivityRef} className="text-3xl font-bold text-green-700 dark:text-green-300">
+                  0
                 </p>
               </div>
               <Clock className="w-8 h-8 text-green-500" />

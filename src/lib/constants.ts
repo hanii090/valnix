@@ -13,17 +13,17 @@ export const PLAN_LIMITS = {
   free: {
     name: 'Free',
     price: 0,
-    dailyGenerations: 1,
+    dailyGenerations: 3,
     toolsAccess: 2,
-    features: ['1 AI generation/day', 'Access to 2 basic tools', 'Community support'],
+    features: ['3 AI generations/day', 'Access to 2 basic tools', 'Community support'],
     allowedTools: ['competitor-analysis', 'idea-refiner']
   },
-  starter: {
-    name: 'Starter',
+  premium: {
+    name: 'Premium',
     price: 9.99,
-    dailyGenerations: 10,
+    dailyGenerations: 15,
     toolsAccess: 4,
-    features: ['10 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
+    features: ['15 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
     allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'market-validation']
   },
   pro: {

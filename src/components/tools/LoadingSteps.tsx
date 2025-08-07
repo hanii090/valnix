@@ -132,6 +132,7 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
   const actualTotalSteps = totalSteps || steps.length
 
   useEffect(() => {
+    // Reset state when not visible
     if (!isVisible) {
       setActiveStep(0)
       setProgress(0)
@@ -147,31 +148,42 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
       return
     }
 
-    // Simulate step progression
-    let stepIndex = 0
-    const progressInterval = setInterval(() => {
-      if (stepIndex < steps.length) {
-        setActiveStep(stepIndex)
-        setProgress(((stepIndex + 1) / steps.length) * 100)
-        
-        if (stepIndex > 0) {
-          setCompletedSteps(prev => [...prev, stepIndex - 1])
+    // Add a small delay before starting animation to prevent immediate errors
+    const initialDelay = setTimeout(() => {
+      // Simulate step progression with safer implementation
+      let stepIndex = 0
+      const progressInterval = setInterval(() => {
+        // Safety check to ensure component is still mounted
+        if (document.body.contains(document.getElementById('loading-steps'))) {
+          if (stepIndex < steps.length) {
+            setActiveStep(stepIndex)
+            setProgress(((stepIndex + 1) / steps.length) * 100)
+            
+            if (stepIndex > 0) {
+              setCompletedSteps(prev => [...prev, stepIndex - 1])
+            }
+            
+            stepIndex++
+          } else {
+            setCompletedSteps(Array.from({ length: steps.length }, (_, i) => i))
+            clearInterval(progressInterval)
+          }
+        } else {
+          // Component unmounted, clear interval
+          clearInterval(progressInterval)
         }
-        
-        stepIndex++
-      } else {
-        setCompletedSteps(Array.from({ length: steps.length }, (_, i) => i))
-        clearInterval(progressInterval)
-      }
-    }, 2500)
+      }, 2500) // Each step takes 2.5 seconds
 
-    return () => clearInterval(progressInterval)
+      return () => clearInterval(progressInterval)
+    }, 500) // Small delay before starting
+
+    return () => clearTimeout(initialDelay)
   }, [isVisible, currentStep, actualTotalSteps, steps.length])
 
   if (!isVisible) return null
 
   return (
-    <Card className="p-6 bg-gradient-to-br from-background to-muted/10 border border-muted/30 shadow-lg">
+    <Card id="loading-steps" className="p-6 bg-gradient-to-br from-background to-muted/10 border border-muted/30 shadow-lg">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">

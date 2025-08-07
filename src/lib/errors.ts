@@ -60,6 +60,8 @@ interface LogContext {
   userAgent?: string
   ip?: string
   metadata?: Record<string, unknown>
+  code?: string
+  statusCode?: number
 }
 
 export class ErrorLogger {

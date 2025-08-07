@@ -1,15 +1,73 @@
 'use client';
 
+import { useRef, useEffect } from 'react';
 import { ToolCard } from './ToolCard';
-import { TOOLS } from '@/lib/constants';
+import { TOOLS } from '@/lib/tools';
 import { brandGradients } from '@/lib/utils';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function ToolShowcase() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Register ScrollTrigger plugin
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // Create animation for the header
+    gsap.fromTo(
+      headerRef.current,
+      { 
+        opacity: 0, 
+        y: 30
+      },
+      { 
+        opacity: 1, 
+        y: 0,
+        duration: 1,
+        scrollTrigger: {
+          trigger: headerRef.current,
+          start: 'top bottom-=100',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+    
+    // Create staggered animation for the tools
+    const toolCards = gsap.utils.toArray('.tool-card');
+    gsap.fromTo(
+      toolCards,
+      { 
+        opacity: 0, 
+        y: 50,
+        scale: 0.9
+      },
+      { 
+        opacity: 1, 
+        y: 0,
+        scale: 1,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: 'top bottom-=50',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+    
+    return () => {
+      // Clean up ScrollTrigger instances
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
 
   return (
     <section className="py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="text-center mb-16">
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything you need to{' '}
@@ -25,7 +83,7 @@ export function ToolShowcase() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {TOOLS.map((tool) => (
             <ToolCard
               key={tool.id}

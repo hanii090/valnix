@@ -186,15 +186,42 @@ async function handleGenerate(request: NextRequest) {
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   try {
-    const result = await handleGenerate(request)
+    // Set a timeout to avoid hanging requests
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Request timeout after 30s')), 30000)
+    })
+
+    // Race the actual handler against the timeout
+    const result = await Promise.race([
+      handleGenerate(request),
+      timeoutPromise
+    ]) as ReturnType<typeof handleGenerate>
+    
     return result
   } catch (error) {
     console.error('Error in generate API route:', error)
-    const appError = error instanceof Error ? error : new Error(String(error))
+    
+    // Better error classification
+    let appError: Error
+    
+    if (error instanceof Error) {
+      appError = error
+      
+      // Handle timeout errors specially
+      if (error.message.includes('timeout')) {
+        return createErrorResponse(
+          new Error('Request timed out. Please try again later.'),
+          { code: 'TIMEOUT', statusCode: 504 }
+        )
+      }
+    } else {
+      appError = new Error(String(error))
+    }
     
     // For development mode, we'll return a more detailed error
     const additionalContext = {
       url: request.url,
+      method: request.method,
       userAgent: request.headers.get('user-agent') || undefined,
       ip: request.headers.get('x-forwarded-for') || undefined,
       timestamp: new Date().toISOString(),
