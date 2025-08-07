@@ -72,6 +72,14 @@ async function createCheckoutSession(user: User, planName: string, interval: str
   }
 
   const priceId = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
+  
+  // Validate that price ID is properly configured
+  if (!priceId || priceId.includes('replace_me')) {
+    return NextResponse.json(
+      { error: 'Billing not properly configured. Please contact support.' },
+      { status: 503 }
+    )
+  }
 
   const session = await stripe.checkout.sessions.create({
     customer: customerId,

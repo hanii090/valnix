@@ -76,7 +76,7 @@ export default async function AdminPage() {
           </div>
 
           {/* Admin Actions */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="p-6">
               <h3 className="text-lg font-semibold mb-4">User Management</h3>
               <p className="text-muted-foreground mb-4">
@@ -109,6 +109,18 @@ export default async function AdminPage() {
               <Link href="/admin/logs">
                 <Button className="w-full">
                   View Analytics
+                </Button>
+              </Link>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4">System Health</h3>
+              <p className="text-muted-foreground mb-4">
+                Monitor system configuration and service status.
+              </p>
+              <Link href="/admin/health">
+                <Button className="w-full">
+                  Health Check
                 </Button>
               </Link>
             </Card>

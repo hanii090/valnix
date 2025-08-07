@@ -5,6 +5,15 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   typescript: true,
 })
 
+// Validate environment variables for Stripe price IDs
+function validateStripePrice(envVar: string | undefined, planName: string): string {
+  if (!envVar || envVar.includes('replace_me')) {
+    console.warn(`Warning: Stripe price ID not configured for ${planName}. Billing functionality will be limited.`)
+    return '' // Return empty string for graceful degradation
+  }
+  return envVar
+}
+
 export const PRICING_PLANS = {
   free: {
     name: 'Free',
@@ -24,8 +33,8 @@ export const PRICING_PLANS = {
     yearlyPrice: 96,
     interval: 'month',
     dailyLimit: 25,
-    stripeMonthlyPriceId: process.env.STRIPE_STARTER_MONTHLY_PRICE_ID!,
-    stripeYearlyPriceId: process.env.STRIPE_STARTER_YEARLY_PRICE_ID!,
+    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_MONTHLY_PRICE_ID, 'Starter Monthly'),
+    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_YEARLY_PRICE_ID, 'Starter Yearly'),
     features: [
       '25 AI analyses per day',
       'All business planning tools',
@@ -40,8 +49,8 @@ export const PRICING_PLANS = {
     yearlyPrice: 278.40,
     interval: 'month',
     dailyLimit: 100,
-    stripeMonthlyPriceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID!,
-    stripeYearlyPriceId: process.env.STRIPE_PRO_YEARLY_PRICE_ID!,
+    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_PRO_MONTHLY_PRICE_ID, 'Pro Monthly'),
+    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_PRO_YEARLY_PRICE_ID, 'Pro Yearly'),
     features: [
       '100 AI analyses per day',
       'Priority AI processing',
@@ -57,8 +66,8 @@ export const PRICING_PLANS = {
     yearlyPrice: 758.40,
     interval: 'month',
     dailyLimit: Infinity,
-    stripeMonthlyPriceId: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID!,
-    stripeYearlyPriceId: process.env.STRIPE_BUSINESS_YEARLY_PRICE_ID!,
+    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID, 'Business Monthly'),
+    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_BUSINESS_YEARLY_PRICE_ID, 'Business Yearly'),
     features: [
       'Unlimited AI analyses',
       'White-label solution',

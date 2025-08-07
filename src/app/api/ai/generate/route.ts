@@ -1,45 +1,59 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkUsageLimit, incrementUsage } from '@/lib/usage'
 import { generateAIResponse } from '@/lib/openrouter'
 import { supabase } from '@/lib/supabase'
+import { 
+  createErrorResponse, 
+  createSuccessResponse,
+  validateRequiredFields,
+  validateStringLength,
+  AuthenticationError,
+  RateLimitError,
+  ValidationError,
+  handleDatabaseError,
+  withErrorHandling
+} from '@/lib/errors'
 
-export async function POST(request: NextRequest) {
+interface GenerateRequest extends Record<string, unknown> {
+  toolName: string
+  userInput: string
+  quality?: string
+}
+
+async function handleGenerate(request: NextRequest) {
+  const user = await currentUser()
+  
+  if (!user) {
+    throw new AuthenticationError()
+  }
+
+  const body: GenerateRequest = await request.json()
+  
+  // Validate input
+  validateRequiredFields(body, ['toolName', 'userInput'])
+  validateStringLength(body.userInput, 'userInput', 10, 10000)
+  
+  const { toolName, userInput, quality = 'standard' } = body
+
+  // Validate quality parameter
+  if (!['standard', 'high', 'premium'].includes(quality)) {
+    throw new ValidationError('Invalid quality parameter')
+  }
+
+  // Check usage limits
+  const { canUse } = await checkUsageLimit(user.id)
+  if (!canUse) {
+    throw new RateLimitError(
+      'Usage limit exceeded. Please upgrade your plan to continue.',
+    )
+  }
+
+  // Generate analysis ID
+  const analysisId = `${toolName}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  
+  // Track analytics - generation started
   try {
-    const user = await currentUser()
-    
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const { toolName, userInput, quality = 'standard' } = await request.json()
-
-    if (!toolName || !userInput) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
-
-    // Check usage limits
-    const { canUse, remainingUses } = await checkUsageLimit(user.id)
-    if (!canUse) {
-      return NextResponse.json(
-        { 
-          error: 'Usage limit exceeded. Please upgrade your plan to continue.',
-          remaining: remainingUses 
-        },
-        { status: 429 }
-      )
-    }
-
-    // Generate analysis ID
-    const analysisId = `${toolName}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    
-    // Track analytics - generation started
     await supabase
       .from('analytics_events')
       .insert({
@@ -49,93 +63,105 @@ export async function POST(request: NextRequest) {
         metadata: { quality, input_length: userInput.length },
         timestamp: new Date().toISOString()
       })
+  } catch (analyticsError) {
+    // Analytics events might fail if table doesn't exist - continue anyway
+    console.log('Analytics tracking failed, continuing with generation:', analyticsError?.toString())
+  }
 
+  // Generate AI response
+  const aiResponse = await generateAIResponse(toolName, userInput, quality)
+  
+  if (!aiResponse?.markdown) {
+    throw new ValidationError('Failed to generate AI response')
+  }
+
+  const responseContent = aiResponse.markdown
+
+  // Save to database - try both table formats for compatibility
+  try {
+    // Try new format first
+    await supabase
+      .from('user_analyses')
+      .insert({
+        id: analysisId,
+        user_id: user.id,
+        tool_name: toolName,
+        input_text: userInput,
+        output_text: responseContent,
+        quality_level: quality,
+        created_at: new Date().toISOString(),
+        metadata: {
+          word_count: responseContent.split(' ').length,
+          readability_score: calculateReadabilityScore(responseContent),
+          raw_json: aiResponse.rawJson
+        }
+      })
+  } catch (userAnalysesError) {
+    // Fallback to old format
+    console.warn('New table format failed, trying fallback:', userAnalysesError)
     try {
-      // Generate AI response
-      const aiResponse = await generateAIResponse(toolName, userInput, quality)
-      
-      if (!aiResponse || !aiResponse.markdown) {
-        throw new Error('Failed to generate AI response')
-      }
-
-      const responseContent = aiResponse.markdown
-
-      // Save to database
       await supabase
-        .from('user_analyses')
+        .from('analysis')
         .insert({
           id: analysisId,
           user_id: user.id,
           tool_name: toolName,
-          input_text: userInput,
-          output_text: responseContent,
-          quality_level: quality,
-          created_at: new Date().toISOString(),
-          metadata: {
-            word_count: responseContent.split(' ').length,
-            readability_score: calculateReadabilityScore(responseContent),
-            raw_json: aiResponse.rawJson
-          }
+          inputs: { userInput, quality },
+          markdown_output: responseContent,
+          raw_json: aiResponse.rawJson,
+          created_at: new Date().toISOString()
         })
-
-      // Increment usage
-      await incrementUsage(user.id)
-
-      // Track completion
-      await supabase
-        .from('analytics_events')
-        .insert({
-          user_id: user.id,
-          event_type: 'generation_completed',
-          tool_name: toolName,
-          metadata: { 
-            analysis_id: analysisId,
-            output_length: responseContent.length,
-            quality
-          },
-          timestamp: new Date().toISOString()
-        })
-
-      return NextResponse.json({
-        success: true,
-        analysisId,
-        content: responseContent,
-        metadata: {
-          title: `${toolName.replace('-', ' ')} Analysis`,
-          analysisId,
-          quality,
-          wordCount: responseContent.split(' ').length
-        }
-      })
-
-    } catch (generationError) {
-      console.error('AI generation error:', generationError)
-      
-      // Track error
-      await supabase
-        .from('analytics_events')
-        .insert({
-          user_id: user.id,
-          event_type: 'generation_failed',
-          tool_name: toolName,
-          metadata: { error: generationError instanceof Error ? generationError.message : 'Unknown error' },
-          timestamp: new Date().toISOString()
-        })
-
-      return NextResponse.json(
-        { error: 'Failed to generate response. Please try again.' },
-        { status: 500 }
-      )
+    } catch (analysisError) {
+      throw handleDatabaseError(analysisError)
     }
-
-  } catch (error) {
-    console.error('API error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
   }
+
+  // Increment usage
+  await incrementUsage(user.id)
+
+  // Track completion
+  try {
+    await supabase
+      .from('analytics_events')
+      .insert({
+        user_id: user.id,
+        event_type: 'generation_completed',
+        tool_name: toolName,
+        metadata: { 
+          analysis_id: analysisId,
+          output_length: responseContent.length,
+          quality
+        },
+        timestamp: new Date().toISOString()
+      })
+  } catch {
+    // Non-critical error - continue
+  }
+
+  return createSuccessResponse({
+    analysisId,
+    content: responseContent,
+    metadata: {
+      title: `${toolName.replace('-', ' ')} Analysis`,
+      analysisId,
+      quality,
+      wordCount: responseContent.split(' ').length
+    }
+  })
 }
+
+export const POST = withErrorHandling(async (request: NextRequest) => {
+  try {
+    return await handleGenerate(request)
+  } catch (error) {
+    const appError = error instanceof Error ? error : new Error(String(error))
+    return createErrorResponse(appError, {
+      url: request.url,
+      userAgent: request.headers.get('user-agent') || undefined,
+      ip: request.headers.get('x-forwarded-for') || undefined,
+    })
+  }
+})
 
 function calculateReadabilityScore(text: string): number {
   const sentences = text.split(/[.!?]+/).length - 1

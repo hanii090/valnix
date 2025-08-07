@@ -1,5 +1,6 @@
 import { supabase, supabaseAdmin } from './supabase'
 import { getDailyLimit } from './stripe'
+import { handleDatabaseError } from './errors'
 
 export interface UsageResult {
   canUse: boolean
@@ -20,7 +21,17 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
 
     if (subError) {
       console.error('Error fetching subscription:', subError)
-      throw new Error('Failed to fetch subscription')
+      // Fallback to free plan if subscription not found
+      const planName = 'Free'
+      const dailyLimit = getDailyLimit(planName)
+      
+      return {
+        canUse: true,
+        currentUsage: 0,
+        dailyLimit,
+        planName,
+        remainingUses: dailyLimit === Infinity ? Infinity : dailyLimit
+      }
     }
 
     const planName = subscription?.plan_name || 'Free'
@@ -28,15 +39,31 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
 
     // Get today's usage
     const today = new Date().toISOString().split('T')[0]
-    const { data: usage } = await supabase
+    const { data: usage, error: usageError } = await supabase
       .from('usage')
       .select('count')
       .eq('user_id', userId)
       .eq('date', today)
       .single()
 
+    // If no usage record exists, create one
+    if (usageError && usageError.code === 'PGRST116') {
+      try {
+        await supabaseAdmin
+          .from('usage')
+          .insert({
+            user_id: userId,
+            date: today,
+            count: 0,
+            plan_tier: planName
+          })
+      } catch (insertError) {
+        console.error('Error creating usage record:', insertError)
+      }
+    }
+
     const currentUsage = usage?.count || 0
-    const remainingUses = Math.max(0, dailyLimit - currentUsage)
+    const remainingUses = dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - currentUsage)
     const canUse = dailyLimit === Infinity || currentUsage < dailyLimit
 
     return {
@@ -48,7 +75,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
     }
   } catch (error) {
     console.error('Error checking usage limit:', error)
-    throw error
+    throw handleDatabaseError(error)
   }
 }
 

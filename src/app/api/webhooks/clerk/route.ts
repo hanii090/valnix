@@ -6,7 +6,11 @@ const webhookSecret = process.env.CLERK_WEBHOOK_SECRET
 
 export async function POST(req: NextRequest) {
   if (!webhookSecret) {
-    throw new Error('Please add CLERK_WEBHOOK_SECRET from Clerk Dashboard to .env or .env.local')
+    console.error('CLERK_WEBHOOK_SECRET is not configured')
+    return NextResponse.json(
+      { error: 'Webhook secret not configured' },
+      { status: 500 }
+    )
   }
 
   // Get the headers
@@ -17,9 +21,10 @@ export async function POST(req: NextRequest) {
 
   // If there are no headers, error out
   if (!svix_id || !svix_timestamp || !svix_signature) {
-    return new Response('Error occured -- no svix headers', {
-      status: 400,
-    })
+    return NextResponse.json(
+      { error: 'Missing svix headers' },
+      { status: 400 }
+    )
   }
 
   // Get the body
@@ -40,9 +45,10 @@ export async function POST(req: NextRequest) {
     }) as { type: string; data: { id: string } }
   } catch (err) {
     console.error('Error verifying webhook:', err)
-    return new Response('Error occured', {
-      status: 400,
-    })
+    return NextResponse.json(
+      { error: 'Webhook verification failed' },
+      { status: 400 }
+    )
   }
 
   // Handle the webhook

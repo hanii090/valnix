@@ -32,15 +32,31 @@ export async function GET(req: NextRequest) {
     }
 
     // Fetch recent analyses
-    const { data: recentAnalyses } = await query
+    const { data: recentAnalyses, error: analysisError } = await query
 
-    // Fetch usage analytics
-    const { data: usageData } = await supabase
-      .from('analytics_events')
-      .select('event_type, tool_name, created_at, metadata')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(50)
+    if (analysisError) {
+      console.error('Error fetching analyses:', analysisError)
+      return NextResponse.json(
+        { error: 'Failed to fetch analytics data' },
+        { status: 500 }
+      )
+    }
+
+    // Fetch usage analytics from analytics_events table if it exists
+    let usageData = []
+    try {
+      const { data: events } = await supabase
+        .from('analytics_events')
+        .select('event_type, tool_name, timestamp, metadata')
+        .eq('user_id', user.id)
+        .order('timestamp', { ascending: false })
+        .limit(50)
+      usageData = events || []
+    } catch {
+      // analytics_events table might not exist yet - fallback gracefully
+      console.log('Analytics events table not available, using fallback data')
+      usageData = []
+    }
 
     // Calculate tool usage stats
     const toolStats = recentAnalyses?.reduce((acc, analysis) => {

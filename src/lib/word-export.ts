@@ -12,7 +12,6 @@ export async function exportToWord(options: WordExportOptions): Promise<Blob> {
   const {
     title,
     content,
-    author = 'Valnix AI',
     subject = 'Business Analysis Report',
     includeBranding = true
   } = options

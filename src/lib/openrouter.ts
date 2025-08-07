@@ -537,7 +537,8 @@ export async function generateAIResponse(
   toolName: string,
   userInput: string,
   quality: string = 'standard',
-  conversationHistory?: string
+  conversationHistory?: string,
+  retryCount = 0
 ): Promise<{
   markdown: string
   rawJson: any
@@ -600,11 +601,48 @@ export async function generateAIResponse(
     })
 
     if (!response.ok) {
-      throw new Error(`OpenRouter API error: ${response.status}`)
+      const errorText = await response.text()
+      const error = new Error(`OpenRouter API error: ${response.status} - ${errorText}`)
+      
+      // Handle specific error types
+      if (response.status === 429) {
+        // Rate limit - wait and retry
+        if (retryCount < 3) {
+          console.log(`Rate limited, retrying in ${(retryCount + 1) * 2}s...`)
+          await new Promise(resolve => setTimeout(resolve, (retryCount + 1) * 2000))
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
+        }
+        throw new Error('Rate limit exceeded. Please try again in a few minutes.')
+      }
+      
+      if (response.status === 500 || response.status === 503) {
+        // Server error - retry once
+        if (retryCount < 2) {
+          console.log(`Server error, retrying in ${(retryCount + 1) * 3}s...`)
+          await new Promise(resolve => setTimeout(resolve, (retryCount + 1) * 3000))
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
+        }
+        throw new Error('AI service is temporarily unavailable. Please try again later.')
+      }
+      
+      if (response.status === 401) {
+        throw new Error('AI service authentication failed. Please contact support.')
+      }
+      
+      throw error
     }
 
     const completion = await response.json()
-    const content = completion.choices[0]?.message?.content || ''
+    
+    if (!completion.choices || !completion.choices[0]?.message?.content) {
+      throw new Error('Invalid response from AI service')
+    }
+    
+    const content = completion.choices[0].message.content
+    
+    if (!content || content.trim().length === 0) {
+      throw new Error('AI service returned empty response')
+    }
     
     return {
       markdown: content,
@@ -613,12 +651,18 @@ export async function generateAIResponse(
         usage: completion.usage,
         timestamp: new Date().toISOString(),
         toolName,
-        userInput
+        userInput,
+        retryCount
       }
     }
   } catch (error) {
     console.error('OpenRouter API error:', error)
-    throw new Error('Failed to generate AI response')
+    
+    if (error instanceof Error && error.message.includes('fetch')) {
+      throw new Error('Network error: Unable to connect to AI service. Please check your internet connection and try again.')
+    }
+    
+    throw error
   }
 }
 

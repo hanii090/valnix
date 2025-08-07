@@ -129,6 +129,56 @@ CREATE TRIGGER update_subscription_updated_at
   BEFORE UPDATE ON public.subscription
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- User Analyses table (for new API format)
+CREATE TABLE IF NOT EXISTS public.user_analyses (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  tool_name TEXT NOT NULL,
+  input_text TEXT NOT NULL,
+  output_text TEXT NOT NULL,
+  quality_level TEXT DEFAULT 'standard',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  metadata JSONB DEFAULT '{}'::jsonb
+);
+
+-- Analytics Events table
+CREATE TABLE IF NOT EXISTS public.analytics_events (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  tool_name TEXT,
+  metadata JSONB DEFAULT '{}'::jsonb,
+  timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Additional indexes
+CREATE INDEX IF NOT EXISTS idx_user_analyses_user_id ON public.user_analyses(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_analyses_created_at ON public.user_analyses(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_user_id ON public.analytics_events(user_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_timestamp ON public.analytics_events(timestamp DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_type ON public.analytics_events(event_type);
+
+-- Row Level Security for new tables
+ALTER TABLE IF EXISTS public.user_analyses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.analytics_events ENABLE ROW LEVEL SECURITY;
+
+-- Policies for user_analyses
+CREATE POLICY "Users can view their own analyses" ON public.user_analyses
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own analyses" ON public.user_analyses
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can update their own analyses" ON public.user_analyses
+  FOR UPDATE USING (auth.uid()::text = user_id);
+
+-- Policies for analytics_events
+CREATE POLICY "Users can view their own events" ON public.analytics_events
+  FOR SELECT USING (auth.uid()::text = user_id);
+
+CREATE POLICY "Users can insert their own events" ON public.analytics_events
+  FOR INSERT WITH CHECK (auth.uid()::text = user_id);
+
 -- Function to reset daily usage (run via cron)
 CREATE OR REPLACE FUNCTION reset_daily_usage()
 RETURNS void AS $$
