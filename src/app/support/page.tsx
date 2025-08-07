@@ -3,7 +3,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { MessageCircle, Mail, Phone, Clock, CheckCircle, AlertCircle } from 'lucide-react'
+import { MessageCircle, Mail, Phone, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 
 export default function SupportPage() {

@@ -2,9 +2,9 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { TemplateHeader } from '@/components/ui/template-header'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import Link from 'next/link'
-import { ArrowLeft, Download, Share2, Copy } from 'lucide-react'
 
 export default function SaaSMarketingPlatformTemplate() {
   const markdownContent = `# SaaS Marketing Platform Business Plan
@@ -226,71 +226,21 @@ This business plan represents a comprehensive roadmap for building a successful 
       <Navbar />
       <main className="pt-16 min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          {/* Header */}
-          <div className="mb-8">
-            <Link href="/plan-gallery" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-4">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Gallery
-            </Link>
-            
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                    Technology
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">Template</span>
-                </div>
-                <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-                  SaaS Marketing Platform
-                </h1>
-                <p className="text-muted-foreground mt-2">
-                  AI-powered marketing automation platform for small businesses. Includes customer acquisition strategy, subscription model, and growth projections.
-                </p>
-              </div>
-              
-              <div className="flex gap-2">
-                <Button variant="outline" className="flex items-center gap-2">
-                  <Share2 className="w-4 h-4" />
-                  Share
-                </Button>
-                <Button variant="outline" className="flex items-center gap-2">
-                  <Copy className="w-4 h-4" />
-                  Copy Link
-                </Button>
-                <Button className="flex items-center gap-2 bg-primary hover:bg-primary/90">
-                  <Download className="w-4 h-4" />
-                  Use Template
-                </Button>
-              </div>
-            </div>
-          </div>
+          <TemplateHeader
+            title="SaaS Marketing Platform"
+            category="Technology"
+            description="AI-powered marketing automation platform for small businesses. Includes customer acquisition strategy, subscription model, and growth projections."
+            onShare={() => {/* Share functionality */}}
+            onCopy={() => {/* Copy functionality */}}
+            onUseTemplate={() => {/* Use template functionality */}}
+          />
 
           {/* Content */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-3">
               <Card className="p-8">
-                <div 
-                  className="prose prose-lg max-w-none dark:prose-invert"
-                  dangerouslySetInnerHTML={{ 
-                    __html: markdownContent.split('\n').map(line => {
-                      if (line.startsWith('# ')) {
-                        return `<h1 class="text-3xl font-bold text-foreground mb-6">${line.substring(2)}</h1>`
-                      } else if (line.startsWith('## ')) {
-                        return `<h2 class="text-2xl font-semibold text-foreground mt-8 mb-4">${line.substring(3)}</h2>`
-                      } else if (line.startsWith('**') && line.endsWith('**')) {
-                        return `<p class="font-semibold text-foreground">${line.substring(2, line.length - 2)}</p>`
-                      } else if (line.startsWith('- ')) {
-                        return `<li class="text-muted-foreground ml-4">${line.substring(2)}</li>`
-                      } else if (line.trim() === '') {
-                        return '<br/>'
-                      } else {
-                        return `<p class="text-muted-foreground leading-relaxed">${line}</p>`
-                      }
-                    }).join('')
-                  }}
-                />
+                <MarkdownRenderer content={markdownContent} />
               </Card>
             </div>
 

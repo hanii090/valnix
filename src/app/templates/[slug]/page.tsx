@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { ArrowLeft, Download, Share2, Copy, Construction } from 'lucide-react'
+import { ArrowLeft, Construction } from 'lucide-react'
 
 // This is a dynamic catch-all template page for templates that aren't fully built yet
 export default function TemplateComingSoon() {

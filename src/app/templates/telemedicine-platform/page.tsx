@@ -240,7 +240,7 @@ The combination of clinical excellence, technology innovation, and patient-cente
                   button.textContent = 'Copied!'
                   setTimeout(() => { button.textContent = original }, 2000)
                 }
-              } catch (err) {
+              } catch {
                 alert('Failed to copy content')
               }
             }}>
