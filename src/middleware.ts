@@ -10,8 +10,13 @@ const isPublicRoute = createRouteMatcher([
   '/api/plans/(.*)',
   '/api/webhooks/(.*)',
   '/api/auth/(.*)',
+  '/about',
+  '/blog',
+  '/docs',
+  '/support',
   '/terms',
-  '/privacy'
+  '/privacy',
+  '/templates/(.*)'
 ])
 
 const isProtectedRoute = createRouteMatcher([

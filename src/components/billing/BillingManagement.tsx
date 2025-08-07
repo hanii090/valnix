@@ -57,10 +57,16 @@ export function BillingManagement() {
       if (response.ok && result.url) {
         window.location.href = result.url
       } else {
+        if (response.status === 503) {
+          alert('Billing system is currently being configured. Please contact support.')
+        } else {
+          alert('Unable to access billing portal. Please try again later.')
+        }
         console.error('Portal error:', result.error)
       }
     } catch (error) {
       console.error('Portal error:', error)
+      alert('Network error. Please try again later.')
     } finally {
       setActionLoading(null)
     }

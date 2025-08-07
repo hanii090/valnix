@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { 
   TrendingUp, 
   Target, 
@@ -10,7 +9,6 @@ import {
   Shield,
   CheckCircle 
 } from 'lucide-react';
-import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations';
 
 const features = [
   {
@@ -55,23 +53,11 @@ const benefits = [
 ];
 
 export function FeaturesSection() {
-  const headerRef = useScrollAnimation('fadeIn', 0.1);
-  const { staggerAnimation } = useGSAPAnimation();
-
-  useEffect(() => {
-    // Enhanced animation with improved timing
-    const timer = setTimeout(() => {
-      staggerAnimation('.feature-card', 0.8, 0.12, 'scaleIn');
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [staggerAnimation]);
-
   return (
     <section id="features" className="py-24 bg-gradient-to-br from-background via-accent/5 to-background">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Main Features */}
-        <div ref={headerRef} className="text-center mb-16">
+        <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything You Need to{' '}
@@ -90,7 +76,7 @@ export function FeaturesSection() {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="feature-card group bg-card/50 backdrop-blur-sm border border-border hover:border-primary/50 rounded-2xl p-8 hover:shadow-xl transition-all duration-300 hover-lift"
+              className="group bg-card/50 backdrop-blur-sm border border-border hover:border-primary/50 rounded-2xl p-8 hover:shadow-xl transition-all duration-300"
             >
               <div className="w-14 h-14 bg-gradient-to-br from-primary/20 to-blue-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                 <feature.icon className="w-7 h-7 text-primary" />

@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { useGSAPAnimation } from '@/lib/gsap/animations'
 
 interface PublicPlan {
   plan_id: string
@@ -131,7 +130,6 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
-  const { staggerAnimation } = useGSAPAnimation()
 
   // Combine featured templates with user plans for display
   const displayPlans = [
@@ -144,16 +142,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
   useEffect(() => {
     // Initialize with templates and any initial plans
     setPlans(initialPlans)
-    
-    // Animate gallery items
-    const timer = setTimeout(() => {
-      if (staggerAnimation) {
-        staggerAnimation('.gallery-item', 0.6, 0.1, 'fadeIn')
-      }
-    }, 200)
-
-    return () => clearTimeout(timer)
-  }, [initialPlans, staggerAnimation])
+  }, [initialPlans])
 
   const categories = [
     'all',
@@ -286,7 +275,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {displayPlans.map((plan) => (
-                <Card key={plan.plan_id} className="p-6 hover:shadow-lg transition-shadow gallery-item hover-lift">
+                <Card key={plan.plan_id} className="p-6 hover:shadow-lg transition-shadow">
                   <div className="space-y-4">
                     <div>
                       <div className="flex justify-between items-start mb-2">
@@ -310,7 +299,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
                     </p>
 
                     <div className="pt-2">
-                      <Link href={`/plans/${plan.public_url}`}>
+                      <Link href={plan.public_url.startsWith('/') ? plan.public_url : `/plans/${plan.public_url}`}>
                         <Button className="w-full bg-primary hover:bg-primary/90" size="sm">
                           View Plan
                         </Button>

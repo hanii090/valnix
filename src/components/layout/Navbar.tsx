@@ -181,13 +181,13 @@ export function Navbar() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-80">
-              <div className="flex flex-col space-y-6 mt-8">
+              <div className="flex flex-col space-y-6 mt-8 px-2">
                 {isSignedIn ? (
                   <>
                     <SheetClose asChild>
                       <Link
                         href="/dashboard"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Dashboard
                       </Link>
@@ -195,7 +195,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/tools/competitor-analysis"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Tools
                       </Link>
@@ -203,7 +203,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/plan-gallery"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Gallery
                       </Link>
@@ -211,7 +211,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/account"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Account
                       </Link>
@@ -219,7 +219,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/billing"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Billing
                       </Link>
@@ -228,7 +228,7 @@ export function Navbar() {
                       <SheetClose asChild>
                         <Link
                           href="/admin"
-                          className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                          className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                         >
                           Admin Panel
                         </Link>
@@ -240,7 +240,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/pricing"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Pricing
                       </Link>
@@ -248,7 +248,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="/plan-gallery"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Gallery
                       </Link>
@@ -256,7 +256,7 @@ export function Navbar() {
                     <SheetClose asChild>
                       <Link
                         href="#features"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
                       >
                         Features
                       </Link>
@@ -267,14 +267,14 @@ export function Navbar() {
                 <div className="flex flex-col space-y-4 pt-6 border-t border-border">
                   {isSignedIn ? (
                     <>
-                      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                      <div className="flex items-center space-x-2 text-sm text-muted-foreground text-left">
                         <User className="w-4 h-4" />
                         <span className="truncate">
                           {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User'}
                         </span>
                       </div>
                       <SheetClose asChild>
-                        <Button variant="ghost" onClick={handleSignOut} className="justify-start">
+                        <Button variant="ghost" onClick={handleSignOut} className="justify-start text-left">
                           <LogOut className="w-4 h-4 mr-2" />
                           Sign Out
                         </Button>
@@ -283,12 +283,12 @@ export function Navbar() {
                   ) : (
                     <>
                       <SheetClose asChild>
-                        <Button variant="ghost" asChild>
+                        <Button variant="ghost" asChild className="justify-start text-left">
                           <Link href="/auth/sign-in">Sign In</Link>
                         </Button>
                       </SheetClose>
                       <SheetClose asChild>
-                        <Button asChild>
+                        <Button asChild className="justify-start text-left">
                           <Link href="/auth/sign-up">Start Free</Link>
                         </Button>
                       </SheetClose>

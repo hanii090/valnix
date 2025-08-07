@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input'
 import { TOOLS } from '@/lib/constants'
 import { getTemplatesForTool } from '@/lib/tool-templates'
 import { useSearchAndFilter } from '@/lib/hooks/useSearchAndFilter'
-import { useGSAPAnimation } from '@/lib/gsap/animations'
 import { 
   ArrowLeft, 
   Sparkles, 
@@ -136,7 +135,6 @@ const getToolSpecificTips = (toolName: string): ToolTip[] => {
 }
 
 export function ToolPageClient({ toolName }: ToolPageClientProps) {
-  const { fadeIn, staggerAnimation } = useGSAPAnimation()
   const [recentAnalyses, setRecentAnalyses] = useState<Array<{id: string, title: string, date: string}>>([])
   const [showTemplates, setShowTemplates] = useState(false)
   const tool = TOOLS.find(t => t.id === toolName)
@@ -160,10 +158,6 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
   })
 
   useEffect(() => {
-    // Animate page elements - with safer settings
-    fadeIn(undefined, 1.2, 0.3)
-    staggerAnimation('.sidebar-item', 1.2, 0.3, 'slideUp')
-    
     // Load recent analyses from localStorage
     const savedAnalyses = localStorage.getItem(`valnix-recent-${toolName}`)
     if (savedAnalyses) {
@@ -173,7 +167,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
         setRecentAnalyses([])
       }
     }
-  }, [fadeIn, staggerAnimation, toolName])
+  }, [toolName])
 
   const handleUpgradeClick = () => {
     window.location.href = '/billing'
@@ -268,12 +262,12 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
           {/* Enhanced Sidebar */}
           <div className="space-y-6">
             {/* Usage Tracker */}
-            <div className="sidebar-item">
+            <div className="">
               <UsageTracker onUpgradeClick={handleUpgradeClick} />
             </div>
 
             {/* Enhanced Tool Tips */}
-            <Card className="sidebar-item p-6 bg-gradient-to-br from-brand/5 to-brand-light/5 border-brand/20">
+            <Card className="p-6 bg-gradient-to-br from-brand/5 to-brand-light/5 border-brand/20">
               <h3 className="font-semibold text-lg mb-4 flex items-center">
                 <BookOpen className="w-5 h-5 mr-2 text-brand" />
                 Expert Tips
@@ -312,7 +306,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
             </Card>
 
             {/* Enhanced Recent Activity */}
-            <Card className="sidebar-item p-6">
+            <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4 flex items-center">
                 <Clock className="w-5 h-5 mr-2" />
                 Recent Activity
@@ -348,7 +342,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
 
             {/* Template Browser */}
             {templates.length > 0 && (
-              <Card className="sidebar-item p-6">
+              <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-lg flex items-center">
                     <File className="w-5 h-5 mr-2" />
@@ -459,9 +453,23 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
                                 <pre className="text-sm whitespace-pre-wrap">{template.content}</pre>
                               </div>
                               <Button
-                                onClick={() => {
-                                  // Copy template content to clipboard
-                                  navigator.clipboard.writeText(template.content || '')
+                                onClick={async (event) => {
+                                  try {
+                                    // Copy template content to clipboard
+                                    await navigator.clipboard.writeText(template.content || '')
+                                    // Show success feedback
+                                    const button = event.currentTarget as HTMLButtonElement
+                                    const originalText = button.textContent
+                                    button.textContent = 'Copied!'
+                                    button.className = button.className.replace('bg-primary', 'bg-green-600')
+                                    setTimeout(() => {
+                                      button.textContent = originalText
+                                      button.className = button.className.replace('bg-green-600', 'bg-primary')
+                                    }, 2000)
+                                  } catch (err) {
+                                    console.error('Failed to copy template:', err)
+                                    alert('Failed to copy template. Please try again.')
+                                  }
                                 }}
                                 className="w-full"
                               >
@@ -486,7 +494,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
             )}
 
             {/* Related Tools */}
-            <Card className="sidebar-item p-6">
+            <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4 flex items-center">
                 <Zap className="w-5 h-5 mr-2" />
                 Related Tools

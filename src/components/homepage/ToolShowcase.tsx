@@ -1,17 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import { ToolCard } from './ToolCard';
 import { TOOLS } from '@/lib/constants';
-import { useGSAPAnimation } from '@/lib/gsap/animations';
 
 export function ToolShowcase() {
-  const { staggerAnimation } = useGSAPAnimation();
-
-  useEffect(() => {
-    // Animate tool cards on mount
-    staggerAnimation('.tool-card', 0.6, 0.2, 'fadeIn');
-  }, [staggerAnimation]);
 
   return (
     <section className="py-24 bg-background">

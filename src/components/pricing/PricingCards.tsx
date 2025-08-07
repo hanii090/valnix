@@ -38,7 +38,12 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       if (response.ok && data.url) {
         window.location.href = data.url
       } else {
-        setError(data.error || 'Failed to create checkout session')
+        // Better error handling for configuration issues
+        if (response.status === 503) {
+          setError('Billing system is currently being configured. Please try again later or contact support.')
+        } else {
+          setError(data.error || 'Failed to create checkout session')
+        }
         console.error('Checkout error:', data.error)
       }
     } catch (error) {

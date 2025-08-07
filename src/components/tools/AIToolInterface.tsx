@@ -44,7 +44,6 @@ import {
   File,
   X
 } from 'lucide-react'
-import { useGSAPAnimation } from '@/lib/gsap/animations'
 import ReactMarkdown from 'react-markdown'
 
 interface AIToolInterfaceProps {
@@ -107,7 +106,6 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
   const [showAutoSaveDialog, setShowAutoSaveDialog] = useState(false)
   const [toolAccess, setToolAccess] = useState<{ canAccess: boolean; planName: string; allowedTools: ToolId[] } | null>(null)
   const [usageInfo, setUsageInfo] = useState<{ canUse: boolean; remainingUses: number; dailyLimit: number } | null>(null)
-  const { fadeIn, staggerAnimation } = useGSAPAnimation()
 
   const tool = AI_TOOLS[toolName]
   const templates = getTemplatesForTool(toolName)
@@ -151,10 +149,6 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
     
     checkAccess()
 
-    // Animate elements on mount - with safer settings
-    fadeIn(undefined, 1.2, 0.5)
-    staggerAnimation('.animate-stagger', 1.2, 0.4, 'slideUp')
-    
     // Initialize generation stages for this tool
     setGenerationStages(getToolGenerationStages(toolName))
     
@@ -173,7 +167,7 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
     if (autoSavedData && autoSavedData.isRecent && !input) {
       setShowAutoSaveDialog(true)
     }
-  }, [fadeIn, staggerAnimation, toolName, loadFromStorage, input])
+  }, [toolName, loadFromStorage, input])
 
   // Simulate progressive loading stages
   useEffect(() => {
@@ -401,7 +395,7 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
   return (
     <div className="space-y-8">
       {/* Enhanced Tool Header */}
-      <div className="animate-stagger">
+      <div className="">
         <div className="flex items-center space-x-4 mb-6">
           <div className="w-16 h-16 bg-gradient-to-br from-brand to-brand-light rounded-2xl flex items-center justify-center text-3xl shadow-lg">
             {toolInfo.icon}
@@ -703,7 +697,7 @@ For example:
 
       {/* Enhanced Results Section */}
       {result && (
-        <Card className="animate-stagger p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
+        <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
           <Tabs defaultValue="result" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">
