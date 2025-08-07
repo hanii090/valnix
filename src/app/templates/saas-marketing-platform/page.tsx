@@ -2,7 +2,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { TemplateHeader } from '@/components/ui/template-header'
+import { TemplatePageClient } from '@/components/templates/TemplatePageClient'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import Link from 'next/link'
 
@@ -226,13 +226,10 @@ This business plan represents a comprehensive roadmap for building a successful 
       <Navbar />
       <main className="pt-16 min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          <TemplateHeader
+          <TemplatePageClient
             title="SaaS Marketing Platform"
             category="Technology"
             description="AI-powered marketing automation platform for small businesses. Includes customer acquisition strategy, subscription model, and growth projections."
-            onShare={() => {/* Share functionality */}}
-            onCopy={() => {/* Copy functionality */}}
-            onUseTemplate={() => {/* Use template functionality */}}
           />
 
           {/* Content */}

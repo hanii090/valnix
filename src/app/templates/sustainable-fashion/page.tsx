@@ -2,7 +2,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { TemplateHeader } from '@/components/ui/template-header'
+import { TemplatePageClient } from '@/components/templates/TemplatePageClient'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import Link from 'next/link'
 
@@ -284,13 +284,10 @@ This comprehensive business plan positions EcoThreads to become a leader in the 
       <Navbar />
       <main className="pt-16 min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          <TemplateHeader
+          <TemplatePageClient
             title="Sustainable Fashion E-commerce"
             category="E-commerce"
             description="Eco-friendly fashion brand with direct-to-consumer model. Features market analysis, sustainability strategy, and 5-year financial projections."
-            onShare={() => {/* Share functionality */}}
-            onCopy={() => {/* Copy functionality */}}
-            onUseTemplate={() => {/* Use template functionality */}}
           />
 
           {/* Content */}
