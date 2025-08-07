@@ -1,4 +1,4 @@
-import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType } from 'docx'
+import { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer } from 'docx'
 
 export interface WordExportOptions {
   title: string
@@ -22,12 +22,9 @@ export async function exportToWord(options: WordExportOptions): Promise<Blob> {
 
   // Create document
   const doc = new Document({
-    properties: {
-      title,
-      author,
-      subject,
-      creator: 'Valnix - AI Business Planning Platform'
-    },
+    creator: 'Valnix - AI Business Planning Platform',
+    title,
+    subject,
     sections: [{
       children: [
         // Header
@@ -66,9 +63,7 @@ export async function exportToWord(options: WordExportOptions): Promise<Blob> {
   })
 
   // Generate blob
-  return new Blob([await doc.export()], {
-    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  })
+  return await Packer.toBlob(doc)
 }
 
 function parseMarkdownContent(content: string): Paragraph[] {

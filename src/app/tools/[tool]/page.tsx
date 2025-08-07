@@ -16,7 +16,7 @@ const validTools = [
 export default async function ToolPage({ 
   params 
 }: { 
-  params: { tool: string } 
+  params: Promise<{ tool: string }> 
 }) {
   const user = await currentUser()
 
@@ -24,7 +24,9 @@ export default async function ToolPage({
     redirect('/auth/sign-in')
   }
 
-  if (!validTools.includes(params.tool)) {
+  const { tool } = await params
+
+  if (!validTools.includes(tool)) {
     notFound()
   }
 
@@ -32,7 +34,7 @@ export default async function ToolPage({
     <>
       <Navbar />
       <main className="pt-16 min-h-screen bg-background">
-        <ToolPageClient toolName={params.tool} />
+        <ToolPageClient toolName={tool} />
       </main>
       <Footer />
     </>

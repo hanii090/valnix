@@ -8,7 +8,7 @@ interface UseAutoSaveOptions {
 }
 
 export function useAutoSave({ key, data, delay = 2000, enabled = true }: UseAutoSaveOptions) {
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const saveToStorage = useCallback(() => {
     if (!enabled || !data.trim()) return

@@ -63,6 +63,14 @@ async function createCheckoutSession(user: User, planName: string, interval: str
     customerId = customer.id
   }
 
+  // Type guard to check if plan has Stripe price IDs
+  if (!('stripeMonthlyPriceId' in plan)) {
+    return NextResponse.json(
+      { error: 'Invalid plan selected' },
+      { status: 400 }
+    )
+  }
+
   const priceId = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
 
   const session = await stripe.checkout.sessions.create({

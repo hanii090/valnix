@@ -1,4 +1,6 @@
-export interface ToolTemplate {
+import { SearchableItem } from './hooks/useSearchAndFilter'
+
+export interface ToolTemplate extends SearchableItem {
   id: string
   title: string
   description: string

@@ -104,7 +104,7 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
   yPosition -= 40
 
   // Process markdown content
-  const lines = parseMarkdownToLines(content, helveticaFont, helveticaBoldFont)
+  const lines = parseMarkdownToLines(content, helveticaFont)
   
   for (const line of lines) {
     // Check if we need a new page
@@ -186,8 +186,7 @@ interface ParsedLine {
 
 function parseMarkdownToLines(
   markdown: string, 
-  helveticaFont: PDFFont, 
-  helveticaBoldFont: PDFFont
+  helveticaFont: PDFFont
 ): ParsedLine[] {
   const lines: ParsedLine[] = []
   const markdownLines = markdown.split('\n')
@@ -315,7 +314,8 @@ function wrapText(text: string, maxWidth: number, fontSize: number): string[] {
 }
 
 export function downloadPDF(pdfBytes: Uint8Array, filename: string) {
-  const blob = new Blob([pdfBytes], { type: 'application/pdf' })
+  const arrayBuffer = pdfBytes.buffer.slice(pdfBytes.byteOffset, pdfBytes.byteOffset + pdfBytes.byteLength) as ArrayBuffer
+  const blob = new Blob([arrayBuffer], { type: 'application/pdf' })
   const url = URL.createObjectURL(blob)
   
   const link = document.createElement('a')

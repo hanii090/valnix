@@ -234,12 +234,12 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
                       {step.title}
                     </h4>
                     {isActive && (
-                      <Badge variant="outline" size="sm">
+                      <Badge variant="outline">
                         Active
                       </Badge>
                     )}
                     {isCompleted && (
-                      <Badge variant="secondary" size="sm" className="bg-green-100 text-green-700">
+                      <Badge variant="secondary" className="bg-green-100 text-green-700">
                         Done
                       </Badge>
                     )}

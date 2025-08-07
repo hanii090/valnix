@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from 'lucide-react'
 
 interface PublicPlanPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
@@ -18,7 +18,8 @@ export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
   let plan: any = null
   
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${params.slug}`, {
+    const { slug } = await params
+    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${slug}`, {
       next: { revalidate: 3600 } // Revalidate every hour
     })
     
@@ -162,7 +163,8 @@ export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
 // Generate metadata for SEO
 export async function generateMetadata({ params }: PublicPlanPageProps) {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${params.slug}`)
+    const { slug } = await params
+    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${slug}`)
     
     if (response.ok) {
       const data = await response.json()

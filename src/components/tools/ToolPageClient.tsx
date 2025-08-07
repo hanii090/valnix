@@ -389,7 +389,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
                               key={category}
                               variant={selectedCategory === category ? "default" : "outline"}
                               size="sm"
-                              onClick={() => setSelectedCategory(category)}
+                              onClick={() => setSelectedCategory(category || 'all')}
                               className="h-7 px-2 text-xs capitalize"
                             >
                               {category}
@@ -428,12 +428,12 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
                                   {template.description}
                                 </p>
                                 <div className="flex flex-wrap gap-1">
-                                  {template.tags.slice(0, 2).map(tag => (
+                                  {template.tags?.slice(0, 2).map(tag => (
                                     <Badge key={tag} variant="outline" className="text-xs px-1 py-0">
                                       {tag}
                                     </Badge>
                                   ))}
-                                  {template.tags.length > 2 && (
+                                  {template.tags && template.tags.length > 2 && (
                                     <span className="text-xs text-muted-foreground">
                                       +{template.tags.length - 2} more
                                     </span>
@@ -449,7 +449,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
                             <div className="space-y-4">
                               <p className="text-muted-foreground">{template.description}</p>
                               <div className="flex flex-wrap gap-1">
-                                {template.tags.map(tag => (
+                                {template.tags?.map(tag => (
                                   <Badge key={tag} variant="outline" className="text-xs">
                                     {tag}
                                   </Badge>
@@ -461,7 +461,7 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
                               <Button
                                 onClick={() => {
                                   // Copy template content to clipboard
-                                  navigator.clipboard.writeText(template.content)
+                                  navigator.clipboard.writeText(template.content || '')
                                 }}
                                 className="w-full"
                               >

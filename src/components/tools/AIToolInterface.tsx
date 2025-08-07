@@ -289,7 +289,7 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
       const data = await response.json()
 
       if (response.ok) {
-        setResult(prev => ({
+        setResult((prev: any) => ({
           ...prev,
           markdown: data.markdown,
           metadata: data.metadata

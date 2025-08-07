@@ -26,15 +26,16 @@ const isProtectedRoute = createRouteMatcher([
   '/api/usage(.*)'
 ])
 
-export default clerkMiddleware((auth, req) => {
+export default clerkMiddleware(async (auth, req) => {
   // Handle auth redirects
-  if (req.nextUrl.pathname === '/auth' && auth().userId) {
+  const { userId } = await auth()
+  if (req.nextUrl.pathname === '/auth' && userId) {
     return NextResponse.redirect(new URL('/dashboard', req.url))
   }
 
   // Protect routes that are explicitly protected or not public
   if (isProtectedRoute(req) || !isPublicRoute(req)) {
-    auth.protect()
+    await auth.protect()
   }
 })
 
