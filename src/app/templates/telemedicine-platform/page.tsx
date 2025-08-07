@@ -1,10 +1,6 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import Link from 'next/link'
-import { ArrowLeft, Download, Share2, Copy } from 'lucide-react'
+import { TelemedicineTemplateClient } from '@/components/templates/TelemedicineTemplateClient'
 
 export default function TelemedicinePlatformTemplate() {
   const markdownContent = `# Telemedicine Consultation Platform Business Plan
@@ -203,94 +199,7 @@ The combination of clinical excellence, technology innovation, and patient-cente
       <Navbar />
       <main className="pt-16 min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          {/* Header */}
-          <div className="mb-8">
-            <Link href="/plan-gallery">
-              <Button variant="ghost" className="mb-4">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Gallery
-              </Button>
-            </Link>
-            
-            <div className="flex items-center gap-4 mb-4">
-              <Badge variant="secondary">Healthcare</Badge>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                <span>Template</span>
-              </div>
-            </div>
-            
-            <h1 className="text-4xl font-bold text-foreground mb-4">
-              Telemedicine Consultation Platform
-            </h1>
-            
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              Virtual healthcare platform connecting patients with specialists. Comprehensive 
-              regulatory analysis, user acquisition, and scaling strategy.
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-wrap gap-4 mb-8">
-            <Button onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(markdownContent)
-                const button = document.activeElement as HTMLButtonElement
-                if (button) {
-                  const original = button.textContent
-                  button.textContent = 'Copied!'
-                  setTimeout(() => { button.textContent = original }, 2000)
-                }
-              } catch {
-                alert('Failed to copy content')
-              }
-            }}>
-              <Copy className="w-4 h-4 mr-2" />
-              Copy Template
-            </Button>
-            <Button variant="outline" disabled>
-              <Download className="w-4 h-4 mr-2" />
-              Download PDF
-            </Button>
-            <Button variant="outline" disabled>
-              <Share2 className="w-4 h-4 mr-2" />
-              Share
-            </Button>
-          </div>
-
-          {/* Content */}
-          <Card className="p-8 lg:p-12">
-            <div 
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ 
-                __html: markdownContent
-                  .replace(/\n/g, '<br/>')
-                  .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                  .replace(/^# (.*$)/gm, '<h1>$1</h1>')
-                  .replace(/^## (.*$)/gm, '<h2>$1</h2>')
-                  .replace(/^### (.*$)/gm, '<h3>$1</h3>')
-              }}
-            />
-          </Card>
-
-          {/* CTA */}
-          <div className="text-center mt-12">
-            <Card className="p-8 bg-gradient-to-r from-brand/5 to-brand-light/5">
-              <h3 className="text-xl font-semibold text-foreground mb-4">
-                Ready to Create Your Own Business Plan?
-              </h3>
-              <p className="text-muted-foreground mb-6">
-                Use this template as a starting point and customize it with our AI-powered tools.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button asChild>
-                  <Link href="/dashboard">Start Building</Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link href="/tools/competitor-analysis">Try AI Tools</Link>
-                </Button>
-              </div>
-            </Card>
-          </div>
+          <TelemedicineTemplateClient markdownContent={markdownContent} />
         </div>
       </main>
       <Footer />
