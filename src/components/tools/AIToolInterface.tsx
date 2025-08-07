@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AI_TOOLS } from '@/lib/openrouter'
-import { TOOLS } from '@/lib/constants'
+import { TOOLS, type ToolId } from '@/lib/constants'
 import { getTemplatesForTool, type ToolTemplate } from '@/lib/tool-templates'
 import { useAutoSave } from '@/lib/hooks/useAutoSave'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
@@ -105,6 +105,8 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
   const [savedInputs, setSavedInputs] = useState<string[]>([])
   const [showTemplates, setShowTemplates] = useState(false)
   const [showAutoSaveDialog, setShowAutoSaveDialog] = useState(false)
+  const [toolAccess, setToolAccess] = useState<{ canAccess: boolean; planName: string; allowedTools: ToolId[] } | null>(null)
+  const [usageInfo, setUsageInfo] = useState<{ canUse: boolean; remainingUses: number; dailyLimit: number } | null>(null)
   const { fadeIn, staggerAnimation } = useGSAPAnimation()
 
   const tool = AI_TOOLS[toolName]
@@ -121,9 +123,37 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
   const toolInfo = TOOLS.find(t => t.id === toolName)
 
   useEffect(() => {
-    // Animate elements on mount
-    fadeIn(undefined, 0.6, 0.2)
-    staggerAnimation('.animate-stagger', 0.5, 0.1, 'slideUp')
+    // Load access control data
+    const checkAccess = async () => {
+      try {
+        const [accessResponse, usageResponse] = await Promise.all([
+          fetch('/api/usage/check-tool-access', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ toolId: toolName })
+          }),
+          fetch('/api/usage/check')
+        ])
+        
+        if (accessResponse.ok) {
+          const accessData = await accessResponse.json()
+          setToolAccess(accessData)
+        }
+        
+        if (usageResponse.ok) {
+          const usageData = await usageResponse.json()
+          setUsageInfo(usageData)
+        }
+      } catch (error) {
+        console.error('Error checking access:', error)
+      }
+    }
+    
+    checkAccess()
+
+    // Animate elements on mount - with safer settings
+    fadeIn(undefined, 1.2, 0.5)
+    staggerAnimation('.animate-stagger', 1.2, 0.4, 'slideUp')
     
     // Initialize generation stages for this tool
     setGenerationStages(getToolGenerationStages(toolName))
@@ -395,10 +425,51 @@ export function AIToolInterface({ toolName, onResult }: AIToolInterfaceProps) {
             </Badge>
           </div>
         </div>
+        
+        {/* Access Control & Usage Information */}
+        {(toolAccess || usageInfo) && (
+          <div className="mb-6 space-y-2">
+            {toolAccess && !toolAccess.canAccess && (
+              <Card className="p-4 border-orange-200 bg-orange-50 dark:bg-orange-900/10">
+                <div className="flex items-start space-x-3">
+                  <AlertCircle className="w-5 h-5 text-orange-500 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-orange-800 dark:text-orange-200">
+                      Upgrade Required
+                    </h3>
+                    <p className="text-sm text-orange-600 dark:text-orange-300 mt-1">
+                      This tool requires a paid plan. You currently have access to: {toolAccess.allowedTools.join(', ')}.
+                    </p>
+                    <Button size="sm" className="mt-3" asChild>
+                      <a href="/pricing">Upgrade Plan</a>
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            )}
+            
+            {usageInfo && (
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <div className="flex items-center space-x-2 text-sm">
+                  <Zap className="w-4 h-4 text-brand" />
+                  <span>Daily Usage: {usageInfo.dailyLimit - usageInfo.remainingUses} / {usageInfo.dailyLimit}</span>
+                </div>
+                <div className="w-24 bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-brand h-2 rounded-full transition-all"
+                    style={{ 
+                      width: `${Math.min(100, ((usageInfo.dailyLimit - usageInfo.remainingUses) / usageInfo.dailyLimit) * 100)}%` 
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Enhanced Input Section */}
-      <Card className="animate-stagger p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 shadow-lg">
+      {/* Enhanced Input Section - No animation to avoid input interference */}
+      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 shadow-lg">
         <div className="space-y-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
@@ -543,13 +614,23 @@ For example:
 
           <Button
             onClick={handleGenerate}
-            disabled={loading || !input.trim()}
-            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300 shadow-lg hover:shadow-xl"
+            disabled={loading || !input.trim() || (toolAccess ? !toolAccess.canAccess : false) || (usageInfo ? !usageInfo.canUse : false)}
+            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
                 <Loader2 className="w-5 h-5 mr-3 animate-spin" />
                 Generating Your Analysis...
+              </>
+            ) : (toolAccess && !toolAccess.canAccess) ? (
+              <>
+                <AlertCircle className="w-5 h-5 mr-3" />
+                Upgrade Required
+              </>
+            ) : (usageInfo && !usageInfo.canUse) ? (
+              <>
+                <AlertCircle className="w-5 h-5 mr-3" />
+                Daily Limit Reached
               </>
             ) : (
               <>

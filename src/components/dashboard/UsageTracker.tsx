@@ -10,6 +10,8 @@ interface UsageStats {
   dailyLimit: number
   planName: string
   remainingToday: number
+  toolsAccess: number
+  allowedTools: string[]
 }
 
 interface UsageTrackerProps {
@@ -86,19 +88,33 @@ export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
           )}
         </div>
 
-        <div className="text-xs text-gray-600 pt-2 border-t">
+        <div className="text-xs text-gray-600 pt-2 border-t space-y-2">
           <div className="flex justify-between">
             <span>This week total:</span>
             <span>{stats.weekTotal}</span>
           </div>
           {stats.dailyLimit !== Infinity && (
-            <div className="flex justify-between mt-1">
+            <div className="flex justify-between">
               <span>Remaining today:</span>
               <span className={isNearLimit ? 'text-orange-600' : ''}>
                 {stats.remainingToday}
               </span>
             </div>
           )}
+          <div className="flex justify-between">
+            <span>Tools access:</span>
+            <span>{stats.toolsAccess} tools</span>
+          </div>
+          <div className="pt-2">
+            <p className="text-xs text-gray-500 mb-1">Available tools:</p>
+            <div className="flex flex-wrap gap-1">
+              {stats.allowedTools?.map((tool) => (
+                <span key={tool} className="text-xs px-2 py-0.5 bg-gray-100 rounded text-gray-700">
+                  {tool.replace('-', ' ')}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
 
         {isAtLimit && onUpgradeClick && (

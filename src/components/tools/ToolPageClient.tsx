@@ -160,9 +160,9 @@ export function ToolPageClient({ toolName }: ToolPageClientProps) {
   })
 
   useEffect(() => {
-    // Animate page elements
-    fadeIn(undefined, 0.8, 0.1)
-    staggerAnimation('.sidebar-item', 0.5, 0.1, 'slideUp')
+    // Animate page elements - with safer settings
+    fadeIn(undefined, 1.2, 0.3)
+    staggerAnimation('.sidebar-item', 1.2, 0.3, 'slideUp')
     
     // Load recent analyses from localStorage
     const savedAnalyses = localStorage.getItem(`valnix-recent-${toolName}`)

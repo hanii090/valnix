@@ -1,5 +1,8 @@
 // Valnix App Constants
 
+// Define tool IDs as a union type
+export type ToolId = 'competitor-analysis' | 'idea-refiner' | 'pitch-generator' | 'pitch-deck-builder' | 'market-validation' | 'plan-comparator';
+
 export const BRAND_COLORS = {
   primary: '#F7A400',
   light: '#FFCC70',
@@ -10,26 +13,26 @@ export const PLAN_LIMITS = {
   free: {
     name: 'Free',
     price: 0,
-    dailyGenerations: 5,
-    features: ['5 AI generations/day', 'Basic business tools', 'Community support'],
+    dailyGenerations: 1,
+    toolsAccess: 2,
+    features: ['1 AI generation/day', 'Access to 2 basic tools', 'Community support'],
+    allowedTools: ['competitor-analysis', 'idea-refiner']
   },
   starter: {
     name: 'Starter',
-    price: 10,
-    dailyGenerations: 25,
-    features: ['25 AI generations/day', 'All business tools', 'Email support', 'PDF export'],
+    price: 9.99,
+    dailyGenerations: 10,
+    toolsAccess: 4,
+    features: ['10 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
+    allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'market-validation']
   },
   pro: {
     name: 'Pro',
-    price: 29,
-    dailyGenerations: 100,
-    features: ['100 AI generations/day', 'Priority support', 'Advanced analytics', 'Custom templates'],
-  },
-  business: {
-    name: 'Business',
-    price: 79,
-    dailyGenerations: -1, // unlimited
-    features: ['Unlimited AI generations', 'Dedicated account manager', 'Custom integrations', 'White-label options'],
+    price: 17.99,
+    dailyGenerations: 50,
+    toolsAccess: 6,
+    features: ['50 AI generations/day', 'All 6 business tools', 'Priority support', 'Advanced analytics'],
+    allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'pitch-deck-builder', 'market-validation', 'plan-comparator']
   },
 } as const;
 
@@ -160,15 +163,21 @@ export const APP_CONFIG = {
 
 // Usage limits mapping for easy access
 export const DAILY_LIMITS = {
-  Free: 5,
-  Starter: 25,
-  Pro: 100,
-  Business: -1, // unlimited
+  Free: 1,
+  Starter: 10,
+  Pro: 50,
 } as const;
 
-// Tool categories for organization
+// Tool access limits
+export const TOOL_ACCESS_LIMITS = {
+  Free: 2,
+  Starter: 4, 
+  Pro: 6,
+} as const;
+
+// Tool categories for organization and access control
 export const TOOL_CATEGORIES = {
-  analysis: ['competitor-analysis', 'market-validation'],
-  ideation: ['idea-refiner', 'plan-comparator'],
-  presentation: ['pitch-generator', 'pitch-deck-builder'],
+  basic: ['competitor-analysis', 'idea-refiner'],
+  intermediate: ['pitch-generator', 'market-validation'], 
+  advanced: ['pitch-deck-builder', 'plan-comparator'],
 } as const;

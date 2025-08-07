@@ -72,7 +72,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {Object.entries(PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const price = interval === 'year' && 'yearlyPrice' in plan ? plan.yearlyPrice : plan.price
@@ -82,10 +82,10 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
             <Card 
               key={key} 
               className={`p-6 relative ${
-                key === 'pro' ? 'ring-2 ring-blue-500' : ''
+                key === 'starter' ? 'ring-2 ring-blue-500' : ''
               } ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
             >
-              {key === 'pro' && (
+              {key === 'starter' && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium">
                     Most Popular

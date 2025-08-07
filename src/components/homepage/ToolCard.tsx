@@ -2,9 +2,30 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useCardHoverAnimation } from '@/lib/gsap/animations';
+import { PLAN_LIMITS, type ToolId } from '@/lib/constants';
+
+interface ToolCardProps {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  shortDescription: string;
+}
+
+// Determine the required plan for a tool
+function getRequiredPlan(toolId: ToolId): 'Free' | 'Starter' | 'Pro' {
+  if ((PLAN_LIMITS.free.allowedTools as readonly ToolId[]).includes(toolId)) {
+    return 'Free'
+  } else if ((PLAN_LIMITS.starter.allowedTools as readonly ToolId[]).includes(toolId)) {
+    return 'Starter'  
+  } else {
+    return 'Pro'
+  }
+}
 
 interface ToolCardProps {
   id: string;
@@ -16,6 +37,8 @@ interface ToolCardProps {
 
 export function ToolCard({ id, name, icon, description, shortDescription }: ToolCardProps) {
   const cardRef = useCardHoverAnimation();
+  const requiredPlan = getRequiredPlan(id as ToolId);
+  const isFree = requiredPlan === 'Free';
 
   return (
     <Card
@@ -26,9 +49,16 @@ export function ToolCard({ id, name, icon, description, shortDescription }: Tool
         <div className="w-12 h-12 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-xl flex items-center justify-center text-2xl mb-4">
           {icon}
         </div>
-        <CardTitle className="text-lg font-semibold text-foreground group-hover:text-brand transition-colors">
-          {name}
-        </CardTitle>
+        <div className="flex items-center justify-between mb-2">
+          <CardTitle className="text-lg font-semibold text-foreground group-hover:text-brand transition-colors">
+            {name}
+          </CardTitle>
+          {!isFree && (
+            <Badge variant="outline" className="text-xs">
+              {requiredPlan}
+            </Badge>
+          )}
+        </div>
         <CardDescription className="text-muted-foreground">
           {shortDescription}
         </CardDescription>
@@ -43,9 +73,18 @@ export function ToolCard({ id, name, icon, description, shortDescription }: Tool
           className="group/btn text-brand hover:text-brand-light p-0 h-auto font-medium"
           asChild
         >
-          <Link href={`/dashboard?tool=${id}`}>
-            Try now
-            <ArrowRight className="w-3 h-3 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+          <Link href={isFree ? `/tools/${id}` : `/pricing?tool=${id}`}>
+            {isFree ? (
+              <>
+                Try now
+                <ArrowRight className="w-3 h-3 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+              </>
+            ) : (
+              <>
+                <Lock className="w-3 h-3 mr-1" />
+                Upgrade to access
+              </>
+            )}
           </Link>
         </Button>
       </CardContent>

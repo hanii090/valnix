@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { checkUsageLimit, incrementUsage } from '@/lib/usage'
+import { checkUsageLimit, incrementUsage, checkToolAccess } from '@/lib/usage'
 import { generateAIResponse } from '@/lib/openrouter'
 import { supabase } from '@/lib/supabase'
+import { type ToolId } from '@/lib/constants'
 import { 
   createErrorResponse, 
   createSuccessResponse,
@@ -39,6 +40,14 @@ async function handleGenerate(request: NextRequest) {
   // Validate quality parameter
   if (!['standard', 'high', 'premium'].includes(quality)) {
     throw new ValidationError('Invalid quality parameter')
+  }
+
+  // Check tool access based on plan
+  const toolAccess = await checkToolAccess(user.id, toolName as ToolId)
+  if (!toolAccess.canAccess) {
+    throw new ValidationError(
+      `This tool requires a ${(toolAccess.allowedTools as ToolId[]).includes(toolName as ToolId) ? 'higher' : 'paid'} plan. Please upgrade to access this feature.`
+    )
   }
 
   // Check usage limits

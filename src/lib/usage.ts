@@ -1,6 +1,7 @@
 import { supabase, supabaseAdmin } from './supabase'
 import { getDailyLimit } from './stripe'
 import { handleDatabaseError } from './errors'
+import { PLAN_LIMITS, type ToolId } from './constants'
 
 export interface UsageResult {
   canUse: boolean
@@ -8,6 +9,15 @@ export interface UsageResult {
   dailyLimit: number
   planName: string
   remainingUses: number
+  toolsAccess: number
+  allowedTools: ToolId[]
+}
+
+export interface ToolAccessResult {
+  canAccess: boolean
+  planName: string
+  allowedTools: ToolId[]
+  toolsAccess: number
 }
 
 export async function checkUsageLimit(userId: string): Promise<UsageResult> {
@@ -24,18 +34,25 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
       // Fallback to free plan if subscription not found
       const planName = 'Free'
       const dailyLimit = getDailyLimit(planName)
+      const planInfo = PLAN_LIMITS.free
       
       return {
         canUse: true,
         currentUsage: 0,
         dailyLimit,
         planName,
-        remainingUses: dailyLimit === Infinity ? Infinity : dailyLimit
+        remainingUses: dailyLimit === Infinity ? Infinity : dailyLimit,
+        toolsAccess: planInfo.toolsAccess,
+        allowedTools: [...planInfo.allowedTools]
       }
     }
 
     const planName = subscription?.plan_name || 'Free'
     const dailyLimit = getDailyLimit(planName)
+    
+    // Get plan info for tool access
+    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
 
     // Get today's usage
     const today = new Date().toISOString().split('T')[0]
@@ -71,11 +88,46 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
       currentUsage,
       dailyLimit,
       planName,
-      remainingUses
+      remainingUses,
+      toolsAccess: planInfo.toolsAccess,
+      allowedTools: [...planInfo.allowedTools]
     }
   } catch (error) {
     console.error('Error checking usage limit:', error)
     throw handleDatabaseError(error)
+  }
+}
+
+export async function checkToolAccess(userId: string, toolId: ToolId): Promise<ToolAccessResult> {
+  try {
+    // Get user's current plan
+    const { data: subscription } = await supabase
+      .from('subscription')
+      .select('plan_name')
+      .eq('user_id', userId)
+      .single()
+
+    const planName = subscription?.plan_name || 'Free'
+    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
+
+    const canAccess = (planInfo.allowedTools as readonly ToolId[]).includes(toolId)
+
+    return {
+      canAccess,
+      planName,
+      allowedTools: [...planInfo.allowedTools],
+      toolsAccess: planInfo.toolsAccess
+    }
+  } catch (error) {
+    console.error('Error checking tool access:', error)
+    // Default to free plan access on error
+    return {
+      canAccess: (PLAN_LIMITS.free.allowedTools as readonly ToolId[]).includes(toolId),
+      planName: 'Free',
+      allowedTools: [...PLAN_LIMITS.free.allowedTools],
+      toolsAccess: PLAN_LIMITS.free.toolsAccess
+    }
   }
 }
 
@@ -206,13 +258,19 @@ export async function getUsageStats(userId: string) {
     const dailyLimit = getDailyLimit(planName)
     const todayCount = todayUsage?.count || 0
     const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0
+    
+    // Get plan info for tools access
+    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
 
     return {
       today: todayCount,
       weekTotal,
       dailyLimit,
       planName,
-      remainingToday: dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - todayCount)
+      remainingToday: dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - todayCount),
+      toolsAccess: planInfo.toolsAccess,
+      allowedTools: planInfo.allowedTools
     }
   } catch (error) {
     console.error('Error getting usage stats:', error)

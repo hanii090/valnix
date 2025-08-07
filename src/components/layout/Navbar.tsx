@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Sparkles, User, LogOut } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Menu, Sparkles, User, LogOut, ChevronDown } from 'lucide-react';
 import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { isAdminClient } from '@/lib/admin-client';
+import { useState } from 'react';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleSignOut = () => {
     signOut({ redirectUrl: '/' });
@@ -103,16 +105,62 @@ export function Navbar() {
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center space-x-4">
             {isSignedIn ? (
-              <>
-                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="relative">
+                <button 
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-accent"
+                >
                   <User className="w-4 h-4" />
-                  <span>{user?.firstName || user?.emailAddresses?.[0]?.emailAddress || 'User'}</span>
-                </div>
-                <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Sign Out
-                </Button>
-              </>
+                  <span className="max-w-32 truncate">
+                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User'}
+                  </span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+                
+                {showUserMenu && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-10" 
+                      onClick={() => setShowUserMenu(false)}
+                    />
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-background border border-border rounded-lg shadow-lg z-20">
+                      <div className="py-1">
+                        <Link 
+                          href="/account" 
+                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent"
+                          onClick={() => setShowUserMenu(false)}
+                        >
+                          Account Settings
+                        </Link>
+                        <Link 
+                          href="/billing" 
+                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent"
+                          onClick={() => setShowUserMenu(false)}
+                        >
+                          Billing
+                        </Link>
+                        {isAdminClient(user?.id) && (
+                          <Link 
+                            href="/admin" 
+                            className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent"
+                            onClick={() => setShowUserMenu(false)}
+                          >
+                            Admin Panel
+                          </Link>
+                        )}
+                        <hr className="my-1 border-border" />
+                        <button 
+                          onClick={handleSignOut}
+                          className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent flex items-center"
+                        >
+                          <LogOut className="w-4 h-4 mr-2" />
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             ) : (
               <>
                 <Button variant="ghost" asChild>
@@ -136,57 +184,83 @@ export function Navbar() {
               <div className="flex flex-col space-y-6 mt-8">
                 {isSignedIn ? (
                   <>
-                    <Link
-                      href="/dashboard"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Dashboard
-                    </Link>
-                    <Link
-                      href="/tools/competitor-analysis"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Tools
-                    </Link>
-                    <Link
-                      href="/plan-gallery"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Gallery
-                    </Link>
-                    <Link
-                      href="/account"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Account
-                    </Link>
-                    <Link
-                      href="/billing"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Billing
-                    </Link>
+                    <SheetClose asChild>
+                      <Link
+                        href="/dashboard"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Dashboard
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/tools/competitor-analysis"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Tools
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/plan-gallery"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Gallery
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/account"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Account
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/billing"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Billing
+                      </Link>
+                    </SheetClose>
+                    {isAdminClient(user?.id) && (
+                      <SheetClose asChild>
+                        <Link
+                          href="/admin"
+                          className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Admin Panel
+                        </Link>
+                      </SheetClose>
+                    )}
                   </>
                 ) : (
                   <>
-                    <Link
-                      href="/pricing"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Pricing
-                    </Link>
-                    <Link
-                      href="/plan-gallery"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Gallery
-                    </Link>
-                    <Link
-                      href="#features"
-                      className="text-lg text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Features
-                    </Link>
+                    <SheetClose asChild>
+                      <Link
+                        href="/pricing"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Pricing
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/plan-gallery"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Gallery
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="#features"
+                        className="text-lg text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Features
+                      </Link>
+                    </SheetClose>
                   </>
                 )}
                 
@@ -195,21 +269,29 @@ export function Navbar() {
                     <>
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <User className="w-4 h-4" />
-                        <span>{user?.firstName || user?.emailAddresses?.[0]?.emailAddress || 'User'}</span>
+                        <span className="truncate">
+                          {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User'}
+                        </span>
                       </div>
-                      <Button variant="ghost" onClick={handleSignOut}>
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Sign Out
-                      </Button>
+                      <SheetClose asChild>
+                        <Button variant="ghost" onClick={handleSignOut} className="justify-start">
+                          <LogOut className="w-4 h-4 mr-2" />
+                          Sign Out
+                        </Button>
+                      </SheetClose>
                     </>
                   ) : (
                     <>
-                      <Button variant="ghost" asChild>
-                        <Link href="/auth/sign-in">Sign In</Link>
-                      </Button>
-                      <Button asChild>
-                        <Link href="/auth/sign-up">Start Free</Link>
-                      </Button>
+                      <SheetClose asChild>
+                        <Button variant="ghost" asChild>
+                          <Link href="/auth/sign-in">Sign In</Link>
+                        </Button>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Button asChild>
+                          <Link href="/auth/sign-up">Start Free</Link>
+                        </Button>
+                      </SheetClose>
                     </>
                   )}
                 </div>

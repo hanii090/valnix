@@ -5,15 +5,22 @@ export const useGSAPAnimation = () => {
   const elementRef = useRef<HTMLDivElement>(null);
 
   // Enhanced fade in animation with better easing
-  const fadeIn = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
+  const fadeIn = (element?: HTMLElement | HTMLDivElement, duration = 1.2, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
+      // Skip animation for form elements to avoid input interference
+      const hasFormElements = target.querySelector('input, textarea, select, [contenteditable="true"]');
+      if (hasFormElements) {
+        gsap.set(target, { opacity: 1, y: 0, scale: 1 });
+        return;
+      }
+      
       gsap.fromTo(
         target,
         { 
           opacity: 0, 
-          y: 40,
-          scale: 0.95 
+          y: 20,
+          scale: 0.98 
         },
         { 
           opacity: 1, 
@@ -21,22 +28,29 @@ export const useGSAPAnimation = () => {
           scale: 1,
           duration, 
           delay, 
-          ease: 'power3.out' 
+          ease: 'power2.out' 
         }
       );
     }
   };
 
   // Enhanced scale in animation
-  const scaleIn = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
+  const scaleIn = (element?: HTMLElement | HTMLDivElement, duration = 1.2, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
+      // Skip animation for form elements to avoid input interference
+      const hasFormElements = target.querySelector('input, textarea, select');
+      if (hasFormElements) {
+        gsap.set(target, { opacity: 1, scale: 1, rotation: 0 });
+        return;
+      }
+      
       gsap.fromTo(
         target,
         { 
           opacity: 0, 
-          scale: 0.8,
-          rotation: -5 
+          scale: 0.9,
+          rotation: -2 
         },
         { 
           opacity: 1, 
@@ -44,22 +58,29 @@ export const useGSAPAnimation = () => {
           rotation: 0,
           duration, 
           delay, 
-          ease: 'back.out(1.4)' 
+          ease: 'power2.out' 
         }
       );
     }
   };
 
   // Enhanced slide animations
-  const slideInLeft = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
+  const slideInLeft = (element?: HTMLElement | HTMLDivElement, duration = 1.2, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
+      // Skip animation for form elements to avoid input interference
+      const hasFormElements = target.querySelector('input, textarea, select');
+      if (hasFormElements) {
+        gsap.set(target, { opacity: 1, x: 0, scale: 1 });
+        return;
+      }
+      
       gsap.fromTo(
         target,
         { 
           opacity: 0, 
-          x: -60,
-          scale: 0.95 
+          x: -30,
+          scale: 0.98 
         },
         { 
           opacity: 1, 
@@ -67,21 +88,28 @@ export const useGSAPAnimation = () => {
           scale: 1,
           duration, 
           delay, 
-          ease: 'power3.out' 
+          ease: 'power2.out' 
         }
       );
     }
   };
 
-  const slideInRight = (element?: HTMLElement | HTMLDivElement, duration = 0.8, delay = 0) => {
+  const slideInRight = (element?: HTMLElement | HTMLDivElement, duration = 1.2, delay = 0) => {
     const target = element || elementRef.current;
     if (target) {
+      // Skip animation for form elements to avoid input interference
+      const hasFormElements = target.querySelector('input, textarea, select');
+      if (hasFormElements) {
+        gsap.set(target, { opacity: 1, x: 0, scale: 1 });
+        return;
+      }
+      
       gsap.fromTo(
         target,
         { 
           opacity: 0, 
-          x: 60,
-          scale: 0.95 
+          x: 30,
+          scale: 0.98 
         },
         { 
           opacity: 1, 
@@ -89,7 +117,7 @@ export const useGSAPAnimation = () => {
           scale: 1,
           duration, 
           delay, 
-          ease: 'power3.out' 
+          ease: 'power2.out' 
         }
       );
     }
@@ -98,20 +126,29 @@ export const useGSAPAnimation = () => {
   // Enhanced stagger animation
   const staggerAnimation = (
     selector: string,
-    duration = 0.8,
-    stagger = 0.15,
+    duration = 1.2,
+    stagger = 0.3,
     animationType: 'fadeIn' | 'scaleIn' | 'slideUp' | 'slideInLeft' | 'slideInRight' = 'fadeIn'
   ) => {
     const elements = gsap.utils.toArray(selector);
     
+    // Filter out form elements to avoid input interference
+    const filteredElements = elements.filter((el: unknown) => {
+      if (el instanceof Element) {
+        return !el.querySelector('input, textarea, select, [contenteditable="true"]') && 
+               !el.matches('input, textarea, select, [contenteditable="true"]');
+      }
+      return true;
+    });
+    
     switch (animationType) {
       case 'fadeIn':
         gsap.fromTo(
-          elements,
+          filteredElements,
           { 
             opacity: 0, 
-            y: 50,
-            scale: 0.9 
+            y: 20,
+            scale: 0.98 
           },
           { 
             opacity: 1, 
@@ -119,17 +156,17 @@ export const useGSAPAnimation = () => {
             scale: 1,
             duration, 
             stagger, 
-            ease: 'power3.out' 
+            ease: 'power2.out' 
           }
         );
         break;
       case 'scaleIn':
         gsap.fromTo(
-          elements,
+          filteredElements,
           { 
             opacity: 0, 
-            scale: 0.7,
-            rotation: -10 
+            scale: 0.9,
+            rotation: -2 
           },
           { 
             opacity: 1, 
@@ -137,17 +174,17 @@ export const useGSAPAnimation = () => {
             rotation: 0,
             duration, 
             stagger, 
-            ease: 'back.out(1.4)' 
+            ease: 'power2.out' 
           }
         );
         break;
       case 'slideUp':
         gsap.fromTo(
-          elements,
+          filteredElements,
           { 
             opacity: 0, 
-            y: 80,
-            scale: 0.9 
+            y: 30,
+            scale: 0.98 
           },
           { 
             opacity: 1, 
@@ -155,17 +192,17 @@ export const useGSAPAnimation = () => {
             scale: 1,
             duration, 
             stagger, 
-            ease: 'power3.out' 
+            ease: 'power2.out' 
           }
         );
         break;
       case 'slideInLeft':
         gsap.fromTo(
-          elements,
+          filteredElements,
           { 
             opacity: 0, 
-            x: -80,
-            scale: 0.9 
+            x: -30,
+            scale: 0.98 
           },
           { 
             opacity: 1, 
@@ -173,17 +210,17 @@ export const useGSAPAnimation = () => {
             scale: 1,
             duration, 
             stagger, 
-            ease: 'power3.out' 
+            ease: 'power2.out' 
           }
         );
         break;
       case 'slideInRight':
         gsap.fromTo(
-          elements,
+          filteredElements,
           { 
             opacity: 0, 
-            x: 80,
-            scale: 0.9 
+            x: 30,
+            scale: 0.98 
           },
           { 
             opacity: 1, 
@@ -191,7 +228,7 @@ export const useGSAPAnimation = () => {
             scale: 1,
             duration, 
             stagger, 
-            ease: 'power3.out' 
+            ease: 'power2.out' 
           }
         );
         break;
@@ -228,48 +265,48 @@ export const useHeroAnimation = () => {
         '.hero-title',
         { 
           opacity: 0, 
-          y: 60,
-          scale: 0.9 
+          y: 30,
+          scale: 0.98 
         },
         { 
           opacity: 1, 
           y: 0,
           scale: 1,
-          duration: 1.2, 
-          ease: 'power3.out' 
+          duration: 1.5, 
+          ease: 'power2.out' 
         }
       )
         .fromTo(
           '.hero-description',
           { 
             opacity: 0, 
-            y: 40,
-            scale: 0.95 
+            y: 20,
+            scale: 0.99 
+          },
+          { 
+            opacity: 1, 
+            y: 0,
+            scale: 1,
+            duration: 1.2, 
+            ease: 'power2.out' 
+          },
+          '-=0.8'
+        )
+        .fromTo(
+          '.hero-buttons',
+          { 
+            opacity: 0, 
+            y: 15,
+            scale: 0.98 
           },
           { 
             opacity: 1, 
             y: 0,
             scale: 1,
             duration: 1, 
-            ease: 'power3.out' 
+            ease: 'power2.out' 
           },
           '-=0.6'
-        )
-        .fromTo(
-          '.hero-buttons',
-          { 
-            opacity: 0, 
-            y: 30,
-            scale: 0.9 
-          },
-          { 
-            opacity: 1, 
-            y: 0,
-            scale: 1,
-            duration: 0.8, 
-            ease: 'back.out(1.4)' 
-          },
-          '-=0.4'
         );
     }
   }, []);
@@ -287,15 +324,15 @@ export const useNavbarAnimation = () => {
         navRef.current,
         { 
           opacity: 0, 
-          y: -30,
-          scale: 0.98 
+          y: -15,
+          scale: 0.99 
         },
         { 
           opacity: 1, 
           y: 0,
           scale: 1,
-          duration: 0.8, 
-          ease: 'power3.out' 
+          duration: 1, 
+          ease: 'power2.out' 
         }
       );
     }
@@ -357,21 +394,28 @@ export const useScrollAnimation = (
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
+            // Skip animation for form elements
+            const hasFormElements = entry.target.querySelector('input, textarea, select');
+            if (hasFormElements) {
+              gsap.set(entry.target, { opacity: 1, y: 0, scale: 1, rotation: 0 });
+              return;
+            }
+            
             switch (animationType) {
               case 'fadeIn':
                 gsap.fromTo(
                   entry.target,
                   { 
                     opacity: 0, 
-                    y: 50,
-                    scale: 0.95 
+                    y: 25,
+                    scale: 0.98 
                   },
                   { 
                     opacity: 1, 
                     y: 0,
                     scale: 1,
-                    duration: 1, 
-                    ease: 'power3.out' 
+                    duration: 1.2, 
+                    ease: 'power2.out' 
                   }
                 );
                 break;
@@ -380,15 +424,15 @@ export const useScrollAnimation = (
                   entry.target,
                   { 
                     opacity: 0, 
-                    y: 80,
-                    scale: 0.9 
+                    y: 40,
+                    scale: 0.97 
                   },
                   { 
                     opacity: 1, 
                     y: 0,
                     scale: 1,
-                    duration: 1, 
-                    ease: 'power3.out' 
+                    duration: 1.2, 
+                    ease: 'power2.out' 
                   }
                 );
                 break;
@@ -397,15 +441,15 @@ export const useScrollAnimation = (
                   entry.target,
                   { 
                     opacity: 0, 
-                    scale: 0.7,
-                    rotation: -5 
+                    scale: 0.95,
+                    rotation: -2 
                   },
                   { 
                     opacity: 1, 
                     scale: 1,
                     rotation: 0,
-                    duration: 1, 
-                    ease: 'back.out(1.4)' 
+                    duration: 1.2, 
+                    ease: 'power2.out' 
                   }
                 );
                 break;
