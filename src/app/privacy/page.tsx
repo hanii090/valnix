@@ -32,7 +32,7 @@ export default function PrivacyPage() {
               <Eye className="w-8 h-8 text-brand mx-auto mb-3" />
               <h3 className="font-semibold text-foreground mb-2">Transparency</h3>
               <p className="text-muted-foreground text-sm">
-                We're clear about what data we collect and why
+                We&apos;re clear about what data we collect and why
               </p>
             </Card>
             <Card className="p-6 text-center">
@@ -191,7 +191,7 @@ export default function PrivacyPage() {
                   </p>
                 </div>
 
-                <h2 className="text-2xl font-bold text-foreground mb-6">Children's Privacy</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-6">Children&apos;s Privacy</h2>
                 <div className="space-y-4 mb-8">
                   <p className="text-muted-foreground">
                     Valnix is not intended for children under 13 years of age. We do not knowingly 
@@ -214,7 +214,7 @@ export default function PrivacyPage() {
                   <p className="text-muted-foreground">
                     We may update this privacy policy from time to time. We will notify you of any 
                     material changes by posting the new policy on this page and updating the 
-                    "Last updated" date. Your continued use of our services after such changes 
+                    &quot;Last updated&quot; date. Your continued use of our services after such changes 
                     constitutes acceptance of the updated policy.
                   </p>
                 </div>

@@ -188,7 +188,7 @@ export default function SupportPage() {
                 <MessageCircle className="w-12 h-12 text-brand mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-foreground mb-2">Send us a message</h2>
                 <p className="text-muted-foreground">
-                  Can't find what you're looking for? Drop us a line and we'll get back to you soon.
+                  Can&apos;t find what you&apos;re looking for? Drop us a line and we&apos;ll get back to you soon.
                 </p>
               </div>
 

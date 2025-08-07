@@ -197,7 +197,7 @@ export default function DocsPage() {
             <MessageCircle className="w-12 h-12 text-brand mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-foreground mb-4">Need More Help?</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Can't find what you're looking for? Our support team is here to help you succeed.
+              Can&apos;t find what you&apos;re looking for? Our support team is here to help you succeed.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild>

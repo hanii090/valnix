@@ -37,7 +37,7 @@ export default function TermsPage() {
             </Card>
             <Card className="p-6 text-center">
               <XCircle className="w-8 h-8 text-red-600 mx-auto mb-3" />
-              <h3 className="font-semibold text-foreground mb-2">What's Not Allowed</h3>
+              <h3 className="font-semibold text-foreground mb-2">What&apos;s Not Allowed</h3>
               <p className="text-muted-foreground text-sm">
                 Misuse our services or violate intellectual property rights
               </p>
@@ -59,8 +59,8 @@ export default function TermsPage() {
                 <h2 className="text-2xl font-bold text-foreground mb-6">1. Acceptance of Terms</h2>
                 <div className="space-y-4 mb-8">
                   <p className="text-muted-foreground">
-                    By accessing or using Valnix ("Service"), you agree to be bound by these Terms of Service 
-                    ("Terms"). If you disagree with any part of these terms, you may not access the Service.
+                    By accessing or using Valnix (&quot;Service&quot;), you agree to be bound by these Terms of Service 
+                    (&quot;Terms&quot;). If you disagree with any part of these terms, you may not access the Service.
                   </p>
                   <p className="text-muted-foreground">
                     These Terms apply to all visitors, users, and others who access or use the Service.
@@ -124,7 +124,7 @@ export default function TermsPage() {
                   <div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">Prohibited Uses</h3>
                     <ul className="text-muted-foreground space-y-1 ml-4">
-                      <li>• Generate content that is illegal, harmful, or violates others' rights</li>
+                      <li>• Generate content that is illegal, harmful, or violates others&apos; rights</li>
                       <li>• Attempt to reverse engineer or copy our AI models</li>
                       <li>• Use the service to compete with or create a similar service</li>
                       <li>• Share your account credentials with others</li>
@@ -150,7 +150,7 @@ export default function TermsPage() {
                     <ul className="text-muted-foreground space-y-1 ml-4">
                       <li>• Subscriptions are billed in advance on a monthly or annual basis</li>
                       <li>• All fees are non-refundable except as required by law</li>
-                      <li>• We may change pricing with 30 days' notice</li>
+                      <li>• We may change pricing with 30 days&apos; notice</li>
                       <li>• Failed payments may result in service suspension</li>
                     </ul>
                   </div>

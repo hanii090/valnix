@@ -7,16 +7,16 @@ import { Badge } from '@/components/ui/badge'
 import { 
   Sparkles, 
   Brain, 
-  Zap, 
-  Target, 
-  TrendingUp, 
-  Users, 
-  BarChart3, 
-  FileText, 
-  Globe,
   CheckCircle,
   Loader2,
-  Clock
+  Clock,
+  Globe,
+  Target,
+  Users,
+  BarChart3,
+  TrendingUp,
+  FileText,
+  Zap
 } from 'lucide-react'
 
 interface LoadingStepsProps {

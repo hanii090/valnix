@@ -3,6 +3,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Users, Target, Zap, Award } from 'lucide-react'
+import { brandGradients } from '@/lib/utils'
 import Link from 'next/link'
 
 export default function AboutPage() {
@@ -14,10 +15,10 @@ export default function AboutPage() {
           {/* Hero Section */}
           <div className="text-center mb-16">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              About <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">Valnix</span>
+              About <span className={brandGradients.text}>Valnix</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              We're building the future of business planning with AI-powered tools that help founders 
+              We&apos;re building the future of business planning with AI-powered tools that help founders 
               turn ideas into successful companies.
             </p>
           </div>
@@ -31,7 +32,7 @@ export default function AboutPage() {
                 to every founder, regardless of their experience or resources.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                We believe that great ideas deserve great execution. That's why we've created an 
+                We believe that great ideas deserve great execution. That&apos;s why we&apos;ve created an 
                 AI-powered platform that guides entrepreneurs through every step of building a 
                 successful business plan.
               </p>

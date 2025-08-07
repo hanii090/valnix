@@ -6,14 +6,11 @@ import { UsageTracker } from '@/components/dashboard/UsageTracker'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { TOOLS } from '@/lib/constants'
 import { 
-  Brain, 
-  FileText, 
-  TrendingUp, 
-  Users, 
-  BarChart3, 
-  Lightbulb, 
+  Brain,
   Sparkles,
+  Users,
   Clock,
   Activity,
   ArrowRight,
@@ -38,62 +35,31 @@ interface AnalyticsData {
   usageEvents: number
 }
 
-const tools = [
-  {
-    id: 'competitor-analysis',
-    name: 'Competitor Analysis',
-    description: 'Research competitors and identify market opportunities with AI-powered insights',
-    icon: BarChart3,
-    href: '/tools/competitor-analysis',
-    color: 'from-blue-500 to-cyan-500',
-    popular: true
-  },
-  {
-    id: 'idea-refiner',
-    name: 'Idea Refiner',
-    description: 'Refine and improve your business concept with expert guidance',
-    icon: Lightbulb,
-    href: '/tools/idea-refiner',
-    color: 'from-yellow-500 to-orange-500',
-    popular: false
-  },
-  {
-    id: 'pitch-generator',
-    name: 'Pitch Generator',
-    description: 'Create compelling investor pitches that secure funding',
-    icon: FileText,
-    href: '/tools/pitch-generator',
-    color: 'from-green-500 to-emerald-500',
-    popular: true
-  },
-  {
-    id: 'pitch-deck-builder',
-    name: 'Pitch Deck Builder',
-    description: 'Build comprehensive pitch decks slide by slide',
-    icon: FileText,
-    href: '/tools/pitch-deck-builder',
-    color: 'from-purple-500 to-pink-500',
-    popular: false
-  },
-  {
-    id: 'market-validation',
-    name: 'Market Validation',
-    description: 'Validate your business idea with detailed market research',
-    icon: TrendingUp,
-    href: '/tools/market-validation',
-    color: 'from-indigo-500 to-blue-500',
-    popular: true
-  },
-  {
-    id: 'plan-comparator',
-    name: 'Plan Comparator',
-    description: 'Compare different business strategies and approaches',
-    icon: Users,
-    href: '/tools/plan-comparator',
-    color: 'from-pink-500 to-rose-500',
-    popular: false
+// Map TOOLS to include additional dashboard-specific properties
+const dashboardTools = TOOLS.map(tool => ({
+  ...tool,
+  href: `/tools/${tool.id}`,
+  color: getDashboardColor(tool.id),
+  popular: getPopularStatus(tool.id),
+  // Convert icon string to component (simplified for now)
+}))
+
+function getDashboardColor(toolId: string): string {
+  const colors: Record<string, string> = {
+    'competitor-analysis': 'from-blue-500 to-cyan-500',
+    'idea-refiner': 'from-yellow-500 to-orange-500', 
+    'pitch-generator': 'from-green-500 to-emerald-500',
+    'pitch-deck-builder': 'from-purple-500 to-pink-500',
+    'market-validation': 'from-indigo-500 to-blue-500',
+    'plan-comparator': 'from-pink-500 to-rose-500'
   }
-]
+  return colors[toolId] || 'from-gray-500 to-gray-600'
+}
+
+function getPopularStatus(toolId: string): boolean {
+  const popular = ['competitor-analysis', 'pitch-generator', 'market-validation']
+  return popular.includes(toolId)
+}
 
 export function DashboardClient() {
   const { user } = useUser()
@@ -182,7 +148,7 @@ export function DashboardClient() {
                 <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Favorite Tool</p>
                 <p className="text-lg font-bold text-purple-700 dark:text-purple-300">
                   {analyticsData?.favoriteTool ? 
-                    tools.find(t => t.id === analyticsData.favoriteTool)?.name?.split(' ')[0] || 'Unknown'
+                    dashboardTools.find(t => t.id === analyticsData.favoriteTool)?.name?.split(' ')[0] || 'Unknown'
                     : 'Get Started!'
                   }
                 </p>
@@ -207,8 +173,7 @@ export function DashboardClient() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {tools.map((tool) => {
-                const IconComponent = tool.icon
+              {dashboardTools.map((tool) => {
                 return (
                   <Card 
                     key={tool.id} 
@@ -225,7 +190,7 @@ export function DashboardClient() {
                     <div className="p-6">
                       <div className="flex items-start space-x-4">
                         <div className={`p-3 rounded-xl bg-gradient-to-br ${tool.color} shadow-lg`}>
-                          <IconComponent className="h-6 w-6 text-white" />
+                          <span className="text-2xl">{tool.icon}</span>
                         </div>
                         <div className="flex-1">
                           <h3 className="font-bold text-lg mb-2 group-hover:text-brand transition-colors">

@@ -2,6 +2,7 @@
 
 import { ToolCard } from './ToolCard';
 import { TOOLS } from '@/lib/constants';
+import { brandGradients } from '@/lib/utils';
 
 export function ToolShowcase() {
 
@@ -12,7 +13,7 @@ export function ToolShowcase() {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything you need to{' '}
-              <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">
+              <span className={brandGradients.text}>
                 build
               </span>{' '}
               and grow

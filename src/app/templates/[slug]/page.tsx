@@ -95,7 +95,7 @@ export default function TemplateComingSoon() {
             </h2>
             
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              We're currently developing this comprehensive business plan template. 
+              We&apos;re currently developing this comprehensive business plan template. 
               In the meantime, you can create a similar plan using our AI-powered tools.
             </p>
             
