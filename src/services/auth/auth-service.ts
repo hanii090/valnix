@@ -30,8 +30,8 @@ export class AuthService {
 
   async signIn(email: string, password: string): Promise<AuthResponse> {
     try {
-      // Here we'll integrate with Clerk's signIn
-      // For now, mock the response
+  // TODO: Integrate with Clerk's signIn if this client service is kept.
+  // Prefer using @clerk/nextjs directly in components and server routes.
       const response = await fetch('/api/auth/sign-in', {
         method: 'POST',
         headers: {
@@ -61,8 +61,8 @@ export class AuthService {
 
   async signUp(email: string, password: string): Promise<AuthResponse> {
     try {
-      // Here we'll integrate with Clerk's signUp
-      // For now, mock the response
+  // TODO: Integrate with Clerk's signUp if this client service is kept.
+  // Prefer using @clerk/nextjs directly in components and server routes.
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: {

@@ -17,6 +17,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { exportToWord, downloadWordFile } from '@/lib/word-export'
 
 interface MarketAnalysis {
   marketSize: {
@@ -98,6 +100,26 @@ export function MarketValidationTool() {
     }
   }
 
+  const handleExportPDF = async () => {
+    if (!result?.markdown) return
+    const bytes = await exportToPDF({
+      title: 'Market Validation',
+      content: result.markdown,
+      subject: 'Market Validation Report',
+    })
+    downloadPDF(bytes, 'market-validation.pdf')
+  }
+
+  const handleExportWord = async () => {
+    if (!result?.markdown) return
+    const blob = await exportToWord({
+      title: 'Market Validation',
+      content: result.markdown,
+      subject: 'Market Validation Report',
+    })
+    downloadWordFile(blob, 'market-validation.docx')
+  }
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -171,10 +193,20 @@ export function MarketValidationTool() {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={handleExportPDF}
                   className="flex items-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Export</span>
+                  <span>Export PDF</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportWord}
+                  className="flex items-center space-x-2"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export DOCX</span>
                 </Button>
                 <Button
                   variant="outline"

@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+  "lint": "next lint",
+  "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
+  "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.29.0",

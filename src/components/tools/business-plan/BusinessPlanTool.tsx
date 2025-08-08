@@ -19,6 +19,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { exportToWord, downloadWordFile } from '@/lib/word-export'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -128,6 +130,26 @@ export const BusinessPlanTool: FC = () => {
     }
   }
 
+  const handleExportPDF = async () => {
+    if (!result?.markdown) return
+    const bytes = await exportToPDF({
+      title: 'Business Plan',
+      content: result.markdown,
+      subject: 'Business Plan Report',
+    })
+    downloadPDF(bytes, 'business-plan.pdf')
+  }
+
+  const handleExportWord = async () => {
+    if (!result?.markdown) return
+    const blob = await exportToWord({
+      title: 'Business Plan',
+      content: result.markdown,
+      subject: 'Business Plan Report',
+    })
+    downloadWordFile(blob, 'business-plan.docx')
+  }
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -201,10 +223,20 @@ export const BusinessPlanTool: FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={handleExportPDF}
                   className="flex items-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Export</span>
+                  <span>Export PDF</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportWord}
+                  className="flex items-center space-x-2"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export DOCX</span>
                 </Button>
                 <Button
                   variant="outline"
