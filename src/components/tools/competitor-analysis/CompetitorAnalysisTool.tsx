@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -27,7 +28,7 @@ interface Competitor {
 
 export function CompetitorAnalysisTool() {
   const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
+  const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const [result, setResult] = useState<{ 
     markdown: string
     competitors: Competitor[]
@@ -39,35 +40,25 @@ export function CompetitorAnalysisTool() {
 
   const handleAnalyze = async () => {
     if (!input.trim()) return
-
-    setLoading(true)
     setError(null)
+    setResult({
+      markdown: '',
+      competitors: [],
+      summary: '',
+      recommendations: []
+    })
 
-    try {
-      // In Phase 1, we'll mock the analysis
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      setResult({
-        markdown: "# Competitive Analysis Report\n\n## Market Overview\nDetailed analysis of your competitive landscape...",
-        competitors: [
-          {
-            name: "Example Competitor 1",
-            description: "Leading player in the market...",
-            strengths: ["Strong brand presence", "Large customer base"],
-            weaknesses: ["Higher pricing", "Limited features"],
-            targetMarket: "Enterprise businesses"
-          }
-        ],
-        summary: "Based on the analysis...",
-        recommendations: [
-          "Focus on differentiation through unique features",
-          "Target underserved market segments"
-        ]
-      })
-  } catch {
-      setError('Failed to generate analysis. Please try again.')
-    } finally {
-      setLoading(false)
+    let buffer = ''
+    const res = await start('competitor-analysis', input, {
+      quality: 'standard',
+      onChunk: (chunk) => {
+        buffer += chunk
+        setResult((prev) => prev ? { ...prev, markdown: buffer } : null)
+      }
+    })
+
+    if (!res.ok) {
+      setError(streamError || 'Failed to generate analysis. Please try again.')
     }
   }
 
@@ -94,18 +85,18 @@ export function CompetitorAnalysisTool() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="List your main competitors and describe their offerings, target market, and key features..."
             className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
-            disabled={loading}
+            disabled={isStreaming}
           />
 
           <Button
             onClick={handleAnalyze}
-            disabled={loading || !input.trim()}
+            disabled={isStreaming || !input.trim()}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
-            {loading ? (
+            {isStreaming ? (
               <>
                 <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                Analyzing Competitors...
+                {stage === 'generating' ? 'Generating...' : 'Analyzing Competitors...'}
               </>
             ) : (
               <>
@@ -114,6 +105,9 @@ export function CompetitorAnalysisTool() {
               </>
             )}
           </Button>
+          {isStreaming && (
+            <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
+          )}
         </div>
       </Card>
 
@@ -218,12 +212,12 @@ export function CompetitorAnalysisTool() {
       )}
 
       {/* Error Message */}
-      {error && (
+  {(error || streamError) && (
         <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-medium">Analysis Failed</p>
-            <p>{error}</p>
+    <p>{error || streamError}</p>
           </div>
         </div>
       )}

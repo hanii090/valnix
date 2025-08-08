@@ -10,20 +10,9 @@ export class OpenRouterService implements AIService {
   }
 
   private async makeRequest(prompt: string): Promise<Response> {
-    // If missing config, return a mocked Response-like object to avoid runtime failures in Phase 1
+    // Validate configuration - no mock fallbacks
     if (!this.config.baseURL || !this.config.apiKey) {
-      const mocked = {
-        ok: true,
-        json: async () => ({
-          model: 'mock-openrouter',
-          usage: { total_tokens: Math.min(400 + Math.floor(prompt.length / 4), 1200) },
-          choices: [
-            { text: `Mocked AI response for prompt:\n\n${prompt.slice(0, 2000)}\n\n(This is a placeholder. Configure OPENROUTER env to get real outputs.)` },
-          ],
-        }),
-        statusText: 'OK',
-      } as unknown as Response;
-      return mocked;
+      throw new Error('OpenRouter configuration missing. Please set baseURL and apiKey.')
     }
 
     return fetch(this.config.baseURL, {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -46,60 +47,46 @@ interface MarketAnalysis {
 
 export function MarketValidationTool() {
   const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{
     markdown: string
     analysis: MarketAnalysis
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
+    const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const [copied, setCopied] = useState(false)
 
   const handleValidate = async () => {
     if (!input.trim()) return
-
-    setLoading(true)
     setError(null)
 
     try {
-      // In Phase 1, we'll mock the validation response
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
+      // Start real streaming generation
       setResult({
-        markdown: "# Market Validation Report\n\n## Market Overview\nComprehensive analysis of your target market...",
+        markdown: '',
         analysis: {
-          marketSize: {
-            tam: 5000000000,
-            sam: 1000000000,
-            som: 100000000
-          },
-          targetMarket: {
-            segments: [{
-              name: "Small Business Owners",
-              size: 500000,
-              characteristics: ["Tech-savvy", "Growth-focused"]
-            }],
-            demographics: ["Age 25-45", "Urban areas"],
-            psychographics: ["Innovation-oriented", "Value efficiency"]
-          },
-          problemValidation: {
-            problems: [{
-              description: "Inefficient process management",
-              severity: "high",
-              frequency: "Daily",
-              currentSolutions: ["Manual spreadsheets", "Basic tools"]
-            }],
-            marketGaps: ["No integrated solution", "Poor user experience"]
-          },
-          recommendations: [
-            "Focus on small business segment",
-            "Emphasize automation features"
-          ]
+          marketSize: { tam: 0, sam: 0, som: 0 },
+          targetMarket: { segments: [], demographics: [], psychographics: [] },
+          problemValidation: { problems: [], marketGaps: [] },
+          recommendations: []
         }
       })
+
+      let buffer = ''
+      const res = await start('market-validation', input, {
+        quality: 'comprehensive',
+        onChunk: (chunk) => {
+          buffer += chunk
+          setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
+        }
+      })
+
+      if (!res.ok) {
+        setError(streamError || 'Failed to generate market validation. Please try again.')
+      }
   } catch {
       setError('Failed to generate market validation. Please try again.')
     } finally {
-      setLoading(false)
+      // no-op
     }
   }
 
@@ -116,7 +103,7 @@ export function MarketValidationTool() {
       style: 'currency',
       currency: 'USD',
       notation: 'compact',
-      maximumFractionDigits: 1
+      maximumFractionDigits: 1,
     }).format(amount)
   }
 
@@ -135,18 +122,18 @@ export function MarketValidationTool() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Describe your target market, including customer segments, market size, and the problems you're solving..."
             className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
-            disabled={loading}
+            disabled={isStreaming}
           />
 
           <Button
             onClick={handleValidate}
-            disabled={loading || !input.trim()}
+            disabled={isStreaming || !input.trim()}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
-            {loading ? (
+            {isStreaming ? (
               <>
                 <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                Analyzing Market...
+                {stage === 'generating' ? 'Generating...' : 'Analyzing Market...'}
               </>
             ) : (
               <>
@@ -155,6 +142,9 @@ export function MarketValidationTool() {
               </>
             )}
           </Button>
+          {isStreaming && (
+            <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
+          )}
         </div>
       </Card>
 
@@ -267,7 +257,6 @@ export function MarketValidationTool() {
                         {problem.severity} severity
                       </Badge>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm font-medium mb-2">Frequency</p>
                         <p className="text-sm text-muted-foreground">{problem.frequency}</p>
@@ -279,8 +268,7 @@ export function MarketValidationTool() {
                             <li key={i} className="text-sm text-muted-foreground">{solution}</li>
                           ))}
                         </ul>
-                      </div>
-                    </div>
+                          </div>
                   </Card>
                 ))}
               </div>

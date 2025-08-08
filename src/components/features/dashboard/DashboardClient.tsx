@@ -1,26 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useAI } from '@/hooks/useAI';
-import type { AIResponse } from '@/services/ai/types';
+import { useState } from 'react';
 
 export function DashboardClient() {
-  const { generateFromTemplate, loading, error } = useAI();
-  const [insights, setInsights] = useState<AIResponse | null>(null);
-
-  useEffect(() => {
-    const loadInsights = async () => {
-      const response = await generateFromTemplate('business-analysis', {
-        business: 'Valnix AI SaaS',
-        industry: 'Technology',
-        targetMarket: 'Business Founders'
-      });
-      
-      if (response) {
-        setInsights(response);
-      }
-    };
-
-    loadInsights();
-  }, [generateFromTemplate]);
+  const [insights] = useState<string | null>(null);
 
   return (
     <div className="p-6">
@@ -64,20 +45,10 @@ export function DashboardClient() {
           AI Business Insights
         </h2>
         
-        {loading && (
-          <div className="text-gray-400">Loading insights...</div>
-        )}
-
-        {error && (
-          <div className="text-red-500">
-            Failed to load insights: {error.message}
-          </div>
-        )}
-
-        {insights && (
+    {insights && (
           <div className="bg-gray-800 rounded-lg p-6 shadow-lg">
             <pre className="whitespace-pre-wrap text-gray-300">
-              {insights.content}
+      {insights}
             </pre>
           </div>
         )}

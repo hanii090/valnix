@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { OpenRouterService } from '@/services/ai/openrouter';
 import type { AIResponse, AIError } from '@/services/ai/types';
 
-// This should be configured from environment variables
+// This should be configured from environment variables - no mock fallback
 const aiConfig = {
   apiKey: process.env.NEXT_PUBLIC_OPENROUTER_API_KEY || '',
   baseURL: process.env.NEXT_PUBLIC_OPENROUTER_BASE_URL || '',
@@ -21,7 +21,7 @@ export function useAI() {
     setError(null);
 
     try {
-      const response = await aiService.generate(prompt);
+  const response = await aiService.generate(prompt);
       
       if (!aiService.validateResponse(response)) {
         throw new Error('Invalid AI response');
@@ -49,7 +49,7 @@ export function useAI() {
     setError(null);
 
     try {
-      const response = await aiService.generateWithTemplate(templateId, params);
+  const response = await aiService.generateWithTemplate(templateId, params);
       
       if (!aiService.validateResponse(response)) {
         throw new Error('Invalid AI response');

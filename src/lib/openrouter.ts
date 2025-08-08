@@ -747,7 +747,16 @@ export async function generateAIResponse(
     }
   }
 
-  const qualityConfig = qualityEnhancements[quality as keyof typeof qualityEnhancements] || qualityEnhancements.standard
+  // Normalize historical quality aliases
+  const qualityAliasMap: Record<string, keyof typeof qualityEnhancements> = {
+    quick: 'quick',
+    standard: 'standard',
+    comprehensive: 'comprehensive',
+    high: 'standard',
+    premium: 'comprehensive',
+  }
+  const normalizedQuality = qualityAliasMap[quality] || 'standard'
+  const qualityConfig = qualityEnhancements[normalizedQuality]
 
   // Build the enhanced prompt
   const enhancedPrompt = tool.userPromptTemplate.replace('{userInput}', userInput) + qualityConfig.enhancement
@@ -802,73 +811,55 @@ export async function generateAIResponse(
     })
 
     if (!response.ok) {
-      let errorText;
-      let errorJson;
-      
+      let errorText
+      let errorJson
+
       try {
-        errorJson = await response.json();
-        errorText = JSON.stringify(errorJson);
+        errorJson = await response.json()
+        errorText = JSON.stringify(errorJson)
       } catch {
         try {
-          errorText = await response.text();
+          errorText = await response.text()
         } catch {
-          errorText = 'Unable to get error details';
+          errorText = 'Unable to get error details'
         }
       }
-      
-      console.error(`OpenRouter API error: ${response.status} - ${errorText}`);
+
+      console.error(`OpenRouter API error: ${response.status} - ${errorText}`)
       console.error(`Request details:
         - Tool: ${toolName}
         - Model: ${tool.model}
         - Status: ${response.status}
-      `);
-      
+      `)
+
       // Handle specific error types
       if (response.status === 429) {
         // Rate limit - wait and retry
         if (retryCount < 3) {
-          const retryDelay = (retryCount + 1) * 2000;
-          console.log(`Rate limited, retrying in ${retryDelay/1000}s...`);
-          await new Promise(resolve => setTimeout(resolve, retryDelay));
-          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1);
+          const retryDelay = (retryCount + 1) * 2000
+          console.log(`Rate limited, retrying in ${retryDelay/1000}s...`)
+          await new Promise(resolve => setTimeout(resolve, retryDelay))
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
         }
-        throw new Error('Rate limit exceeded. Please try again in a few minutes.');
+        throw new Error('Rate limit exceeded. Please try again in a few minutes.')
       }
-      
+
       if (response.status === 500 || response.status === 503) {
         // Server error - retry once
         if (retryCount < 2) {
-          const retryDelay = (retryCount + 1) * 3000;
-          console.log(`Server error, retrying in ${retryDelay/1000}s...`);
-          await new Promise(resolve => setTimeout(resolve, retryDelay));
-          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1);
+          const retryDelay = (retryCount + 1) * 3000
+          console.log(`Server error, retrying in ${retryDelay/1000}s...`)
+          await new Promise(resolve => setTimeout(resolve, retryDelay))
+          return generateAIResponse(toolName, userInput, quality, conversationHistory, retryCount + 1)
         }
-        throw new Error('AI service is temporarily unavailable. Please try again later.');
+        throw new Error('AI service is temporarily unavailable. Please try again later.')
       }
-      
+
       if (response.status === 401 || response.status === 403) {
-        throw new Error('AI service authentication failed. Please check API credentials.');
+        throw new Error('AI service authentication failed. Please check API credentials.')
       }
-      
-      // Fallback to mock response for development
-      if (process.env.NODE_ENV === 'development') {
-        console.warn('Using mock AI response in development mode')
-        return {
-          markdown: `# Mock Response for ${tool.name}\n\nThis is a mock response generated because the AI service is currently unavailable. This would normally contain a detailed analysis based on your input.\n\n## Key Points\n- This is a placeholder\n- Real analysis would be comprehensive\n- Try again later when the service is available`,
-          rawJson: {
-            model: tool.model,
-            usage: { prompt_tokens: 100, completion_tokens: 200, total_tokens: 300 },
-            timestamp: new Date().toISOString(),
-            toolName,
-            userInput,
-            retryCount,
-            isMock: true
-          }
-        }
-      }
-      
-      const error = new Error(`OpenRouter API error: ${response.status} - ${errorText}`)
-      throw error
+
+      throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`)
     }
 
     const completion = await response.json()
