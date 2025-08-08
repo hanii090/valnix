@@ -25,6 +25,7 @@ import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/Expor
 import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { Textarea } from '@/components/ui/textarea'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -180,11 +181,11 @@ export const BusinessPlanTool: FC = () => {
             <h2 className="text-xl font-semibold">Describe Your Business</h2>
           </div>
           
-          <textarea
+            <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Describe your business idea, target market, revenue model, and growth plans..."
-            className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
+              className="min-h-[160px]"
             disabled={isStreaming}
           />
 

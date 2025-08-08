@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation'
-
-export default function LegacySignInRedirect() {
-  redirect('/auth/sign-in')
+export default function RemovedLegacySignIn() {
+  // Legacy file kept to avoid routing conflicts; do nothing.
+  return null
 }

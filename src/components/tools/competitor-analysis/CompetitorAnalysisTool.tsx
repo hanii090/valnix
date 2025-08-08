@@ -5,6 +5,7 @@ import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Brain,
   Loader2,
@@ -116,11 +117,11 @@ export function CompetitorAnalysisTool() {
             <h2 className="text-xl font-semibold">Describe Your Competitors</h2>
           </div>
           
-          <textarea
+            <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="List your main competitors and describe their offerings, target market, and key features..."
-            className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
+              className="min-h-[160px]"
             disabled={isStreaming}
           />
 

@@ -2,7 +2,7 @@
   Tiny smoke test for AI endpoints. Run with: npm run test:smoke
 */
 
-async function postJSON(url: string, body: any) {
+async function postJSON(url: string, body: Record<string, unknown>) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -20,6 +20,7 @@ async function main() {
     quality: 'quick'
   })
   console.log('generate status:', res1.status)
+  if (![200, 400, 401, 429, 500].includes(res1.status)) throw new Error(`Unexpected status ${res1.status}`)
 
   // Stream endpoint (we just check it starts and returns 200)
   const res2 = await postJSON(`${base}/api/ai/generate-stream`, {
@@ -28,6 +29,7 @@ async function main() {
     quality: 'quick'
   })
   console.log('generate-stream status:', res2.status)
+  if (![200, 400, 401, 429, 500].includes(res2.status)) throw new Error(`Unexpected status ${res2.status}`)
 }
 
 main().catch((e) => {

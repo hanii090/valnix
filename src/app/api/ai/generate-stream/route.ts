@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { getAIResponse } from '@/lib/api/aiTools/getAIResponse'
 import { checkUsageLimit, incrementUsage } from '@/lib/usage'
 import { supabase } from '@/lib/supabase'
+import { AI_TOOLS } from '@/lib/openrouter'
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return new Response('Unauthorized', { status: 401 })
     }
 
-    const { toolName, userInput, quality = 'standard' } = await request.json()
+  const { toolName, userInput, quality = 'standard' } = await request.json()
 
     if (!toolName || typeof toolName !== 'string' || !userInput || typeof userInput !== 'string') {
       return new Response(
@@ -46,35 +46,87 @@ export async function POST(request: NextRequest) {
         timestamp: new Date().toISOString()
       })
 
-    // Create streaming response
-  const stream = new ReadableStream({
+    // Create streaming response (provider-aware)
+    const stream = new ReadableStream({
       async start(controller) {
+        const encoder = new TextEncoder()
+        const write = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n'))
+        let fullContent = ''
+
+        // initial progress
+        write({ type: 'progress', stage: 'analyzing', message: 'Analyzing your input...' })
+
         try {
-          let fullContent = ''
-          
-          // Send initial progress
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({
-            type: 'progress',
-            stage: 'analyzing',
-            message: 'Analyzing your input...'
-          }) + '\n'))
+          const tool = AI_TOOLS[toolName]
+          if (!tool) throw new Error(`Unknown tool: ${toolName}`)
 
-          // Generate AI response (non-stream fallback for cross-provider)
-          const result = await getAIResponse(toolName, userInput, quality)
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({
-            type: 'progress',
-            stage: 'generating',
-            message: 'Generating insights...'
-          }) + '\n'))
+          // provider pick: prefer OpenRouter if key, else Together
+          const provider: 'openrouter' | 'together' = process.env.OPENROUTER_API_KEY ? 'openrouter' : 'together'
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+          let url = ''
+          const body: Record<string, unknown> = {
+            model: tool.model,
+            messages: [
+              { role: 'system', content: tool.systemPrompt },
+              { role: 'user', content: tool.userPromptTemplate.replace('{userInput}', userInput) },
+            ],
+            temperature: quality === 'quick' ? 0.5 : quality === 'comprehensive' ? 0.8 : 0.7,
+            max_tokens: quality === 'quick' ? 2000 : quality === 'comprehensive' ? 6000 : 4000,
+            stream: true,
+          }
 
-          fullContent = result.markdown || ''
-          // Emit as a single content chunk to keep API stable
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({
-            type: 'content',
-            data: fullContent
-          }) + '\n'))
+          if (provider === 'openrouter') {
+            url = 'https://openrouter.ai/api/v1/chat/completions'
+            headers['Authorization'] = `Bearer ${process.env.OPENROUTER_API_KEY || ''}`
+            headers['HTTP-Referer'] = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+            headers['X-Title'] = 'Valnix AI Platform'
+          } else {
+            url = 'https://api.together.xyz/v1/chat/completions'
+            headers['Authorization'] = `Bearer ${process.env.TOGETHER_API_KEY || ''}`
+            // Together models: ensure a valid default if our tool model is not supported
+            body.model = body.model || 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo'
+          }
 
-          // Save to database (best-effort)
+          const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) })
+          if (!res.ok) {
+            let detail: unknown
+            try { detail = await res.json() } catch { detail = await res.text() }
+            throw new Error(`${provider} error ${res.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`)
+          }
+
+          write({ type: 'progress', stage: 'generating', message: 'Generating insights...' })
+
+          const reader = res.body?.getReader()
+          const decoder = new TextDecoder()
+          if (!reader) throw new Error('No upstream reader')
+
+          // parse SSE: lines starting with "data:"
+          let buffer = ''
+          while (true) {
+            const { done, value } = await reader.read()
+            if (done) break
+            buffer += decoder.decode(value, { stream: true })
+            const parts = buffer.split('\n')
+            buffer = parts.pop() || ''
+            for (const line of parts) {
+              const trimmed = line.trim()
+              if (!trimmed.startsWith('data:')) continue
+              const data = trimmed.slice(5).trim()
+              if (!data || data === '[DONE]') continue
+              try {
+                const json = JSON.parse(data)
+                const delta = json.choices?.[0]?.delta?.content || json.choices?.[0]?.message?.content || ''
+                if (delta) {
+                  fullContent += delta
+                  write({ type: 'content', data: delta })
+                }
+              } catch {
+                // ignore malformed chunk
+              }
+            }
+          }
+
+          // Persist best-effort
           try {
             await supabase
               .from('user_analyses')
@@ -110,26 +162,19 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          // Increment usage
           await incrementUsage(user.id)
 
-          // Track completion
           await supabase
             .from('analytics_events')
             .insert({
               user_id: user.id,
               event_type: 'generation_completed',
               tool_name: toolName,
-              metadata: { 
-                analysis_id: analysisId,
-                output_length: fullContent.length,
-                quality
-              },
+              metadata: { analysis_id: analysisId, output_length: fullContent.length, quality },
               timestamp: new Date().toISOString()
             })
 
-          // Send completion
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({
+          write({
             type: 'complete',
             analysisId,
             metadata: {
@@ -138,12 +183,9 @@ export async function POST(request: NextRequest) {
               quality,
               wordCount: fullContent.split(' ').length
             }
-          }) + '\n'))
-
+          })
         } catch (error) {
           console.error('Streaming error:', error)
-          
-          // Track error
           await supabase
             .from('analytics_events')
             .insert({
@@ -153,21 +195,16 @@ export async function POST(request: NextRequest) {
               metadata: { error: error instanceof Error ? error.message : 'Unknown error' },
               timestamp: new Date().toISOString()
             })
-
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({
-            type: 'error',
-            message: error instanceof Error ? error.message : 'Generation failed'
-          }) + '\n'))
+          write({ type: 'error', message: error instanceof Error ? error.message : 'Generation failed' })
         } finally {
           controller.close()
         }
       }
     })
 
-  return new Response(stream, {
+    return new Response(stream, {
       headers: {
-    // NDJSON for line-delimited JSON events
-    'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
       }
