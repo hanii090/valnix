@@ -19,6 +19,8 @@ import {
 import ReactMarkdown from 'react-markdown'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
+import { useUser } from '@clerk/nextjs'
 
 interface MarketAnalysis {
   marketSize: {
@@ -56,6 +58,8 @@ export function MarketValidationTool() {
   const [error, setError] = useState<string | null>(null)
     const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const [copied, setCopied] = useState(false)
+  const { user } = useUser()
+  const [exportOpen, setExportOpen] = useState(false)
 
   const handleValidate = async () => {
     if (!input.trim()) return
@@ -100,24 +104,29 @@ export function MarketValidationTool() {
     }
   }
 
-  const handleExportPDF = async () => {
+  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
     if (!result?.markdown) return
-    const bytes = await exportToPDF({
-      title: 'Market Validation',
-      content: result.markdown,
-      subject: 'Market Validation Report',
-    })
-    downloadPDF(bytes, 'market-validation.pdf')
-  }
-
-  const handleExportWord = async () => {
-    if (!result?.markdown) return
-    const blob = await exportToWord({
-      title: 'Market Validation',
-      content: result.markdown,
-      subject: 'Market Validation Report',
-    })
-    downloadWordFile(blob, 'market-validation.docx')
+    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
+    const isFree = planTier === 'Free'
+    const title = 'Market Validation'
+    if (format === 'pdf') {
+      const bytes = await exportToPDF({
+        title,
+        content: result.markdown,
+        subject: 'Market Validation Report',
+        companyName: company,
+        watermark: isFree,
+      })
+      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
+    } else {
+      const blob = await exportToWord({
+        title,
+        content: result.markdown,
+        subject: 'Market Validation Report',
+      })
+      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
+    }
+    setExportOpen(false)
   }
 
   const formatCurrency = (amount: number) => {
@@ -193,20 +202,11 @@ export function MarketValidationTool() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={handleExportPDF}
+                  onClick={() => setExportOpen(true)}
                   className="flex items-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Export PDF</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportWord}
-                  className="flex items-center space-x-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Export DOCX</span>
+                  <span>Export</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -308,6 +308,14 @@ export function MarketValidationTool() {
           </Tabs>
         </Card>
       )}
+
+      <ExportOptionsDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        onConfirm={doExport}
+        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
+        defaultFormat="pdf"
+      />
 
       {/* Error Message */}
       {error && (

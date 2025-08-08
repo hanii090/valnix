@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { PDFDocument, rgb, StandardFonts, PDFFont } from 'pdf-lib'
+import { PDFDocument, rgb, StandardFonts, PDFFont, degrees } from 'pdf-lib'
 
 export interface PDFExportOptions {
   title: string
@@ -8,6 +8,9 @@ export interface PDFExportOptions {
   subject?: string
   includeHeader?: boolean
   includeBranding?: boolean
+  companyName?: string
+  watermark?: boolean
+  watermarkText?: string
 }
 
 export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array> {
@@ -17,7 +20,10 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
     author = 'Valnix AI',
     subject = 'Business Analysis Report',
     includeHeader = true,
-    includeBranding = true
+  includeBranding = true,
+  companyName,
+  watermark = false,
+  watermarkText,
   } = options
 
   // Create a new PDF document
@@ -143,8 +149,8 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
   }
 
   // Add footer on each page
+  const pages = pdfDoc.getPages()
   if (includeBranding) {
-    const pages = pdfDoc.getPages()
     pages.forEach((page, index) => {
       page.drawLine({
         start: { x: 50, y: 50 },
@@ -167,6 +173,23 @@ export async function exportToPDF(options: PDFExportOptions): Promise<Uint8Array
         size: 8,
         font: helveticaFont,
         color: primaryColor,
+      })
+    })
+  }
+
+  // Optional watermark across all pages (e.g., for Free users)
+  if (watermark) {
+    const wmText = watermarkText || `Valnix Free${companyName ? ` • ${companyName}` : ''} • ${new Date().toLocaleDateString()}`
+    pages.forEach((page) => {
+      const { width: pw, height: ph } = page.getSize()
+      page.drawText(wmText, {
+        x: pw / 4,
+        y: ph / 2,
+        size: 36,
+        font: helveticaBoldFont,
+        color: secondaryColor,
+        opacity: 0.08,
+        rotate: degrees(30),
       })
     })
   }
