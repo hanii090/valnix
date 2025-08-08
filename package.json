@@ -6,9 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-  "lint": "next lint",
-  "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
-  "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts"
+    "lint": "next lint",
+    "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
+    "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.29.0",
@@ -23,6 +23,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "docx": "^9.5.1",
+    "gray-matter": "^4.0.3",
     "gsap": "^3.13.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.1",

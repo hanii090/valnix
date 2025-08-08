@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { generateAIResponseStream } from '@/lib/openrouter'
+import { getAIResponse } from '@/lib/api/aiTools/getAIResponse'
 import { checkUsageLimit, incrementUsage } from '@/lib/usage'
 import { supabase } from '@/lib/supabase'
 
@@ -59,41 +59,20 @@ export async function POST(request: NextRequest) {
             message: 'Analyzing your input...'
           }) + '\n'))
 
-          // Generate AI response with streaming
-          const responseStream = await generateAIResponseStream(toolName, userInput, quality)
-          
+          // Generate AI response (non-stream fallback for cross-provider)
+          const result = await getAIResponse(toolName, userInput, quality)
           controller.enqueue(new TextEncoder().encode(JSON.stringify({
             type: 'progress',
             stage: 'generating',
             message: 'Generating insights...'
           }) + '\n'))
 
-          // Process streaming response
-          const reader = responseStream.getReader()
-
-          while (true) {
-            const { done, value } = await reader.read()
-            
-            if (done) break
-
-            const chunk = new TextDecoder().decode(value)
-            fullContent += chunk
-
-            // Send content chunks
-            controller.enqueue(new TextEncoder().encode(JSON.stringify({
-              type: 'content',
-              data: chunk
-            }) + '\n'))
-
-            // Send periodic progress updates
-            if (fullContent.length % 500 === 0) {
-              controller.enqueue(new TextEncoder().encode(JSON.stringify({
-                type: 'progress',
-                stage: 'generating',
-                message: `Generated ${Math.floor(fullContent.length / 100)} insights...`
-              }) + '\n'))
-            }
-          }
+          fullContent = result.markdown || ''
+          // Emit as a single content chunk to keep API stable
+          controller.enqueue(new TextEncoder().encode(JSON.stringify({
+            type: 'content',
+            data: fullContent
+          }) + '\n'))
 
           // Save to database (best-effort)
           try {

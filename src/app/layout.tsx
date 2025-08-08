@@ -14,6 +14,11 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   title: "Valnix - AI-powered Business Planning for Founders",
   description: "Build winning business plans with AI. Get market analysis, financial projections, and strategic insights to validate and grow your startup.",
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+    apple: '/favicon.ico'
+  },
 };
 
 export default function RootLayout({

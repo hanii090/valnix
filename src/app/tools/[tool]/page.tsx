@@ -1,6 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
-import { TOOLS } from '@/lib/constants'
+import { TOOLS, type ToolId } from '@/lib/constants'
+import { checkToolAccess } from '@/lib/usage'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
 
 const validTools = [
@@ -48,6 +49,13 @@ export default async function ToolPage({
   if (!toolInfo) {
     console.error(`Tool not found in TOOLS constant: ${tool}`)
     return notFound()
+  }
+
+  // Gate access by plan
+  const access = await checkToolAccess(user.id, tool as ToolId)
+  if (!access.canAccess) {
+    const currentPath = `/tools/${tool}`
+    redirect(`/pricing?upgrade=1&redirect_url=${encodeURIComponent(currentPath)}`)
   }
   
   // Optionally check if tool exists in AI_TOOLS configuration

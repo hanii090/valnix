@@ -110,11 +110,8 @@ export function Navbar() {
                 >
                   Gallery
                 </Link>
-                <Link
-                  href="#features"
-                  className="text-sm transition-colors hover:text-foreground text-muted-foreground"
-                >
-                  Features
+                <Link href="/blog" className={`text-sm transition-colors hover:text-foreground ${pathname === '/blog' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                  Blog
                 </Link>
               </>
             )}

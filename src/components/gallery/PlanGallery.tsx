@@ -299,8 +299,8 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
                     </p>
 
                     <div className="pt-2">
-                      <Button asChild className="w-full bg-primary hover:bg-primary/90 group" size="sm">
-                        <Link href={plan.public_url.startsWith('/') ? plan.public_url : `/plans/${plan.public_url}`}>
+                      <Button asChild className="w-full group" size="sm">
+                        <Link href={plan.public_url?.startsWith('/') ? plan.public_url : `/plans/${plan.public_url}`} className="bg-brand hover:bg-brand/90 text-white w-full inline-flex items-center justify-center rounded-md py-2">
                           <span className="group-hover:translate-x-0.5 transition-transform">View Plan</span>
                         </Link>
                       </Button>

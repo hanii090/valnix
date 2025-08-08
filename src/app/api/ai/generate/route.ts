@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkUsageLimit, incrementUsage, checkToolAccess } from '@/lib/usage'
-import { generateAIResponse } from '@/lib/openrouter'
+import { getAIResponse } from '@/lib/api/aiTools/getAIResponse'
 import { supabase } from '@/lib/supabase'
 import { type ToolId } from '@/lib/constants'
 import { 
@@ -81,7 +81,7 @@ async function handleGenerate(request: NextRequest) {
   let aiResponse;
   try {
     console.log(`Generating AI response for tool: ${toolName}`)
-    aiResponse = await generateAIResponse(toolName, userInput, quality)
+  aiResponse = await getAIResponse(toolName, String(userInput), (quality as 'quick' | 'standard' | 'comprehensive'))
     
     if (!aiResponse?.markdown) {
       console.error('No markdown in AI response')
