@@ -808,10 +808,10 @@ export async function generateAIResponse(
       try {
         errorJson = await response.json();
         errorText = JSON.stringify(errorJson);
-      } catch (_e) {
+      } catch {
         try {
           errorText = await response.text();
-        } catch (_e2) {
+        } catch {
           errorText = 'Unable to get error details';
         }
       }
