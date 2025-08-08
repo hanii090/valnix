@@ -24,6 +24,7 @@ import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -260,7 +261,13 @@ export const BusinessPlanTool: FC = () => {
 
             <TabsContent value="plan" className="mt-6">
               <div className="prose prose-lg dark:prose-invert max-w-none">
-                <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                {isStreaming && !result.markdown ? (
+                  <MarkdownSkeleton lines={20} />
+                ) : (
+                  <div className="transition-opacity duration-300 opacity-100">
+                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                  </div>
+                )}
               </div>
             </TabsContent>
 

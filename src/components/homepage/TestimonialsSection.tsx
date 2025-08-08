@@ -4,42 +4,41 @@ const testimonials = [
   {
     name: 'Sarah Chen',
     role: 'CEO, TechFlow Solutions',
-    avatar: '/api/placeholder/60/60',
     rating: 5,
     content: 'Valnix helped us create a comprehensive business plan in just 2 hours. The AI insights were incredibly accurate and helped us secure our Series A funding.'
   },
   {
     name: 'Marcus Johnson',
     role: 'Founder, EcoVenture',
-    avatar: '/api/placeholder/60/60',
+    
     rating: 5,
     content: 'The competitor analysis feature saved us weeks of research. The AI identified market opportunities we hadn\'t even considered. Absolutely game-changing.'
   },
   {
     name: 'Elena Rodriguez',
     role: 'Startup Consultant',
-    avatar: '/api/placeholder/60/60',
+    
     rating: 5,
     content: 'As a consultant, I use Valnix for all my clients. The quality of the business plans is exceptional, and it allows me to focus on strategy rather than documentation.'
   },
   {
     name: 'David Kim',
     role: 'Co-founder, FinTech Innovations',
-    avatar: '/api/placeholder/60/60',
+    
     rating: 5,
     content: 'The financial projections were spot-on and helped us understand our unit economics better. Investors were impressed with the depth of analysis.'
   },
   {
     name: 'Priya Patel',
     role: 'Product Manager, HealthTech',
-    avatar: '/api/placeholder/60/60',
+    
     rating: 5,
     content: 'Valnix made it easy to pivot our business model. The AI quickly generated new market analysis and helped us identify our new target customers.'
   },
   {
     name: 'James Thompson',
     role: 'Small Business Owner',
-    avatar: '/api/placeholder/60/60',
+    
     rating: 5,
     content: 'I was skeptical about AI-generated business plans, but Valnix exceeded my expectations. The insights were detailed and actionable.'
   }

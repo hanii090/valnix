@@ -6,6 +6,8 @@ const isPublicRoute = createRouteMatcher([
   '/plan-gallery',
   '/plans(.*)',
   '/auth(.*)',
+  // Make tools public here so page-level logic can preserve redirect_url
+  '/tools(.*)',
   '/api/plans(.*)',
   '/api/webhooks(.*)',
   '/api/auth(.*)',

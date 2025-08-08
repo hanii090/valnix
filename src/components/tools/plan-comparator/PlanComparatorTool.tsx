@@ -22,6 +22,7 @@ import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/Expor
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { useUser } from '@clerk/nextjs'
+import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 
 export function PlanComparatorTool() {
   const [input, setInput] = useState('')
@@ -153,7 +154,13 @@ export function PlanComparatorTool() {
             </TabsList>
             <TabsContent value="comparison" className="mt-6">
               <div className="prose prose-lg dark:prose-invert max-w-none">
-                <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                {isStreaming && !result.markdown ? (
+                  <MarkdownSkeleton lines={16} />
+                ) : (
+                  <div className="transition-opacity duration-300 opacity-100">
+                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                  </div>
+                )}
               </div>
             </TabsContent>
           </Tabs>

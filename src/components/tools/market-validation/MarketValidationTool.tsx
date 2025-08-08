@@ -23,6 +23,7 @@ import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/Expor
 import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
+import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 
 interface MarketAnalysis {
   marketSize: {
@@ -253,7 +254,13 @@ export function MarketValidationTool() {
                 </Card>
 
                 <div className="prose prose-lg dark:prose-invert max-w-none">
-                  <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                  {isStreaming && !result.markdown ? (
+                    <MarkdownSkeleton lines={18} />
+                  ) : (
+                    <div className="transition-opacity duration-300 opacity-100">
+                      <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                    </div>
+                  )}
                 </div>
               </div>
             </TabsContent>

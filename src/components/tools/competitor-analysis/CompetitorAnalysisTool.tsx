@@ -15,6 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
@@ -197,7 +198,13 @@ export function CompetitorAnalysisTool() {
 
             <TabsContent value="analysis" className="mt-6">
               <div className="prose prose-lg dark:prose-invert max-w-none">
-                <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                {isStreaming && !result.markdown ? (
+                  <MarkdownSkeleton lines={16} />
+                ) : (
+                  <div className="transition-opacity duration-300 opacity-100">
+                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                  </div>
+                )}
               </div>
             </TabsContent>
 
