@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 import {
   Brain,
   Loader2,
@@ -14,8 +13,6 @@ import {
   Download,
   Share,
   TrendingUp,
-  Users,
-  Target,
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
@@ -99,7 +96,7 @@ export function MarketValidationTool() {
           ]
         }
       })
-    } catch (err) {
+  } catch {
       setError('Failed to generate market validation. Please try again.')
     } finally {
       setLoading(false)

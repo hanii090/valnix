@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import type { FC } from 'react'
 import {
   Brain,
   Loader2,
@@ -15,7 +14,6 @@ import {
   Share,
   FileText,
   Target,
-  Users,
   DollarSign,
   AlertCircle
 } from 'lucide-react'
@@ -52,7 +50,7 @@ interface BusinessPlan {
   recommendations: string[]
 }
 
-export function BusinessPlanTool() {
+export const BusinessPlanTool: FC = () => {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{
@@ -70,7 +68,7 @@ export function BusinessPlanTool() {
 
     try {
       // In Phase 1, we'll mock the response
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      await new Promise<void>(resolve => setTimeout(resolve, 2000))
       
       setResult({
         markdown: "# Business Plan\n\n## Executive Summary\nA compelling overview of the business opportunity...",
@@ -108,7 +106,7 @@ export function BusinessPlanTool() {
           ]
         }
       })
-    } catch (err) {
+  } catch {
       setError('Failed to generate business plan. Please try again.')
     } finally {
       setLoading(false)

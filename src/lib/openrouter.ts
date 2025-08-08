@@ -144,6 +144,7 @@ async function processStream(
             }
           } catch (err) {
             console.warn('Error parsing SSE data:', err)
+            // Ignore malformed chunk and continue
           }
         }
       }
@@ -807,10 +808,10 @@ export async function generateAIResponse(
       try {
         errorJson = await response.json();
         errorText = JSON.stringify(errorJson);
-      } catch (e) {
+      } catch (_e) {
         try {
           errorText = await response.text();
-        } catch (e2) {
+        } catch (_e2) {
           errorText = 'Unable to get error details';
         }
       }

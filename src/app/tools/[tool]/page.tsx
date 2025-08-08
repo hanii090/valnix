@@ -2,8 +2,8 @@ import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { ToolPageClient } from '@/components/tools/ToolPageClient'
 import { TOOLS } from '@/lib/constants'
+import { ToolPageClient } from '@/components/tools/ToolPageClient'
 
 const validTools = [
   'competitor-analysis',

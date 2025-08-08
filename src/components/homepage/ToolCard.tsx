@@ -8,13 +8,7 @@ import Link from 'next/link';
 import { useCardHoverAnimation } from '@/lib/gsap/animations';
 import { PLAN_LIMITS, type ToolId } from '@/lib/constants';
 
-interface ToolCardProps {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-  shortDescription: string;
-}
+// interface removed: use the ToolId-typed version below
 
 // Determine the required plan for a tool
 function getRequiredPlan(toolId: ToolId): 'Free' | 'Premium' | 'Pro' {
@@ -30,24 +24,17 @@ function getRequiredPlan(toolId: ToolId): 'Free' | 'Premium' | 'Pro' {
 interface ToolCardProps {
   id: ToolId
   name: string
-  icon: React.ElementType
+  icon: string
   description: string
   shortDescription: string
-  category: string
-  color: {
-    from: string
-    to: string
-  }
 }
 
 export function ToolCard({ 
   id, 
   name, 
-  icon: Icon, 
+  icon, 
   description, 
-  shortDescription,
-  category,
-  color
+  shortDescription
 }: ToolCardProps) {
   const cardRef = useCardHoverAnimation();
   const requiredPlan = getRequiredPlan(id as ToolId);

@@ -1,7 +1,6 @@
-import { authMiddleware } from '@clerk/nextjs'
-import { NextResponse } from 'next/server'
- 
-const publicPaths = [
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+
+const isPublicRoute = createRouteMatcher([
   '/',
   '/pricing',
   '/plan-gallery',
@@ -17,26 +16,22 @@ const publicPaths = [
   '/terms',
   '/privacy',
   '/templates(.*)'
-]
- 
-const middleware = authMiddleware({
-  publicRoutes: publicPaths,
-  ignoredRoutes: [
-    '/_next',
-    '/favicon.ico',
-    '/api/webhooks'
-  ]
+])
+
+import { NextResponse } from 'next/server'
+
+export default clerkMiddleware((auth, req) => {
+  if (!isPublicRoute(req)) {
+    // For protected routes, enforce auth; this may redirect or throw 404 as needed.
+    auth.protect()
+  }
+  return NextResponse.next()
 })
- 
-export default middleware
- 
-export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)']
-}
-}
-}
-}
 
 export const config = {
-  matcher: ['/((?!.*\\..*|_next).*)', '/', '/(api|trpc)(.*)'],
+  matcher: [
+    '/((?!.*\\..*|_next).*)',
+    '/',
+    '/(api|trpc)(.*)'
+  ],
 }

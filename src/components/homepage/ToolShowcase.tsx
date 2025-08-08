@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import { ToolCard } from './ToolCard';
-import { TOOLS } from '@/lib/tools';
+import { TOOLS } from '@/lib/constants';
 import { brandGradients } from '@/lib/utils';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';

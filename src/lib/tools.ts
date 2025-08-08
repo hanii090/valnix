@@ -1,4 +1,3 @@
-import { ReactNode } from 'react'
 import { BarChart3, TrendingUp, FileText, PenTool } from 'lucide-react'
 
 export type ToolId = 

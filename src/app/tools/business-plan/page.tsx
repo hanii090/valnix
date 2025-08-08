@@ -7,7 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { FileText, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
-export default function BusinessPlanPage() {
+import type { FC } from 'react'
+
+const BusinessPlanPage: FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <div className="container mx-auto px-4 lg:px-8 py-12">
@@ -85,3 +87,5 @@ export default function BusinessPlanPage() {
     </div>
   )
 }
+
+export default BusinessPlanPage

@@ -7,7 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { TrendingUp, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
-export default function MarketValidationPage() {
+import type { FC } from 'react'
+
+const MarketValidationPage: FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <div className="container mx-auto px-4 lg:px-8 py-12">
@@ -74,7 +76,7 @@ export default function MarketValidationPage() {
                   </div>
                   <div>
                     <p className="font-medium mb-1">Problem Validation</p>
-                    <p className="text-sm text-muted-foreground">Describe the key problems you're solving</p>
+                    <p className="text-sm text-muted-foreground">Describe the key problems you&apos;re solving</p>
                   </div>
                 </li>
               </ul>
@@ -85,3 +87,5 @@ export default function MarketValidationPage() {
     </div>
   )
 }
+
+export default MarketValidationPage

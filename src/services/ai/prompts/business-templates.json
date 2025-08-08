@@ -1,0 +1,12 @@
+{
+  "business-analysis": {
+    "id": "business-analysis",
+    "template": "Analyze the following business idea and provide insights:\n\nBusiness: ${business}\nIndustry: ${industry}\nTarget Market: ${targetMarket}\n\nPlease provide:\n1. Market potential\n2. Key challenges\n3. Competitive advantages\n4. Growth opportunities",
+    "parameters": ["business", "industry", "targetMarket"]
+  },
+  "competitor-analysis": {
+    "id": "competitor-analysis",
+    "template": "Analyze the following competitor and provide strategic insights:\n\nCompetitor: ${competitor}\nIndustry: ${industry}\nKey Products/Services: ${products}\n\nPlease provide:\n1. Strengths\n2. Weaknesses\n3. Market position\n4. Potential threats to our business",
+    "parameters": ["competitor", "industry", "products"]
+  }
+}

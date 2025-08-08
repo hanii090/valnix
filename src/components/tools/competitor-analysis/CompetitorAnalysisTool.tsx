@@ -3,9 +3,7 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   Brain,
   Loader2,
@@ -13,8 +11,6 @@ import {
   Copy,
   Download,
   Share,
-  MessageSquare,
-  Save,
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
@@ -68,7 +64,7 @@ export function CompetitorAnalysisTool() {
           "Target underserved market segments"
         ]
       })
-    } catch (err) {
+  } catch {
       setError('Failed to generate analysis. Please try again.')
     } finally {
       setLoading(false)
