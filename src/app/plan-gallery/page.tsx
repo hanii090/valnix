@@ -1,12 +1,8 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { PlanGallery } from '@/components/gallery/PlanGallery'
 
 export default function PlanGalleryPage() {
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Header */}
           <div className="text-center mb-12">
@@ -50,7 +46,5 @@ export default function PlanGalleryPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Gavel, Shield, AlertCircle, CheckCircle, XCircle } from 'lucide-react'
 
@@ -7,9 +5,7 @@ export default function TermsPage() {
   const lastUpdated = "December 2024"
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Hero Section */}
           <div className="text-center mb-16">
@@ -290,7 +286,5 @@ export default function TermsPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

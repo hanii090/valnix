@@ -1,4 +1,5 @@
-import { AIService, AIServiceConfig, AIResponse, AIError } from './types';
+import { AIService, AIServiceConfig, AIResponse } from './types';
+import templates from './prompts/business-templates.json';
 
 export class OpenRouterService implements AIService {
   private config: AIServiceConfig;
@@ -9,6 +10,22 @@ export class OpenRouterService implements AIService {
   }
 
   private async makeRequest(prompt: string): Promise<Response> {
+    // If missing config, return a mocked Response-like object to avoid runtime failures in Phase 1
+    if (!this.config.baseURL || !this.config.apiKey) {
+      const mocked = {
+        ok: true,
+        json: async () => ({
+          model: 'mock-openrouter',
+          usage: { total_tokens: Math.min(400 + Math.floor(prompt.length / 4), 1200) },
+          choices: [
+            { text: `Mocked AI response for prompt:\n\n${prompt.slice(0, 2000)}\n\n(This is a placeholder. Configure OPENROUTER env to get real outputs.)` },
+          ],
+        }),
+        statusText: 'OK',
+      } as unknown as Response;
+      return mocked;
+    }
+
     return fetch(this.config.baseURL, {
       method: 'POST',
       headers: {
@@ -54,8 +71,7 @@ export class OpenRouterService implements AIService {
   }
 
   async generateWithTemplate(templateId: string, params: Record<string, string>): Promise<AIResponse> {
-    // TODO: Implement template loading and parameter substitution
-    const template = await this.loadTemplate(templateId);
+  const template = await this.loadTemplate(templateId);
     const prompt = this.substituteParameters(template, params);
     return this.generate(prompt);
   }
@@ -71,11 +87,21 @@ export class OpenRouterService implements AIService {
   }
 
   private async loadTemplate(templateId: string): Promise<string> {
-    // TODO: Implement template loading from prompts directory
-    throw new Error('Template loading not implemented');
+    // Load from imported JSON (bundled at build time)
+    const record = (templates as unknown as Record<string, { template: string }>)[templateId];
+    if (record?.template) return record.template;
+
+    // Fallback: try id lookup by key equality
+  const maybe = Object.values(templates as Record<string, { id: string; template: string }>).find((t) => t.id === templateId);
+    if (maybe?.template) return maybe.template;
+
+    throw new Error(`Template '${templateId}' not found`);
   }
 
   private substituteParameters(template: string, params: Record<string, string>): string {
-    return template.replace(/\${(\w+)}/g, (_, key) => params[key] || '');
+    return template.replace(/\${(\w+)}/g, (_: unknown, key: string) => {
+      const val = params[key];
+      return typeof val === 'string' ? val : '';
+    });
   }
 }

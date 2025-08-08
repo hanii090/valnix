@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { ClerkProvider } from '@clerk/nextjs';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import "./globals.css";
 
 const figtree = Figtree({
@@ -28,9 +30,15 @@ export default function RootLayout({
       signUpUrl="/auth/sign-up"
     >
       <html lang="en" className="dark">
-        <body className={`${figtree.variable} font-sans antialiased`}>
+        <body className={`${figtree.variable} font-sans antialiased bg-background text-foreground`}>
           <ErrorBoundary>
-            {children}
+            <Navbar />
+            <div className="min-h-screen pt-16 flex flex-col">
+              <main className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </div>
           </ErrorBoundary>
         </body>
       </html>

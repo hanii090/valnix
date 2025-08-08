@@ -1,7 +1,5 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { TOOLS } from '@/lib/constants'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
 
@@ -63,13 +61,9 @@ export default async function ToolPage({
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
-        <ToolPageClient toolName={tool} />
-      </main>
-      <Footer />
-    </>
+    <main className="min-h-screen bg-background">
+      <ToolPageClient toolName={tool} />
+    </main>
   )
 }
 

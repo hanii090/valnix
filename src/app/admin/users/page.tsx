@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -56,9 +54,7 @@ export default async function AdminUsersPage() {
   const stats = await getUserStats()
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+  <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Header */}
           <div className="mb-8">
@@ -144,7 +140,5 @@ export default async function AdminUsersPage() {
           </Card>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

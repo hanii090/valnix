@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound } from 'next/navigation'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -44,9 +42,7 @@ export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Header */}
           <div className="mb-8">
@@ -155,8 +151,6 @@ export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }
 

@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { TelemedicineTemplateClient } from '@/components/templates/TelemedicineTemplateClient'
 
 export default function TelemedicinePlatformTemplate() {
@@ -195,14 +193,10 @@ MediConnect addresses the growing demand for accessible, convenient healthcare b
 The combination of clinical excellence, technology innovation, and patient-centered design creates a competitive advantage that can be sustained through continuous improvement and strategic partnerships.`
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <TelemedicineTemplateClient markdownContent={markdownContent} />
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

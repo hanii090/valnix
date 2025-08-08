@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Users, Target, Zap, Award } from 'lucide-react'
@@ -8,9 +6,7 @@ import Link from 'next/link'
 
 export default function AboutPage() {
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Hero Section */}
           <div className="text-center mb-16">
@@ -131,7 +127,5 @@ export default function AboutPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

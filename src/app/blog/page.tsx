@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -70,9 +68,7 @@ export default function BlogPage() {
   const categories = ["All", "AI & Business", "Finance", "Validation", "Fundraising", "Research", "Strategy"]
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Hero Section */}
           <div className="text-center mb-16">
@@ -206,7 +202,5 @@ export default function BlogPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

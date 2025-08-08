@@ -2,15 +2,11 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Home, ArrowLeft, Search } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+  <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
             {/* 404 Illustration */}
@@ -96,7 +92,5 @@ export default function NotFound() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

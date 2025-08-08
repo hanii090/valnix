@@ -1,8 +1,6 @@
 'use client'
 
 import { SignUp } from '@clerk/nextjs'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -25,9 +23,7 @@ export default function SignUpPage() {
   }, [searchParams])
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <div className="flex flex-col items-center justify-center">
             <div className="text-center mb-8">
@@ -85,7 +81,5 @@ export default function SignUpPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   );
 }

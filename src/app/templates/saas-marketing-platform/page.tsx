@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { TemplatePageClient } from '@/components/templates/TemplatePageClient'
@@ -222,9 +220,7 @@ The global marketing automation software market is valued at $4.06 billion in 20
 This business plan represents a comprehensive roadmap for building a successful SaaS marketing platform that leverages AI to deliver exceptional value to small and medium businesses worldwide.`
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <TemplatePageClient
             title="SaaS Marketing Platform"
@@ -300,7 +296,5 @@ This business plan represents a comprehensive roadmap for building a successful 
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

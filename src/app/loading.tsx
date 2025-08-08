@@ -1,12 +1,8 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Loader2, Sparkles, Brain } from 'lucide-react'
 
 export default function Loading() {
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+  <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <div className="flex flex-col items-center justify-center min-h-[60vh]">
             {/* Animated Logo */}
@@ -47,7 +43,5 @@ export default function Loading() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

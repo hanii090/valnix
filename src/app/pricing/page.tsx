@@ -1,6 +1,4 @@
 import { currentUser } from '@clerk/nextjs/server'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { PricingCards } from '@/components/pricing/PricingCards'
 import { supabase } from '@/lib/supabase'
 
@@ -26,9 +24,7 @@ export default async function PricingPage() {
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+  <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Header */}
           <div className="text-center mb-12">
@@ -109,7 +105,5 @@ export default async function PricingPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }

@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { TemplatePageClient } from '@/components/templates/TemplatePageClient'
@@ -280,9 +278,7 @@ The global sustainable fashion market is valued at $8.25 billion in 2024 and is 
 This comprehensive business plan positions EcoThreads to become a leader in the sustainable fashion space while building a profitable, scalable business that creates positive environmental and social impact.`
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-16 min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <TemplatePageClient
             title="Sustainable Fashion E-commerce"
@@ -358,7 +354,5 @@ This comprehensive business plan positions EcoThreads to become a leader in the 
           </div>
         </div>
       </main>
-      <Footer />
-    </>
   )
 }
