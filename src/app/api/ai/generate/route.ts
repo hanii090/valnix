@@ -38,7 +38,7 @@ async function handleGenerate(request: NextRequest) {
   const { toolName, userInput, quality = 'standard' } = body
 
   // Validate quality parameter
-  if (!['standard', 'high', 'premium'].includes(quality)) {
+  if (!['quick', 'standard', 'high', 'premium', 'comprehensive'].includes(quality)) {
     throw new ValidationError('Invalid quality parameter')
   }
 

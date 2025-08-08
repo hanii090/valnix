@@ -17,6 +17,10 @@ import {
 import ReactMarkdown from 'react-markdown'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
+import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { useUser } from '@clerk/nextjs'
 
 interface Competitor {
   name: string
@@ -41,6 +45,8 @@ export function CompetitorAnalysisTool() {
   const [copied, setCopied] = useState(false)
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
+  const { user } = useUser()
+  const [exportOpen, setExportOpen] = useState(false)
 
   const handleAnalyze = async () => {
     if (!input.trim()) return
@@ -72,6 +78,31 @@ export function CompetitorAnalysisTool() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
+  }
+
+  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
+    if (!result?.markdown) return
+    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
+    const isFree = planTier === 'Free'
+    const title = 'Competitor Analysis'
+    if (format === 'pdf') {
+      const bytes = await exportToPDF({
+        title,
+        content: result.markdown,
+        subject: 'Competitor Analysis Report',
+        companyName: company,
+        watermark: isFree,
+      })
+      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
+    } else {
+      const blob = await exportToWord({
+        title,
+        content: result.markdown,
+        subject: 'Competitor Analysis Report',
+      })
+      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
+    }
+    setExportOpen(false)
   }
 
   return (
@@ -141,6 +172,7 @@ export function CompetitorAnalysisTool() {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={() => setExportOpen(true)}
                   className="flex items-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
@@ -217,6 +249,14 @@ export function CompetitorAnalysisTool() {
           </Tabs>
         </Card>
       )}
+
+      <ExportOptionsDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        onConfirm={doExport}
+        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
+        defaultFormat="pdf"
+      />
 
       {/* Error Message */}
   {(error || streamError) && (

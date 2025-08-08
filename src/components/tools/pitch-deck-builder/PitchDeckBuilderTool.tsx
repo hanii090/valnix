@@ -18,6 +18,10 @@ import {
 import ReactMarkdown from 'react-markdown'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
+import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { useUser } from '@clerk/nextjs'
 
 export function PitchDeckBuilderTool() {
   const [input, setInput] = useState('')
@@ -27,6 +31,8 @@ export function PitchDeckBuilderTool() {
   const [copied, setCopied] = useState(false)
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
+  const { user } = useUser()
+  const [exportOpen, setExportOpen] = useState(false)
 
   const handleBuild = async () => {
     if (!input.trim()) return
@@ -52,6 +58,31 @@ export function PitchDeckBuilderTool() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
+  }
+
+  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
+    if (!result?.markdown) return
+    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
+    const isFree = planTier === 'Free'
+    const title = 'Pitch Deck'
+    if (format === 'pdf') {
+      const bytes = await exportToPDF({
+        title,
+        content: result.markdown,
+        subject: 'Pitch Deck',
+        companyName: company,
+        watermark: isFree,
+      })
+      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
+    } else {
+      const blob = await exportToWord({
+        title,
+        content: result.markdown,
+        subject: 'Pitch Deck',
+      })
+      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
+    }
+    setExportOpen(false)
   }
 
   return (
@@ -107,7 +138,7 @@ export function PitchDeckBuilderTool() {
                   {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? 'Copied!' : 'Copy'}</span>
                 </Button>
-                <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} className="flex items-center space-x-2">
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
@@ -128,6 +159,14 @@ export function PitchDeckBuilderTool() {
           </Tabs>
         </Card>
       )}
+
+      <ExportOptionsDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        onConfirm={doExport}
+        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
+        defaultFormat="pdf"
+      />
 
   {(error || streamError) && (
         <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
