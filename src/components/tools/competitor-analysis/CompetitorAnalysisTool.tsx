@@ -15,6 +15,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { useScrollAnimation } from '@/lib/gsap/animations'
 
 interface Competitor {
   name: string
@@ -37,6 +39,8 @@ export function CompetitorAnalysisTool() {
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const inputAnimRef = useScrollAnimation('fadeIn')
+  const resultAnimRef = useScrollAnimation('slideUp')
 
   const handleAnalyze = async () => {
     if (!input.trim()) return
@@ -73,7 +77,7 @@ export function CompetitorAnalysisTool() {
   return (
     <div className="space-y-6">
       {/* Input Section */}
-      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
+  <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
             <Brain className="w-6 h-6 text-brand" />
@@ -111,9 +115,12 @@ export function CompetitorAnalysisTool() {
         </div>
       </Card>
 
+  {/* Micro interaction loading steps */}
+  <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} />
+
       {/* Results Section */}
       {result && (
-        <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
+  <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="analysis" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">

@@ -166,6 +166,63 @@ export interface AIToolConfig {
 }
 
 export const AI_TOOLS: Record<string, AIToolConfig> = {
+  'business-plan': {
+    name: 'Business Plan',
+    model: 'anthropic/claude-3.5-sonnet',
+    systemPrompt: `You are a veteran startup operator and business planning expert. Produce complete, structured business plans with clear, actionable recommendations and realistic financial thinking. Keep language clear and practical.`,
+    userPromptTemplate: `# Tool: Business Plan Generator
+## Business Idea:
+{userInput}
+
+## Instructions:
+Create a thorough business plan in Markdown with the following sections and depth:
+
+### Executive Summary
+- One-paragraph overview
+- Target customer and core problem
+- High-level solution and differentiation
+
+### Market Analysis
+- Target market definition and personas
+- Market size (TAM/SAM/SOM) with assumptions
+- Trends and dynamics that matter
+- Competitive landscape (top 5) and positioning
+
+### Product & Solution
+- Core jobs-to-be-done and features
+- Value proposition and differentiation
+- Roadmap phases (MVP, V1, V2)
+
+### Go-To-Market Strategy
+- Primary acquisition channels and why
+- Messaging and positioning themes
+- Sales motion (PLG, self-serve, outbound, partnerships)
+
+### Business Model
+- Pricing strategy and packaging
+- Revenue streams
+- Key unit economics variables to watch
+
+### Operations
+- Team roles and gaps
+- Key processes (support, success, analytics)
+- Tooling stack suggestions
+
+### Financial Overview (estimates)
+- Startup costs and ongoing monthly costs
+- 3-year revenue projections with simple assumptions
+- Break-even thinking and major cost drivers
+
+### Risks & Mitigations
+- Top risks and practical mitigation steps
+
+### Recommendations & Next Steps
+- Top 5 priorities for the next 90 days
+- KPIs to track
+
+---
+Return well-structured, skimmable Markdown with clear lists and tables where helpful.`
+  },
   'competitor-analysis': {
     name: 'Competitor Analysis',
     model: 'anthropic/claude-3.5-sonnet',

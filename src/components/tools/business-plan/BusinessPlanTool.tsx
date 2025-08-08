@@ -23,6 +23,7 @@ import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
+import { LoadingSteps } from '@/components/tools/LoadingSteps'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -171,7 +172,7 @@ export const BusinessPlanTool: FC = () => {
   return (
     <div className="space-y-6">
       {/* Input Section */}
-      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
+  <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
             <FileText className="w-6 h-6 text-brand" />
@@ -209,9 +210,11 @@ export const BusinessPlanTool: FC = () => {
         </div>
       </Card>
 
+  <LoadingSteps toolName="business-plan" isVisible={isStreaming} />
+
       {/* Results Section */}
       {result && (
-        <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
+  <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="plan" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">

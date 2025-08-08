@@ -16,6 +16,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { useScrollAnimation } from '@/lib/gsap/animations'
 
 export function PitchDeckBuilderTool() {
   const [input, setInput] = useState('')
@@ -23,6 +25,8 @@ export function PitchDeckBuilderTool() {
   const [result, setResult] = useState<{ markdown: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const inputAnimRef = useScrollAnimation('fadeIn')
+  const resultAnimRef = useScrollAnimation('slideUp')
 
   const handleBuild = async () => {
     if (!input.trim()) return
@@ -52,7 +56,7 @@ export function PitchDeckBuilderTool() {
 
   return (
     <div className="space-y-6">
-      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
+  <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
             <Presentation className="w-6 h-6 text-brand" />
@@ -88,8 +92,10 @@ export function PitchDeckBuilderTool() {
         </div>
       </Card>
 
+  <LoadingSteps toolName="pitch-deck-builder" isVisible={isStreaming} />
+
       {result && (
-        <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5">
+  <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="slides" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">

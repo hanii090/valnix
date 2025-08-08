@@ -13,9 +13,9 @@ export async function POST(request: NextRequest) {
 
     const { toolName, userInput, quality = 'standard' } = await request.json()
 
-    if (!toolName || !userInput) {
+    if (!toolName || typeof toolName !== 'string' || !userInput || typeof userInput !== 'string') {
       return new Response(
-        JSON.stringify({ error: 'Missing required fields' }),
+        JSON.stringify({ error: 'Missing or invalid required fields' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       )
     }
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       })
 
     // Create streaming response
-    const stream = new ReadableStream({
+  const stream = new ReadableStream({
       async start(controller) {
         try {
           let fullContent = ''
@@ -95,22 +95,41 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          // Save to database
-          await supabase
-            .from('user_analyses')
-            .insert({
-              id: analysisId,
-              user_id: user.id,
-              tool_name: toolName,
-              input_text: userInput,
-              output_text: fullContent,
-              quality_level: quality,
-              created_at: new Date().toISOString(),
-              metadata: {
-                word_count: fullContent.split(' ').length,
-                readability_score: calculateReadabilityScore(fullContent)
-              }
-            })
+          // Save to database (best-effort)
+          try {
+            await supabase
+              .from('user_analyses')
+              .insert({
+                id: analysisId,
+                user_id: user.id,
+                tool_name: toolName,
+                input_text: userInput,
+                output_text: fullContent,
+                quality_level: quality,
+                created_at: new Date().toISOString(),
+                metadata: {
+                  word_count: fullContent.split(' ').length,
+                  readability_score: calculateReadabilityScore(fullContent)
+                }
+              })
+          } catch (dbErr) {
+            console.warn('user_analyses insert failed, trying analysis table fallback:', dbErr)
+            try {
+              await supabase
+                .from('analysis')
+                .insert({
+                  id: analysisId,
+                  user_id: user.id,
+                  tool_name: toolName,
+                  inputs: { userInput, quality },
+                  markdown_output: fullContent,
+                  raw_json: { toolName, quality },
+                  created_at: new Date().toISOString()
+                })
+            } catch (fallbackErr) {
+              console.error('Failed to persist analysis in either table:', fallbackErr)
+            }
+          }
 
           // Increment usage
           await incrementUsage(user.id)
@@ -166,9 +185,10 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    return new Response(stream, {
+  return new Response(stream, {
       headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
+    // NDJSON for line-delimited JSON events
+    'Content-Type': 'application/x-ndjson; charset=utf-8',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
       }
