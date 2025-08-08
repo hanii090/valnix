@@ -9,6 +9,10 @@ import { AlertCircle } from 'lucide-react'
 import { CompetitorAnalysisTool } from '@/components/tools/competitor-analysis/CompetitorAnalysisTool'
 import { MarketValidationTool } from '@/components/tools/market-validation/MarketValidationTool'
 import { BusinessPlanTool } from '@/components/tools/business-plan/BusinessPlanTool'
+import { IdeaRefinerTool } from '@/components/tools/idea-refiner/IdeaRefinerTool'
+import { PitchGeneratorTool } from '@/components/tools/pitch-generator/PitchGeneratorTool'
+import { PitchDeckBuilderTool } from '@/components/tools/pitch-deck-builder/PitchDeckBuilderTool'
+import { PlanComparatorTool } from '@/components/tools/plan-comparator/PlanComparatorTool'
 
 type Props = {
   toolName: string
@@ -31,13 +35,15 @@ export function ToolPageClient({ toolName }: Props) {
         return <MarketValidationTool />
       case 'business-plan':
         return <BusinessPlanTool />
-      // Placeholders for not-yet-implemented tools
-      case 'pitch-generator':
       case 'idea-refiner':
+        return <IdeaRefinerTool />
+      case 'pitch-generator':
+        return <PitchGeneratorTool />
       case 'pitch-deck-builder':
+        return <PitchDeckBuilderTool />
       case 'plan-comparator':
-  // Fallback to Competitor Analysis until these tools are ready
-  return <CompetitorAnalysisTool />
+        return <PlanComparatorTool />
+      // Placeholders for not-yet-implemented tools
       default:
         return (
           <Card className="p-8">

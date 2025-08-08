@@ -76,6 +76,7 @@ export function DashboardClient() {
   const [recentAnalyses, setRecentAnalyses] = useState<RecentAnalysis[]>([])
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const weeklyCount = (analyticsData?.weeklyActivity || []).reduce((sum, d) => sum + d.count, 0)
 
   useEffect(() => {
     // Fetch analytics data
@@ -156,9 +157,11 @@ export function DashboardClient() {
               <span className="relative inline-flex items-center">
                 <Menu className="w-4 h-4 mr-2" />
                 Quick Actions
-                <span className="absolute -top-2 -right-3 inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-medium leading-none text-white bg-red-500 rounded-full shadow">
-                  3
-                </span>
+                {weeklyCount > 0 && (
+                  <span className="absolute -top-2 -right-3 inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-medium leading-none text-white bg-red-500 rounded-full shadow">
+                    {weeklyCount}
+                  </span>
+                )}
               </span>
             </Button>
           </SheetTrigger>

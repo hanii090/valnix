@@ -9,7 +9,8 @@ const validTools = [
   'pitch-generator',
   'pitch-deck-builder',
   'market-validation',
-  'plan-comparator'
+  'plan-comparator',
+  'business-plan'
 ]
 
 export default async function ToolPage({ 
