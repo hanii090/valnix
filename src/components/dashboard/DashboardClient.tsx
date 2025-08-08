@@ -153,8 +153,13 @@ export function DashboardClient() {
         <Sheet>
           <SheetTrigger asChild>
             <Button size="sm" className="fixed bottom-6 right-6 z-50 shadow-lg">
-              <Menu className="w-4 h-4 mr-2" />
-              Quick Actions
+              <span className="relative inline-flex items-center">
+                <Menu className="w-4 h-4 mr-2" />
+                Quick Actions
+                <span className="absolute -top-2 -right-3 inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-medium leading-none text-white bg-red-500 rounded-full shadow">
+                  3
+                </span>
+              </span>
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="p-0 w-[85%] max-w-sm">

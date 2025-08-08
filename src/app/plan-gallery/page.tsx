@@ -1,10 +1,22 @@
 import { PlanGallery } from '@/components/gallery/PlanGallery'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { ArrowLeft } from 'lucide-react'
 
 export default function PlanGalleryPage() {
   return (
     <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
+          {/* Back link */}
+          <div className="mb-6">
+            <Link href="/">
+              <Button variant="ghost" className="flex items-center space-x-2 text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back Home</span>
+              </Button>
+            </Link>
+          </div>
+
           {/* Header */}
           <div className="text-center mb-12 animate-fade-in">
             <h1 className="text-4xl font-bold text-foreground mb-4">

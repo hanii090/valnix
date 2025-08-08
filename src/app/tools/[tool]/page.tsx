@@ -15,19 +15,19 @@ const validTools = [
 export default async function ToolPage({ 
   params 
 }: { 
-  params: Promise<{ tool: string }> 
+  params: { tool: string }
 }) {
   // Get current authenticated user
   const user = await currentUser()
 
   // Proper auth handling with redirect URL to prevent double login
   if (!user) {
-    const currentPath = `/tools/${(await params).tool}`
+    const currentPath = `/tools/${params.tool}`
     redirect(`/auth/sign-in?redirect_url=${encodeURIComponent(currentPath)}`)
   }
 
   // Extract and validate tool parameter
-  const { tool } = await params
+  const { tool } = params
 
   // Validate tool parameter
   if (!tool || typeof tool !== 'string') {

@@ -22,6 +22,17 @@ export function Navbar() {
     setShowUserMenu(false);
   }, [pathname, showUserMenu]);
 
+  // Close user menu with ESC key for accessibility
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowUserMenu(false);
+    };
+    if (showUserMenu) {
+      window.addEventListener('keydown', onKeyDown);
+    }
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showUserMenu]);
+
   const handleSignOut = () => {
     signOut({ redirectUrl: '/' });
   };
@@ -184,7 +195,11 @@ export function Navbar() {
           <Sheet>
             <SheetTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon">
-                <Menu className="w-5 h-5" />
+                <span className="relative inline-flex">
+                  <Menu className="w-5 h-5" />
+                  {/* Optional badge/dot on mobile trigger */}
+                  <span className="absolute -top-0.5 -right-0.5 block h-2 w-2 rounded-full bg-red-500" />
+                </span>
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-80 sm:w-96 overflow-y-auto">
