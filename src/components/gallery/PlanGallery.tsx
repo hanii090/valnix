@@ -273,9 +273,9 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
               )}
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {displayPlans.map((plan) => (
-                <Card key={plan.plan_id} className="p-6 hover:shadow-lg transition-shadow">
+                <Card key={plan.plan_id} className="p-6 transition-all hover:-translate-y-0.5 hover:shadow-xl">
                   <div className="space-y-4">
                     <div>
                       <div className="flex justify-between items-start mb-2">
@@ -299,11 +299,11 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
                     </p>
 
                     <div className="pt-2">
-                      <Link href={plan.public_url.startsWith('/') ? plan.public_url : `/plans/${plan.public_url}`}>
-                        <Button className="w-full bg-primary hover:bg-primary/90" size="sm">
-                          View Plan
-                        </Button>
-                      </Link>
+                      <Button asChild className="w-full bg-primary hover:bg-primary/90 group" size="sm">
+                        <Link href={plan.public_url.startsWith('/') ? plan.public_url : `/plans/${plan.public_url}`}>
+                          <span className="group-hover:translate-x-0.5 transition-transform">View Plan</span>
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 </Card>

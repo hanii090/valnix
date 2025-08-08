@@ -1,11 +1,12 @@
 import { PlanGallery } from '@/components/gallery/PlanGallery'
+import Link from 'next/link'
 
 export default function PlanGalleryPage() {
   return (
     <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           {/* Header */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-12 animate-fade-in">
             <h1 className="text-4xl font-bold text-foreground mb-4">
               Plan Gallery
             </h1>
@@ -19,7 +20,7 @@ export default function PlanGalleryPage() {
           <PlanGallery showFilters={true} />
 
           {/* CTA Section */}
-          <div className="mt-20 text-center">
+          <div className="mt-20 text-center animate-slide-up">
             <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-2xl p-8 max-w-2xl mx-auto">
               <h2 className="text-2xl font-bold text-foreground mb-4">
                 Create Your Own Plan
@@ -29,18 +30,12 @@ export default function PlanGalleryPage() {
                 and join the community of successful entrepreneurs.
               </p>
               <div className="flex gap-4 justify-center">
-                <a 
-                  href="/dashboard" 
-                  className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
+                <Link className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors" href="/dashboard">
                   Start Building
-                </a>
-                <a 
-                  href="/pricing" 
-                  className="inline-flex items-center px-6 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-                >
+                </Link>
+                <Link className="inline-flex items-center px-6 py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors" href="/pricing">
                   View Pricing
-                </a>
+                </Link>
               </div>
             </div>
           </div>

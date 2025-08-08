@@ -199,7 +199,7 @@ export function DashboardClient() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+  <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Main Content */}
         <div className="lg:col-span-3">
           {/* AI Business Tools */}
@@ -296,8 +296,8 @@ export function DashboardClient() {
           </Card>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
+  {/* Sidebar */}
+  <div className="space-y-6 lg:sticky lg:top-24">
           {/* Usage Tracker */}
           <UsageTracker onUpgradeClick={handleUpgradeClick} />
 

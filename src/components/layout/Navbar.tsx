@@ -1,19 +1,26 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Menu, Sparkles, User, LogOut, ChevronDown } from 'lucide-react';
 import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { isAdminClient } from '@/lib/admin-client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const pathname = usePathname();
+
+  // Close any open user menu when route changes to avoid overlays blocking clicks
+  useEffect(() => {
+    setShowUserMenu(false);
+  }, [pathname, showUserMenu]);
 
   const handleSignOut = () => {
     signOut({ redirectUrl: '/' });
@@ -22,7 +29,7 @@ export function Navbar() {
   return (
     <nav
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border"
+      className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/60 supports-[backdrop-filter]:bg-background/70"
     >
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
@@ -40,31 +47,31 @@ export function Navbar() {
               <>
                 <Link
                   href="/dashboard"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname?.startsWith('/dashboard') ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Dashboard
                 </Link>
                 <Link
                   href="/tools/competitor-analysis"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname?.startsWith('/tools') ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Tools
                 </Link>
                 <Link
                   href="/plan-gallery"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/plan-gallery' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Gallery
                 </Link>
                 <Link
                   href="/billing"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/billing' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Billing
                 </Link>
                 <Link
                   href="/account"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/account' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Account
                 </Link>
@@ -72,7 +79,7 @@ export function Navbar() {
                 {isAdminClient(user?.id) && (
                   <Link
                     href="/admin"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className={`text-sm transition-colors hover:text-foreground ${pathname?.startsWith('/admin') ? 'text-foreground' : 'text-muted-foreground'}`}
                   >
                     Admin
                   </Link>
@@ -82,19 +89,19 @@ export function Navbar() {
               <>
                 <Link
                   href="/pricing"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/pricing' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Pricing
                 </Link>
                 <Link
                   href="/plan-gallery"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/plan-gallery' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   Gallery
                 </Link>
                 <Link
                   href="#features"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-sm transition-colors hover:text-foreground text-muted-foreground"
                 >
                   Features
                 </Link>
@@ -108,7 +115,7 @@ export function Navbar() {
               <div className="relative">
                 <button 
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-accent"
+                  className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <User className="w-4 h-4" />
                   <span className="max-w-32 truncate">
@@ -123,7 +130,7 @@ export function Navbar() {
                       className="fixed inset-0 z-10" 
                       onClick={() => setShowUserMenu(false)}
                     />
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-background border border-border rounded-lg shadow-lg z-20">
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-background/95 backdrop-blur border border-border rounded-lg shadow-lg z-20">
                       <div className="py-1">
                         <Link 
                           href="/account" 
@@ -166,7 +173,7 @@ export function Navbar() {
                 <Button variant="ghost" asChild>
                   <Link href="/auth/sign-in">Sign In</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild className="shadow-sm hover:shadow">
                   <Link href="/auth/sign-up">Start Free</Link>
                 </Button>
               </>
@@ -180,7 +187,7 @@ export function Navbar() {
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-80">
+            <SheetContent side="right" className="w-80 sm:w-96 overflow-y-auto">
               <div className="flex flex-col space-y-6 mt-8 px-2">
                 {isSignedIn ? (
                   <>

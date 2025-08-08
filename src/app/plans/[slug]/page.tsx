@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 import { Calendar } from 'lucide-react'
 
 interface PublicPlanPageProps {
@@ -125,16 +126,12 @@ export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
                   Get started with Valnix AI and create your own business plan.
                 </p>
                 <div className="space-y-2">
-                  <a href="/dashboard">
-                    <Button className="w-full">
-                      Start Building
-                    </Button>
-                  </a>
-                  <a href="/plan-gallery">
-                    <Button variant="outline" className="w-full">
-                      Browse More Plans
-                    </Button>
-                  </a>
+                  <Button asChild className="w-full">
+                    <Link href="/dashboard">Start Building</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/plan-gallery">Browse More Plans</Link>
+                  </Button>
                 </div>
               </Card>
 

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, Construction } from 'lucide-react'
 
 // This is a dynamic catch-all template page for templates that aren't fully built yet
-export default function TemplateComingSoon() {
+export default async function TemplateComingSoon({ params }: { params: Promise<{ slug: string }> }) {
   const templates: Record<string, {title: string, category: string, description: string}> = {
     'farm-to-table': {
       title: 'Farm-to-Table Delivery Service',
@@ -44,8 +44,8 @@ export default function TemplateComingSoon() {
     }
   }
 
-  // Get the slug from the URL (this would need to be dynamic in a real implementation)
-  const slug = typeof window !== 'undefined' ? window.location.pathname.split('/').pop() : 'template'
+  // Read slug from Next params (server component)
+  const { slug } = await params
   const template = templates[slug || ''] || {
     title: 'Business Plan Template',
     category: 'Business',
