@@ -1,17 +1,18 @@
 'use client'
 
 import { useUser, useClerk } from '@clerk/nextjs'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
 
 export function AccountClient() {
   const { user, isSignedIn } = useUser()
   const { openUserProfile } = useClerk()
   const [saving, setSaving] = useState(false)
-
-  if (!isSignedIn) return null
+  const [plans, setPlans] = useState<Array<{ plan_id: string; title: string; public_url: string; created_at: string }>>([])
+  const [loadingPlans, setLoadingPlans] = useState(false)
 
   const primaryEmail = user?.emailAddresses?.[0]?.emailAddress
 
@@ -24,6 +25,38 @@ export function AccountClient() {
     } catch {}
     setSaving(false)
   }
+
+  const fetchMyPlans = async () => {
+    setLoadingPlans(true)
+    try {
+      const res = await fetch('/api/plans?mine=true&limit=50')
+      if (res.ok) {
+        const data = await res.json()
+        setPlans(data.plans || [])
+      }
+  } catch {
+      // no-op
+    } finally {
+      setLoadingPlans(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isSignedIn) fetchMyPlans()
+  }, [isSignedIn])
+
+  const unpublish = async (slug: string) => {
+    const ok = confirm('Unpublish this plan? It will no longer be public.')
+    if (!ok) return
+    try {
+      const res = await fetch(`/api/plans/${slug}`, { method: 'DELETE' })
+      if (res.ok) {
+        setPlans((prev) => prev.filter((p) => p.public_url !== slug))
+      }
+    } catch {}
+  }
+
+  if (!isSignedIn) return null
 
   return (
     <div className="space-y-6">
@@ -61,6 +94,41 @@ export function AccountClient() {
             {saving ? 'Refreshing…' : 'Refresh sessions'}
           </Button>
         </div>
+      </Card>
+
+      <Card className="p-6">
+        <div className="flex items-start justify-between mb-2">
+          <h3 className="text-lg font-semibold">Published Plans</h3>
+          <Badge variant="secondary">Public</Badge>
+        </div>
+        {loadingPlans ? (
+          <div className="space-y-2">
+            {[1,2,3].map((i)=> (
+              <div key={i} className="h-10 bg-muted rounded animate-pulse" />
+            ))}
+          </div>
+        ) : plans.length === 0 ? (
+          <p className="text-sm text-muted-foreground">You haven’t published any plans yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {plans.map((p) => (
+              <div key={p.plan_id} className="flex items-center justify-between gap-3 border rounded-md p-3">
+                <div>
+                  <div className="font-medium">{p.title}</div>
+                  <div className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString()}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/plans/${p.public_url}`}>View</Link>
+                  </Button>
+                  <Button size="sm" variant="destructive" onClick={() => unpublish(p.public_url)}>
+                    Unpublish
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   )

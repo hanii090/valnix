@@ -15,11 +15,19 @@ import {
   Activity,
   ArrowRight,
   Star,
-  Zap
+  Zap,
+  Menu
 } from 'lucide-react'
 import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAPAnimation } from '@/lib/gsap/animations'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 
 interface RecentAnalysis {
   id: string
@@ -140,6 +148,42 @@ export function DashboardClient() {
 
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
+      {/* Mobile Quick Actions Drawer Trigger */}
+      <div className="lg:hidden">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button size="sm" className="fixed bottom-6 right-6 z-50 shadow-lg">
+              <Menu className="w-4 h-4 mr-2" />
+              Quick Actions
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="p-0 w-[85%] max-w-sm">
+            <SheetHeader className="p-6 border-b">
+              <SheetTitle>Quick Actions</SheetTitle>
+            </SheetHeader>
+            <div className="p-4 space-y-3">
+              <Link href="/plan-gallery">
+                <Button variant="outline" className="w-full justify-start">
+                  <Users className="w-4 h-4 mr-2" />
+                  Browse Gallery
+                </Button>
+              </Link>
+              <Link href="/billing">
+                <Button variant="outline" className="w-full justify-start">
+                  <Zap className="w-4 h-4 mr-2" />
+                  Upgrade Plan
+                </Button>
+              </Link>
+              <Link href="/account">
+                <Button variant="outline" className="w-full justify-start">
+                  <Users className="w-4 h-4 mr-2" />
+                  Account Settings
+                </Button>
+              </Link>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
       {/* Header Section */}
       <div className="mb-12">
         <div className="flex items-center space-x-3 mb-4">
@@ -337,8 +381,8 @@ export function DashboardClient() {
             )}
           </Card>
 
-          {/* Quick Actions */}
-          <Card className="p-6">
+          {/* Quick Actions - hide on mobile as drawer is available */}
+          <Card className="p-6 hidden lg:block">
             <h3 className="font-semibold text-lg mb-4">Quick Actions</h3>
             <div className="space-y-3">
               <Link href="/plan-gallery">

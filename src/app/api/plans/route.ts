@@ -105,12 +105,21 @@ export async function GET(req: NextRequest) {
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '12')
     const offset = (page - 1) * limit
+    const mine = searchParams.get('mine') === 'true'
 
     let query = supabase
       .from('public_plan')
       .select('plan_id, title, category, summary, created_at, public_url')
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1)
+
+    if (mine) {
+      const user = await currentUser()
+      if (!user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
+      query = query.eq('created_by', user.id)
+    }
 
     if (category && category !== 'all') {
       query = query.eq('category', category)
