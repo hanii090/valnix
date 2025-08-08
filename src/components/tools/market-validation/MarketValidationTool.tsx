@@ -24,6 +24,7 @@ import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { Textarea } from '@/components/ui/textarea'
 
 interface MarketAnalysis {
   marketSize: {
@@ -153,11 +154,11 @@ export function MarketValidationTool() {
             <h2 className="text-xl font-semibold">Describe Your Market</h2>
           </div>
           
-          <textarea
+          <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Describe your target market, including customer segments, market size, and the problems you're solving..."
-            className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
+            className="min-h-[10rem] resize-none"
             disabled={isStreaming}
           />
 

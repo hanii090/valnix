@@ -23,6 +23,7 @@ import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { Textarea } from '@/components/ui/textarea'
 
 export function IdeaRefinerTool() {
   const [input, setInput] = useState('')
@@ -95,11 +96,11 @@ export function IdeaRefinerTool() {
             <Lightbulb className="w-6 h-6 text-brand" />
             <h2 className="text-xl font-semibold">Describe Your Idea</h2>
           </div>
-          <textarea
+          <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Describe your idea, target user, and problem you solve..."
-            className="w-full h-40 p-4 border-2 rounded-xl resize-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200"
+            className="min-h-[10rem] resize-none"
             disabled={isStreaming}
           />
           <Button
