@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import matter from 'gray-matter'
 import { supabase } from '@/lib/supabase'
+import type { Metadata } from 'next'
 
 type Post = {
   slug: string
@@ -108,4 +109,20 @@ export default async function BlogPage() {
       </div>
     </main>
   )
+}
+
+export const metadata: Metadata = {
+  title: 'Blog | Valnix',
+  description: 'Insights, strategies, and guides for founders using AI to build better businesses.',
+  openGraph: {
+    title: 'Valnix Blog',
+    description: 'Insights, strategies, and guides for founders.',
+    url: (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/blog',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Valnix Blog',
+    description: 'Insights, strategies, and guides for founders.'
+  }
 }

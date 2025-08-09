@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { SignedOut, SignInButton } from '@clerk/nextjs'
 import { PricingCards } from '@/components/pricing/PricingCards'
@@ -128,4 +129,19 @@ export default async function PricingPage({ searchParams }: { searchParams?: Pro
         </div>
       </main>
   )
+}
+
+export const metadata: Metadata = {
+  title: 'Pricing | Valnix',
+  description: 'Simple, transparent pricing for AI-powered business planning. Start free and upgrade as you grow.',
+  openGraph: {
+    title: 'Valnix Pricing',
+    description: 'Simple, transparent pricing for AI-powered business planning.',
+    url: (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/pricing',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Valnix Pricing',
+    description: 'Simple, transparent pricing for AI-powered business planning.'
+  }
 }

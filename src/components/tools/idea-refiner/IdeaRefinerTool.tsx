@@ -14,13 +14,13 @@ import {
   Lightbulb,
   AlertCircle
 } from 'lucide-react'
-import { Share } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { useUser } from '@clerk/nextjs'
@@ -67,8 +67,8 @@ export function IdeaRefinerTool() {
 
   const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
     if (!result?.markdown) return
-    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
-    const isFree = planTier === 'Free'
+  const planTier = normalizePlanTier(user?.publicMetadata?.plan)
+  const branding = getExportOptionsForPlan(planTier)
     const title = 'Idea Refinement'
     if (format === 'pdf') {
       const bytes = await exportToPDF({
@@ -76,7 +76,9 @@ export function IdeaRefinerTool() {
         content: result.markdown,
         subject: 'Idea Refinement Report',
         companyName: company,
-        watermark: isFree,
+    includeBranding: branding.pdf.includeBranding,
+    watermark: branding.pdf.watermark,
+    watermarkText: branding.pdf.watermarkText,
       })
       downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
     } else {
@@ -84,6 +86,7 @@ export function IdeaRefinerTool() {
         title,
         content: result.markdown,
         subject: 'Idea Refinement Report',
+    includeBranding: branding.word.includeBranding,
       })
       downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
     }
@@ -164,10 +167,6 @@ export function IdeaRefinerTool() {
                 {result?.markdown && (
                   <ShareButton title="Idea Refinement" text={result.markdown.slice(0, 500)} />
                 )}
-                <Button variant="outline" size="sm" className="flex items-center space-x-2">
-                  <Share className="w-4 h-4" />
-                  <span>Share</span>
-                </Button>
               </div>
             </div>
             <TabsList>

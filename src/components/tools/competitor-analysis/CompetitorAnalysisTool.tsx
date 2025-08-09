@@ -14,6 +14,7 @@ import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { useUser } from '@clerk/nextjs'
 import { ShareButton } from '@/components/tools/ShareButton'
 
@@ -77,8 +78,8 @@ export function CompetitorAnalysisTool() {
 
   const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
     if (!result?.markdown) return
-    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
-    const isFree = planTier === 'Free'
+    const planTier = normalizePlanTier(user?.publicMetadata?.plan)
+    const branding = getExportOptionsForPlan(planTier)
     const title = 'Competitor Analysis'
     if (format === 'pdf') {
       const bytes = await exportToPDF({
@@ -86,7 +87,9 @@ export function CompetitorAnalysisTool() {
         content: result.markdown,
         subject: 'Competitor Analysis Report',
         companyName: company,
-        watermark: isFree,
+        includeBranding: branding.pdf.includeBranding,
+        watermark: branding.pdf.watermark,
+        watermarkText: branding.pdf.watermarkText,
       })
       downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
     } else {
@@ -94,6 +97,7 @@ export function CompetitorAnalysisTool() {
         title,
         content: result.markdown,
         subject: 'Competitor Analysis Report',
+        includeBranding: branding.word.includeBranding,
       })
       downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
     }

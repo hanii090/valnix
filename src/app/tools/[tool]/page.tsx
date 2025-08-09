@@ -1,6 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
 import { TOOLS, type ToolId } from '@/lib/constants'
+import type { Metadata } from 'next'
 type Params = Promise<{ tool: string }>
 import { checkToolAccess } from '@/lib/usage'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
@@ -76,4 +77,27 @@ export default async function ToolPage({ params }: { params: Params }) {
 
 export function generateStaticParams() {
   return validTools.map((tool) => ({ tool }))
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { tool } = await params
+  const info = TOOLS.find((t) => t.id === tool)
+  const titleBase = info ? `${info.name} | Tools` : 'Tools'
+  const description = info?.description || 'AI tools for business planning.'
+  const url = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/tools/${tool}`
+  return {
+    title: `${titleBase} | Valnix`,
+    description,
+    openGraph: {
+      title: titleBase,
+      description,
+      url,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: titleBase,
+      description,
+    },
+  }
 }

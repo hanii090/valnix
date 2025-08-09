@@ -20,6 +20,7 @@ import {
 import ReactMarkdown from 'react-markdown'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
@@ -140,8 +141,8 @@ export const BusinessPlanTool: FC = () => {
 
   const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
     if (!result?.markdown) return
-    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
-    const isFree = planTier === 'Free'
+  const planTier = normalizePlanTier(user?.publicMetadata?.plan)
+  const branding = getExportOptionsForPlan(planTier)
     const title = 'Business Plan'
     if (format === 'pdf') {
       const bytes = await exportToPDF({
@@ -149,7 +150,9 @@ export const BusinessPlanTool: FC = () => {
         content: result.markdown,
         subject: 'Business Plan Report',
         companyName: company,
-        watermark: isFree,
+    includeBranding: branding.pdf.includeBranding,
+    watermark: branding.pdf.watermark,
+    watermarkText: branding.pdf.watermarkText,
       })
       downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
     } else {
@@ -157,6 +160,7 @@ export const BusinessPlanTool: FC = () => {
         title,
         content: result.markdown,
         subject: 'Business Plan Report',
+    includeBranding: branding.word.includeBranding,
       })
       downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
     }

@@ -17,7 +17,7 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
         await navigator.clipboard.writeText(`${title}\n\n${text}`)
         alert('Link copied to clipboard')
       }
-    } catch (e) {
+  } catch {
       // no-op
     }
   }

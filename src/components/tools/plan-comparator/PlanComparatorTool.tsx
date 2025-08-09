@@ -12,7 +12,6 @@ import {
   CheckCircle,
   Copy,
   Download,
-  Share,
   Scale,
   AlertCircle
 } from 'lucide-react'
@@ -22,6 +21,8 @@ import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { ShareButton } from '@/components/tools/ShareButton'
+import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 
@@ -64,8 +65,8 @@ export function PlanComparatorTool() {
 
   const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
     if (!result?.markdown) return
-    const planTier = (user?.publicMetadata?.plan as string) || 'Free'
-    const isFree = planTier === 'Free'
+    const planTier = normalizePlanTier(user?.publicMetadata?.plan)
+    const branding = getExportOptionsForPlan(planTier)
     const title = 'Plan Comparison'
     if (format === 'pdf') {
       const bytes = await exportToPDF({
@@ -73,7 +74,9 @@ export function PlanComparatorTool() {
         content: result.markdown,
         subject: 'Plan Comparison',
         companyName: company,
-        watermark: isFree,
+        includeBranding: branding.pdf.includeBranding,
+        watermark: branding.pdf.watermark,
+        watermarkText: branding.pdf.watermarkText,
       })
       downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
     } else {
@@ -81,6 +84,7 @@ export function PlanComparatorTool() {
         title,
         content: result.markdown,
         subject: 'Plan Comparison',
+        includeBranding: branding.word.includeBranding,
       })
       downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
     }
@@ -144,10 +148,9 @@ export function PlanComparatorTool() {
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
-                <Button variant="outline" size="sm" className="flex items-center space-x-2">
-                  <Share className="w-4 h-4" />
-                  <span>Share</span>
-                </Button>
+                {result?.markdown && (
+                  <ShareButton title="Plan Comparison" text={result.markdown.slice(0, 500)} />
+                )}
               </div>
             </div>
             <TabsList>
