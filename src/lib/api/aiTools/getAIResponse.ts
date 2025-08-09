@@ -32,7 +32,7 @@ export async function getAIResponse(toolName: string, userInput: string, quality
     'Content-Type': 'application/json',
   }
   const body: any = {
-    model: 'openrouter/free/gpt-3.5',
+    model: 'openai/gpt-oss-20b:free',
     messages,
     temperature: qc.temperature,
     max_tokens: qc.maxTokens,
@@ -45,7 +45,7 @@ export async function getAIResponse(toolName: string, userInput: string, quality
       headers['HTTP-Referer'] = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
       headers['X-Title'] = 'Valnix AI Platform'
   // Always use OpenRouter free model for now
-  body.model = 'openrouter/free/gpt-3.5'
+  body.model = 'openai/gpt-oss-20b:free'
       const res = await fetch(OPENROUTER_API_URL, { method: 'POST', headers, body: JSON.stringify(body) })
       if (!res.ok) throw new Error(`OpenRouter error ${res.status}`)
       const json = await res.json()

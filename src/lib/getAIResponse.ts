@@ -24,7 +24,7 @@ function pickProvider(): Provider {
 
 function getModel(): string {
   // Always use OpenRouter free model for now
-  return 'openrouter/free/gpt-3.5'
+  return 'openai/gpt-oss-20b:free'
 }
 
 function qualityConfig(quality: Quality) {

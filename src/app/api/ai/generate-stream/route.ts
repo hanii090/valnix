@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
           const headers: Record<string, string> = { 'Content-Type': 'application/json' }
           let url = ''
           const body: Record<string, unknown> = {
-            model: 'openrouter/free/gpt-3.5',
+            model: 'openai/gpt-oss-20b:free',
             messages: [
               { role: 'system', content: tool.systemPrompt },
               { role: 'user', content: tool.userPromptTemplate.replace('{userInput}', userInput) },
