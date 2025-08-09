@@ -6,13 +6,16 @@ const isPublicRoute = createRouteMatcher([
   '/plan-gallery',
   '/plans(.*)',
   '/auth(.*)',
+  // Clerk OAuth/SSO callbacks must be public
+  '/auth/sign-in/sso-callback(.*)',
+  '/auth/sign-up/sso-callback(.*)',
+  '/api/auth(.*)',
   // Also allow legacy top-level auth routes used for redirects
   '/sign-in',
   '/sign-up',
   // Tools are private per requirements
   '/api/plans(.*)',
   '/api/webhooks(.*)',
-  '/api/auth(.*)',
   '/about',
   '/blog(.*)',
   '/docs',

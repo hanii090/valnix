@@ -1,7 +1,14 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  reactStrictMode: true,
+  experimental: {
+    // Disable typedRoutes if causing manifest issues (optional)
+    typedRoutes: false,
+  },
+  images: {
+    domains: ['images.unsplash.com', 'assets.aceternity.com'],
+  },
+}
 
-export default nextConfig;
+export default nextConfig

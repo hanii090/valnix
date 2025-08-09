@@ -6,10 +6,11 @@
 
 type Quality = 'quick' | 'standard' | 'comprehensive'
 
-type Provider = 'together' | 'openrouter'
+type Provider = 'openrouter' | 'together'
 
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
-const TOGETHER_API_URL = 'https://api.together.xyz/v1/chat/completions'
+// Together API disabled for now
+// const TOGETHER_API_URL = 'https://api.together.xyz/v1/chat/completions'
 
 interface Message {
   role: 'system' | 'user' | 'assistant'
@@ -17,18 +18,12 @@ interface Message {
 }
 
 function pickProvider(): Provider {
-  if (process.env.NODE_ENV !== 'production') return 'openrouter'
-  return 'together'
+  // Force OpenRouter in all environments for now
+  return 'openrouter'
 }
 
-function getModel(provider: Provider, tryFallback = false): string {
-  if (provider === 'together') {
-    // Primary: GPT-5 Mini (as requested)
-    if (!tryFallback) return 'gpt-5-mini'
-    // Fallback: open-source turbo model on Together
-    return 'meta-llama/llama-3.1-70b-instruct-turbo'
-  }
-  // Dev free-tier on OpenRouter
+function getModel(): string {
+  // Always use OpenRouter free model for now
   return 'openrouter/free/gpt-3.5'
 }
 
@@ -60,8 +55,8 @@ function commonHeaders(provider: Provider): Record<string, string> {
 }
 
 async function callProvider(provider: Provider, body: Record<string, any>) {
-  const url = provider === 'together' ? TOGETHER_API_URL : OPENROUTER_API_URL
-  const headers = commonHeaders(provider)
+  const url = OPENROUTER_API_URL
+  const headers = commonHeaders('openrouter')
   const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) })
   return res
 }
@@ -87,7 +82,7 @@ export async function getAIResponse(toolName: string, userInput: string, quality
   ]
 
   // Primary attempt
-  const primaryModel = getModel(provider, false)
+  const primaryModel = getModel()
   const body: any = {
     model: primaryModel,
     messages,
@@ -97,7 +92,7 @@ export async function getAIResponse(toolName: string, userInput: string, quality
   }
 
   try {
-    const res = await callProvider(provider, body)
+  const res = await callProvider('openrouter', body)
     if (!res.ok) throw new Error(`${provider} error ${res.status}`)
     const json = await res.json()
     const normalized = normalizeResponse(json)
@@ -105,22 +100,12 @@ export async function getAIResponse(toolName: string, userInput: string, quality
   } catch {
     // Fallback behavior
     try {
-      if (provider === 'together') {
-        // Try Together fallback model
-        const fallbackBody = { ...body, model: getModel('together', true) }
-        const res = await callProvider('together', fallbackBody)
-        if (!res.ok) throw new Error(`together-fallback error ${res.status}`)
-        const json = await res.json()
-        const normalized = normalizeResponse(json)
-        return { ...normalized, provider: 'together' as const }
-      } else {
-        // If OpenRouter dev call failed, try a permissive auto free model
-        const res = await callProvider('openrouter', { ...body, model: 'openrouter/auto' })
-        if (!res.ok) throw new Error(`openrouter-fallback error ${res.status}`)
-        const json = await res.json()
-        const normalized = normalizeResponse(json)
-        return { ...normalized, provider: 'openrouter' as const }
-      }
+  // If OpenRouter dev call failed, try a permissive auto free model
+  const res = await callProvider('openrouter', { ...body, model: 'openrouter/auto' })
+  if (!res.ok) throw new Error(`openrouter-fallback error ${res.status}`)
+  const json = await res.json()
+  const normalized = normalizeResponse(json)
+  return { ...normalized, provider: 'openrouter' as const }
     } catch (err2) {
       // As a last resort in development, provide a deterministic fallback
       if (process.env.NODE_ENV !== 'production') {

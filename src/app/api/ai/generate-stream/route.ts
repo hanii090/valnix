@@ -60,12 +60,12 @@ export async function POST(request: NextRequest) {
           const tool = AI_TOOLS[toolName]
           if (!tool) throw new Error(`Unknown tool: ${toolName}`)
 
-          // provider pick: prefer OpenRouter if key, else Together
-          const provider: 'openrouter' | 'together' = process.env.OPENROUTER_API_KEY ? 'openrouter' : 'together'
+          // Force OpenRouter free model for now
+          const provider = 'openrouter' as const
           const headers: Record<string, string> = { 'Content-Type': 'application/json' }
           let url = ''
           const body: Record<string, unknown> = {
-            model: tool.model,
+            model: 'openrouter/free/gpt-3.5',
             messages: [
               { role: 'system', content: tool.systemPrompt },
               { role: 'user', content: tool.userPromptTemplate.replace('{userInput}', userInput) },
@@ -75,17 +75,10 @@ export async function POST(request: NextRequest) {
             stream: true,
           }
 
-          if (provider === 'openrouter') {
-            url = 'https://openrouter.ai/api/v1/chat/completions'
-            headers['Authorization'] = `Bearer ${process.env.OPENROUTER_API_KEY || ''}`
-            headers['HTTP-Referer'] = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-            headers['X-Title'] = 'Valnix AI Platform'
-          } else {
-            url = 'https://api.together.xyz/v1/chat/completions'
-            headers['Authorization'] = `Bearer ${process.env.TOGETHER_API_KEY || ''}`
-            // Together models: ensure a valid default if our tool model is not supported
-            body.model = body.model || 'meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo'
-          }
+          url = 'https://openrouter.ai/api/v1/chat/completions'
+          headers['Authorization'] = `Bearer ${process.env.OPENROUTER_API_KEY || ''}`
+          headers['HTTP-Referer'] = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+          headers['X-Title'] = 'Valnix AI Platform'
 
           const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) })
           if (!res.ok) {
