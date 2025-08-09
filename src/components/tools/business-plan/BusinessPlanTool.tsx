@@ -12,7 +12,6 @@ import {
   CheckCircle,
   Copy,
   Download,
-  Share,
   FileText,
   Target,
   DollarSign,
@@ -25,6 +24,8 @@ import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/Expor
 import { useUser } from '@clerk/nextjs'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { ShareButton } from '@/components/tools/ShareButton'
+import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { Textarea } from '@/components/ui/textarea'
 
 interface BusinessPlan {
@@ -162,6 +163,20 @@ export const BusinessPlanTool: FC = () => {
     setExportOpen(false)
   }
 
+  const askFollowUp = async (question: string) => {
+    if (!result?.markdown) throw new Error('Generate a plan first')
+    let buffer = result.markdown + "\n\n---\n\n" // keep original, append follow-up
+    const res = await start('business-plan', `${result.markdown}\n\nFollow-up question: ${question}`, {
+      quality: 'standard',
+      onChunk: (chunk) => {
+        buffer += chunk
+        setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
+      }
+    })
+    if (!res.ok) throw new Error('Failed to get follow-up response')
+    return buffer
+  }
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -243,14 +258,9 @@ export const BusinessPlanTool: FC = () => {
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
-                >
-                  <Share className="w-4 h-4" />
-                  <span>Share</span>
-                </Button>
+                {result?.markdown && (
+                  <ShareButton title="Business Plan" text={result.markdown.slice(0, 500)} />
+                )}
               </div>
             </div>
 
@@ -269,6 +279,9 @@ export const BusinessPlanTool: FC = () => {
                     <ReactMarkdown>{result.markdown}</ReactMarkdown>
                   </div>
                 )}
+              </div>
+              <div className="mt-6">
+                <FollowUpBox onAsk={askFollowUp} />
               </div>
             </TabsContent>
 

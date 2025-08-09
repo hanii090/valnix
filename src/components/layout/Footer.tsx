@@ -34,11 +34,7 @@ export function Footer() {
                   Pricing
                 </Link>
               </li>
-              <li>
-                <Link href="/plan-gallery" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                  Plan Gallery
-                </Link>
-              </li>
+              {/* Plan Gallery disabled for now */}
             </ul>
           </div>
 

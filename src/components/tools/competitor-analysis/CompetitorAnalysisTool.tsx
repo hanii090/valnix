@@ -6,15 +6,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Brain,
-  Loader2,
-  CheckCircle,
-  Copy,
-  Download,
-  Share,
-  AlertCircle
-} from 'lucide-react'
+import { Brain, Loader2, CheckCircle, Copy, Download, AlertCircle } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
@@ -23,6 +15,7 @@ import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/Expor
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { useUser } from '@clerk/nextjs'
+import { ShareButton } from '@/components/tools/ShareButton'
 
 interface Competitor {
   name: string
@@ -180,14 +173,9 @@ export function CompetitorAnalysisTool() {
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
-                >
-                  <Share className="w-4 h-4" />
-                  <span>Share</span>
-                </Button>
+                {result?.markdown && (
+                  <ShareButton title="Competitor Analysis" text={result.markdown.slice(0, 500)} />
+                )}
               </div>
             </div>
 

@@ -11,16 +11,18 @@ import {
   CheckCircle,
   Copy,
   Download,
-  Share,
   Lightbulb,
   AlertCircle
 } from 'lucide-react'
+import { Share } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
+import { ShareButton } from '@/components/tools/ShareButton'
+import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -88,6 +90,20 @@ export function IdeaRefinerTool() {
     setExportOpen(false)
   }
 
+  const askFollowUp = async (question: string) => {
+    if (!result?.markdown) throw new Error('Generate a result first')
+    let buffer = result.markdown + "\n\n---\n\n"
+    const res = await start('idea-refiner', `${result.markdown}\n\nFollow-up question: ${question}`, {
+      quality: 'standard',
+      onChunk: (chunk) => {
+        buffer += chunk
+        setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
+      }
+    })
+    if (!res.ok) throw new Error('Failed to get follow-up response')
+    return buffer
+  }
+
   return (
     <div className="space-y-6">
   <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
@@ -145,6 +161,9 @@ export function IdeaRefinerTool() {
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
+                {result?.markdown && (
+                  <ShareButton title="Idea Refinement" text={result.markdown.slice(0, 500)} />
+                )}
                 <Button variant="outline" size="sm" className="flex items-center space-x-2">
                   <Share className="w-4 h-4" />
                   <span>Share</span>
@@ -163,6 +182,9 @@ export function IdeaRefinerTool() {
                     <ReactMarkdown>{result.markdown}</ReactMarkdown>
                   </div>
                 )}
+              </div>
+              <div className="mt-6">
+                <FollowUpBox onAsk={askFollowUp} />
               </div>
             </TabsContent>
           </Tabs>

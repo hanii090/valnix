@@ -68,12 +68,7 @@ export function Navbar() {
                 >
                   Tools
                 </Link>
-                <Link
-                  href="/plan-gallery"
-                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/plan-gallery' ? 'text-foreground' : 'text-muted-foreground'}`}
-                >
-                  Gallery
-                </Link>
+                {/* Gallery disabled for now */}
                 <Link
                   href="/billing"
                   className={`text-sm transition-colors hover:text-foreground ${pathname === '/billing' ? 'text-foreground' : 'text-muted-foreground'}`}
@@ -104,12 +99,7 @@ export function Navbar() {
                 >
                   Pricing
                 </Link>
-                <Link
-                  href="/plan-gallery"
-                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/plan-gallery' ? 'text-foreground' : 'text-muted-foreground'}`}
-                >
-                  Gallery
-                </Link>
+                {/* Gallery disabled for now */}
                 <Link href="/blog" className={`text-sm transition-colors hover:text-foreground ${pathname === '/blog' ? 'text-foreground' : 'text-muted-foreground'}`}>
                   Blog
                 </Link>
@@ -219,14 +209,7 @@ export function Navbar() {
                         Tools
                       </Link>
                     </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        href="/plan-gallery"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                      >
-                        Gallery
-                      </Link>
-                    </SheetClose>
+                    {/* Gallery disabled for now */}
                     {/* Hide explicit Account menu item in mobile body when signed in to avoid duplication with header section */}
                   </>
                 ) : (
@@ -239,14 +222,7 @@ export function Navbar() {
                         Pricing
                       </Link>
                     </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        href="/plan-gallery"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                      >
-                        Gallery
-                      </Link>
-                    </SheetClose>
+                    {/* Gallery disabled for now */}
                     <SheetClose asChild>
                       <Link
                         href="#features"
