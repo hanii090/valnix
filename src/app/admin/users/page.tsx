@@ -1,10 +1,9 @@
 import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { ArrowLeft, MoreHorizontal } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { requireAdmin } from '@/lib/admin'
+import { AdminUserRow } from '@/components/admin/AdminUserRow'
 
 async function getUsers() {
   const { data: users, error } = await supabase
@@ -104,35 +103,13 @@ export default async function AdminUsersPage() {
               ) : (
                 <div className="space-y-4">
                   {users.map((user) => (
-                    <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                          {user.user_id.slice(-2).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="font-medium">{user.user_id}</p>
-                          <p className="text-sm text-muted-foreground">
-                            Joined {new Date(user.created_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-4">
-                        <Badge variant={user.plan_name === 'Free' ? 'secondary' : 'default'}>
-                          {user.plan_name}
-                        </Badge>
-                        
-                        {user.renew_at && (
-                          <p className="text-sm text-muted-foreground">
-                            Renews {new Date(user.renew_at).toLocaleDateString()}
-                          </p>
-                        )}
-                        
-                        <Button variant="outline" size="sm">
-                          <MoreHorizontal size={16} />
-                        </Button>
-                      </div>
-                    </div>
+                    <AdminUserRow
+                      key={user.user_id}
+                      userId={user.user_id}
+                      planName={user.plan_name}
+                      createdAt={user.created_at}
+                      renewAt={user.renew_at}
+                    />
                   ))}
                 </div>
               )}

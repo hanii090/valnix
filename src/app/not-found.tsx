@@ -82,10 +82,10 @@ export default function NotFound() {
                   Account Settings
                 </Link>
                 <Link 
-                  href="/billing" 
+                  href="/pricing" 
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Billing
+                  Pricing
                 </Link>
               </div>
             </div>

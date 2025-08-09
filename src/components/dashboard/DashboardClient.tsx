@@ -94,7 +94,8 @@ export function DashboardClient() {
   }
 
   const handleUpgradeClick = () => {
-    window.location.href = '/billing'
+    const redirect = '/dashboard'
+    window.location.href = `/pricing?upgrade=1&redirect_url=${encodeURIComponent(redirect)}`
   }
 
   const getGreeting = () => {
@@ -166,7 +167,7 @@ export function DashboardClient() {
             </SheetHeader>
             <div className="p-4 space-y-3">
               <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
-              <QuickAction href="/billing" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
+              <QuickAction href="/pricing?upgrade=1&redirect_url=%2Fdashboard" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
               <QuickAction href="/account" icon={<Users className="w-4 h-4" />}>Account Settings</QuickAction>
             </div>
           </SheetContent>
@@ -374,7 +375,7 @@ export function DashboardClient() {
             <h3 className="font-semibold text-lg mb-4">Quick Actions</h3>
             <div className="space-y-3">
               <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
-              <QuickAction href="/billing" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
+              <QuickAction href="/pricing?upgrade=1&redirect_url=%2Fdashboard" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
               <QuickAction href="/account" icon={<Users className="w-4 h-4" />}>Account Settings</QuickAction>
             </div>
           </Card>

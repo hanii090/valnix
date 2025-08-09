@@ -97,7 +97,7 @@ export async function getAIResponse(toolName: string, userInput: string, quality
           const markdown = json.choices?.[0]?.message?.content || ''
           return { markdown, rawJson: json, provider: 'openrouter' }
         }
-      } catch (_) {
+  } catch {
         throw e
       }
     }

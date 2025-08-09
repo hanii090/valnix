@@ -1,6 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
 import { TOOLS, type ToolId } from '@/lib/constants'
+type Params = Promise<{ tool: string }>
 import { checkToolAccess } from '@/lib/usage'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
 
@@ -14,18 +15,14 @@ const validTools = [
   'business-plan'
 ]
 
-export default async function ToolPage({ 
-  params
-}: { 
-  params: Promise<{ tool: string }>
-}) {
+export default async function ToolPage({ params }: { params: Params }) {
   // Get current authenticated user
   const user = await currentUser()
 
   // Proper auth handling with redirect URL to prevent double login
   if (!user) {
-    const resolved = await params
-    const currentPath = `/tools/${resolved.tool}`
+    const { tool: incomingTool } = await params
+    const currentPath = `/tools/${incomingTool}`
     redirect(`/auth/sign-in?redirect_url=${encodeURIComponent(currentPath)}`)
   }
 
@@ -78,7 +75,5 @@ export default async function ToolPage({
 }
 
 export function generateStaticParams() {
-  return validTools.map((tool) => ({
-    tool,
-  }))
+  return validTools.map((tool) => ({ tool }))
 }

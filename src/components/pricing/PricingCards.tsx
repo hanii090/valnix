@@ -5,7 +5,10 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PRICING_PLANS } from '@/lib/stripe'
+import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
+
+type Currency = 'USD' | 'EUR' | 'GBP'
 
 interface PricingCardsProps {
   currentPlan?: string
@@ -15,6 +18,18 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   const [loading, setLoading] = useState<string | null>(null)
   const [interval, setInterval] = useState<'month' | 'year'>('month')
   const [error, setError] = useState<string | null>(null)
+  const [currency, setCurrency] = useState<Currency>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem('currency')
+      if (saved === 'USD' || saved === 'EUR' || saved === 'GBP') return saved
+    }
+    return 'GBP'
+  })
+
+  // Persist currency selection
+  if (typeof window !== 'undefined') {
+    try { window.localStorage.setItem('currency', currency) } catch {}
+  }
 
   const handleUpgrade = async (planName: string) => {
     if (planName === 'free') return
@@ -23,7 +38,9 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
     setError(null)
 
     try {
-      const isExistingPaid = currentPlan !== 'free'
+    const isExistingPaid = currentPlan !== 'free'
+    const url = new URL(window.location.href)
+    const redirectUrl = url.searchParams.get('redirect_url') || undefined
       const response = await fetch('/api/billing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -31,7 +48,9 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           action: isExistingPaid ? 'change-plan' : 'create-checkout',
           planName: planName.toLowerCase(),
           interval,
-          prorate: true
+      prorate: true,
+      currency,
+      redirect_url: redirectUrl
         })
       })
 
@@ -45,7 +64,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       } else {
         // Better error handling for configuration issues
         if (response.status === 503) {
-          setError('Billing system is currently being configured. Please try again later or contact support.')
+          setError('Billing system is being configured. Please try again later or contact support.')
         } else {
           setError(data.error || 'Failed to create checkout session')
         }
@@ -74,6 +93,18 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
             <TabsTrigger value="year">Yearly</TabsTrigger>
           </TabsList>
         </Tabs>
+          <div className="inline-flex items-center gap-2 text-sm mt-3">
+          <span className="text-muted-foreground">Currency:</span>
+          <select
+            className="border rounded-md px-2 py-1"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as Currency)}
+          >
+            <option value="GBP">GBP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
       </div>
 
       {error && (
@@ -92,12 +123,12 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           const yearlyDiscount = isPaid && interval === 'year'
             ? getYearlyDiscount(PRICING_PLANS[key as 'starter' | 'pro'].price, PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice)
             : 0
-          const formatPrice = (amount?: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'GBP', minimumFractionDigits: 0 }).format(amount || 0)
+          const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 
           return (
             <Card 
               key={key} 
-              className={`p-6 relative ${key === 'starter' ? 'ring-2 ring-blue-500' : ''} ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
+              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'starter' ? 'ring-2 ring-blue-500/60' : ''} ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
             >
               {key === 'starter' && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
@@ -115,7 +146,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                       <span className="text-2xl font-bold">Free</span>
                     ) : (
                       <div className="flex items-baseline">
-            <span className="text-2xl font-bold">{formatPrice(price as number)}</span>
+            <span className="text-2xl font-bold">{formatPriceLocal(price as number)}</span>
                         <span className="text-gray-500 ml-1">
                           /{interval === 'year' ? 'year' : 'month'}
                         </span>

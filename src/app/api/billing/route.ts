@@ -16,15 +16,15 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { action, planName, interval = 'month' } = body
+    const { action, planName, interval = 'month', currency: bodyCurrency, redirect_url } = body
 
     if (action === 'create-checkout') {
-      return await createCheckoutSession(user, planName, interval)
+      return await createCheckoutSession(user, planName, interval, bodyCurrency, redirect_url)
     } else if (action === 'create-portal') {
       return await createBillingPortal(user)
     } else if (action === 'change-plan') {
       const { prorate = true } = body
-      return await changePlan(user, planName, interval, Boolean(prorate))
+      return await changePlan(user, planName, interval, Boolean(prorate), bodyCurrency)
     } else if (action === 'cancel-subscription') {
       return await cancelSubscription(user)
     }
@@ -43,7 +43,13 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function createCheckoutSession(user: User, planName: string, interval: string) {
+async function createCheckoutSession(
+  user: User,
+  planName: string,
+  interval: string,
+  requestedCurrency?: string,
+  redirectUrl?: string
+) {
   const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
   
   if (!plan || planName === 'free') {
@@ -75,7 +81,7 @@ async function createCheckoutSession(user: User, planName: string, interval: str
     )
   }
 
-  const currency = getDefaultCurrency()
+  const currency = (requestedCurrency as ReturnType<typeof getDefaultCurrency>) || getDefaultCurrency()
   const priceId = resolvePriceId(planName, interval === 'year' ? 'year' : 'month', currency)
   
   // Validate that price ID is properly configured
@@ -99,8 +105,8 @@ async function createCheckoutSession(user: User, planName: string, interval: str
         },
       ],
       mode: 'subscription',
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?success=true&plan=${planName}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
+      success_url: `${process.env.NEXT_PUBLIC_APP_URL}${redirectUrl || '/dashboard'}?success=true&plan=${planName}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}${redirectUrl ? `/pricing?canceled=true&redirect_url=${encodeURIComponent(redirectUrl)}` : '/pricing?canceled=true'}`,
       allow_promotion_codes: true,
       billing_address_collection: 'required',
       customer_update: {
@@ -125,7 +131,13 @@ async function createCheckoutSession(user: User, planName: string, interval: str
   }
 }
 
-async function changePlan(user: User, planName: string, interval: string, prorate: boolean) {
+async function changePlan(
+  user: User,
+  planName: string,
+  interval: string,
+  prorate: boolean,
+  requestedCurrency?: string
+) {
   const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
 
   if (!plan || planName === 'free') {
@@ -155,7 +167,7 @@ async function changePlan(user: User, planName: string, interval: string, prorat
     )
   }
 
-  const currency = getDefaultCurrency()
+  const currency = (requestedCurrency as ReturnType<typeof getDefaultCurrency>) || getDefaultCurrency()
   const priceId = resolvePriceId(planName, interval === 'year' ? 'year' : 'month', currency)
   if (!priceId || priceId.includes('replace_me') || priceId === '') {
     console.error(`Billing configuration error for ${planName} plan. Price ID: ${priceId}`)
@@ -169,7 +181,7 @@ async function changePlan(user: User, planName: string, interval: string, prorat
     // Retrieve subscription to get the current item
     const subscription = await stripe.subscriptions.retrieve(subRow.stripe_id)
     const currentItem = subscription.items.data[0]
-    const updated = await stripe.subscriptions.update(subscription.id, {
+  const updated = await stripe.subscriptions.update(subscription.id, {
       items: [
         { id: currentItem.id, price: priceId }
       ],
