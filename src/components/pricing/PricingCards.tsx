@@ -80,15 +80,19 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {Object.entries(PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
-          const price = interval === 'year' && 'yearlyPrice' in plan ? plan.yearlyPrice : plan.price
-          const yearlyDiscount = 'yearlyPrice' in plan && plan.yearlyPrice ? getYearlyDiscount(plan.price || 0, plan.yearlyPrice) : 0
+          const isPaid = key === 'starter' || key === 'pro'
+          const price = isPaid
+            ? (interval === 'year' ? (PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice) : PRICING_PLANS[key as 'starter' | 'pro'].price)
+            : PRICING_PLANS.free.price
+          const yearlyDiscount = isPaid && interval === 'year'
+            ? getYearlyDiscount(PRICING_PLANS[key as 'starter' | 'pro'].price, PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice)
+            : 0
+          const formatPrice = (amount?: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'GBP', minimumFractionDigits: 0 }).format(amount || 0)
 
           return (
             <Card 
               key={key} 
-              className={`p-6 relative ${
-                key === 'starter' ? 'ring-2 ring-blue-500' : ''
-              } ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
+              className={`p-6 relative ${key === 'starter' ? 'ring-2 ring-blue-500' : ''} ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
             >
               {key === 'starter' && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
@@ -102,17 +106,17 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                 <div>
                   <h3 className="text-lg font-semibold">{plan.name}</h3>
                   <div className="mt-2">
-                    {price === 0 ? (
+          {price === 0 ? (
                       <span className="text-2xl font-bold">Free</span>
                     ) : (
                       <div className="flex items-baseline">
-                        <span className="text-2xl font-bold">£{price}</span>
+            <span className="text-2xl font-bold">{formatPrice(price as number)}</span>
                         <span className="text-gray-500 ml-1">
                           /{interval === 'year' ? 'year' : 'month'}
                         </span>
                       </div>
                     )}
-                    {interval === 'year' && 'yearlyPrice' in plan && plan.yearlyPrice && yearlyDiscount > 0 && (
+                    {interval === 'year' && isPaid && yearlyDiscount > 0 && (
                       <div className="text-sm text-green-600 font-medium">
                         Save {yearlyDiscount}% yearly
                       </div>

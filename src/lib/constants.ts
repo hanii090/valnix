@@ -18,8 +18,8 @@ export const PLAN_LIMITS = {
     features: ['3 AI generations/day', 'Access to 2 basic tools', 'Community support'],
     allowedTools: ['competitor-analysis', 'idea-refiner']
   },
-  premium: {
-    name: 'Premium',
+  starter: {
+    name: 'Starter',
     price: 9.99,
     dailyGenerations: 15,
     toolsAccess: 4,

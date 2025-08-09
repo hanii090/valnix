@@ -51,7 +51,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
     const dailyLimit = getDailyLimit(planName)
     
     // Get plan info for tool access
-    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+  const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
     const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
 
     // Get today's usage

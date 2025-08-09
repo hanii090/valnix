@@ -61,8 +61,9 @@ export class ConfigValidator {
       'STRIPE_STARTER_YEARLY_PRICE_ID',
       'STRIPE_PRO_MONTHLY_PRICE_ID',
       'STRIPE_PRO_YEARLY_PRICE_ID',
-      'STRIPE_BUSINESS_MONTHLY_PRICE_ID',
-      'STRIPE_BUSINESS_YEARLY_PRICE_ID',
+      // Legacy keys to detect and help migrate
+      'STRIPE_PREMIUM_MONTHLY_PRICE_ID',
+      'STRIPE_PREMIUM_YEARLY_PRICE_ID',
       'ADMIN_USER_ID'
     ]
 

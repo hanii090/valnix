@@ -69,14 +69,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     return
   }
 
-  // Get the subscription to extract plan details
+  // Prefer session metadata if available; otherwise map from price ID
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)
-  if (!subscription.items.data[0]?.price?.metadata?.planName) {
-    console.error('No plan name found in subscription metadata')
-    return
-  }
-
-  const planName = subscription.items.data[0].price.metadata.planName
+  const sessionPlan = session.metadata?.plan_name
+  const priceId = subscription.items.data[0]?.price?.id
+  const mappedPlan = priceId ? getPlanNameFromPriceId(priceId) : undefined
+  const planName = (sessionPlan || mappedPlan || 'Free') as string
   const userId = session.metadata?.user_id
 
   if (!userId) {
@@ -208,12 +206,10 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
 function getPlanNameFromPriceId(priceId: string): string {
   // You'll need to set these environment variables with your actual Stripe price IDs
   const priceIdMap: Record<string, string> = {
-    [process.env.STRIPE_STARTER_MONTHLY_PRICE_ID!]: 'Starter',
-    [process.env.STRIPE_STARTER_YEARLY_PRICE_ID!]: 'Starter',
-    [process.env.STRIPE_PRO_MONTHLY_PRICE_ID!]: 'Pro',
-    [process.env.STRIPE_PRO_YEARLY_PRICE_ID!]: 'Pro',
-    [process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID!]: 'Business',
-    [process.env.STRIPE_BUSINESS_YEARLY_PRICE_ID!]: 'Business',
+  [process.env.STRIPE_STARTER_MONTHLY_PRICE_ID!]: 'Starter',
+  [process.env.STRIPE_STARTER_YEARLY_PRICE_ID!]: 'Starter',
+  [process.env.STRIPE_PRO_MONTHLY_PRICE_ID!]: 'Pro',
+  [process.env.STRIPE_PRO_YEARLY_PRICE_ID!]: 'Pro',
   }
 
   return priceIdMap[priceId] || 'Free'

@@ -11,11 +11,11 @@ import { PLAN_LIMITS, type ToolId } from '@/lib/constants';
 // interface removed: use the ToolId-typed version below
 
 // Determine the required plan for a tool
-function getRequiredPlan(toolId: ToolId): 'Free' | 'Premium' | 'Pro' {
+function getRequiredPlan(toolId: ToolId): 'Free' | 'Starter' | 'Pro' {
   if ((PLAN_LIMITS.free.allowedTools as readonly ToolId[]).includes(toolId)) {
     return 'Free'
-  } else if ((PLAN_LIMITS.premium.allowedTools as readonly ToolId[]).includes(toolId)) {
-    return 'Premium'  
+  } else if ((PLAN_LIMITS.starter.allowedTools as readonly ToolId[]).includes(toolId)) {
+    return 'Starter'  
   } else {
     return 'Pro'
   }

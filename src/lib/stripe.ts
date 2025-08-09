@@ -1,7 +1,7 @@
 import Stripe from 'stripe'
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-07-30.basil',
+  // Omit explicit apiVersion to use the SDK's default compatible version
   typescript: true,
 })
 
@@ -28,15 +28,15 @@ export const PRICING_PLANS = {
       'Community support'
     ]
   },
-  premium: {
-    name: 'Premium',
+  starter: {
+    name: 'Starter',
     price: 9.99,
     yearlyPrice: 99.90,
     interval: 'month',
     dailyLimit: 15,
     featuresCount: 4,
-    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID, 'Premium Monthly'),
-    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID, 'Premium Yearly'),
+    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_MONTHLY_PRICE_ID, 'Starter Monthly'),
+    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_YEARLY_PRICE_ID, 'Starter Yearly'),
     features: [
       '15 AI generations per day',
       'Access to 4 business tools',
