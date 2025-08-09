@@ -43,6 +43,9 @@ export const TOOLS = [
     icon: '🔍',
     description: 'Research and analyze your competition to find your competitive advantage',
     shortDescription: 'Research competitors',
+  // Optional SEO overrides
+  seoTitle: 'Competitor Analysis Tool for Startups',
+  seoDescription: 'Analyze competitors, strengths, and gaps to find your unfair advantage.',
   },
   {
     id: 'idea-refiner',
@@ -50,6 +53,8 @@ export const TOOLS = [
     icon: '💡',
     description: 'Refine and improve your business concept with expert insights',
     shortDescription: 'Refine business ideas',
+  seoTitle: 'Startup Idea Refiner',
+  seoDescription: 'Polish your business idea with AI feedback and actionable suggestions.',
   },
   {
     id: 'pitch-generator',
@@ -57,6 +62,8 @@ export const TOOLS = [
     icon: '🎯',
     description: 'Create compelling investor pitches that secure funding',
     shortDescription: 'Generate investor pitches',
+  seoTitle: 'AI Pitch Generator',
+  seoDescription: 'Create concise, compelling investor pitches powered by AI.',
   },
   {
     id: 'pitch-deck-builder',
@@ -64,6 +71,8 @@ export const TOOLS = [
     icon: '📊',
     description: 'Build slide-by-slide pitch deck content for presentations',
     shortDescription: 'Build pitch decks',
+  seoTitle: 'Pitch Deck Builder',
+  seoDescription: 'Generate slide content for your startup pitch deck in minutes.',
   },
   {
     id: 'market-validation',
@@ -71,6 +80,8 @@ export const TOOLS = [
     icon: '📈',
     description: 'Validate your market opportunity and business assumptions',
     shortDescription: 'Validate market fit',
+  seoTitle: 'Market Validation Tool',
+  seoDescription: 'Assess market size, segments, and gaps to validate your opportunity.',
   },
   {
     id: 'plan-comparator',
@@ -78,8 +89,12 @@ export const TOOLS = [
     icon: '⚖️',
     description: 'Compare different business strategies and approaches',
     shortDescription: 'Compare strategies',
+  seoTitle: 'Business Plan Comparator',
+  seoDescription: 'Compare strategies side-by-side to choose the best path forward.',
   },
 ] as const;
+
+export type ToolInfo = (typeof TOOLS)[number]
 
 export const BUSINESS_CATEGORIES = [
   'All',

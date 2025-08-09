@@ -1,8 +1,8 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
-import { TOOLS, type ToolId } from '@/lib/constants'
+import { TOOLS, type ToolId, type ToolInfo } from '@/lib/constants'
 import type { Metadata } from 'next'
-type Params = Promise<{ tool: string }>
+type Params = { tool: string }
 import { checkToolAccess } from '@/lib/usage'
 import { ToolPageClient } from '@/components/tools/ToolPageClient'
 
@@ -22,13 +22,13 @@ export default async function ToolPage({ params }: { params: Params }) {
 
   // Proper auth handling with redirect URL to prevent double login
   if (!user) {
-    const { tool: incomingTool } = await params
+    const { tool: incomingTool } = params
     const currentPath = `/tools/${incomingTool}`
     redirect(`/auth/sign-in?redirect_url=${encodeURIComponent(currentPath)}`)
   }
 
   // Extract and validate tool parameter
-  const { tool } = await params
+  const { tool } = params
 
   // Validate tool parameter
   if (!tool || typeof tool !== 'string') {
@@ -80,10 +80,12 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { tool } = await params
-  const info = TOOLS.find((t) => t.id === tool)
-  const titleBase = info ? `${info.name} | Tools` : 'Tools'
-  const description = info?.description || 'AI tools for business planning.'
+  const { tool } = params
+  const info = TOOLS.find((t) => t.id === tool) as ToolInfo | undefined
+  const titleFromParam = tool.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  const baseTitle = info?.seoTitle ?? titleFromParam
+  const titleBase = `${baseTitle} | Tools`
+  const description = info?.seoDescription || 'AI tools for business planning.'
   const url = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/tools/${tool}`
   return {
     title: `${titleBase} | Valnix`,
@@ -93,11 +95,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description,
       url,
       type: 'website',
+      images: [`${url}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: titleBase,
       description,
+      images: [`${url}/opengraph-image`],
     },
   }
 }

@@ -9,11 +9,12 @@ export function normalizePlanTier(input: unknown): PlanTier {
 
 export function getExportOptionsForPlan(plan: PlanTier) {
   const isFree = plan === 'Free'
-  const includeBranding = true // keep subtle branding in exports
-  const watermark = isFree
-  const watermarkText = isFree
-    ? 'Valnix Free • Upgrade for watermark-free exports'
-    : undefined
+  const includeBranding = process.env.NEXT_PUBLIC_EXPORT_INCLUDE_BRANDING !== 'false'
+  const watermark = process.env.NEXT_PUBLIC_EXPORT_WATERMARK
+    ? process.env.NEXT_PUBLIC_EXPORT_WATERMARK === 'true'
+    : isFree
+  const watermarkText = process.env.NEXT_PUBLIC_EXPORT_WATERMARK_TEXT
+    || (isFree ? 'Valnix Free • Upgrade for watermark-free exports' : undefined)
 
   return {
     pdf: {

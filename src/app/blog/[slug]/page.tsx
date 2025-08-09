@@ -110,11 +110,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       type: 'article',
       publishedTime: new Date(post.date).toISOString(),
       tags: [post.category],
+  images: [`${url}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
+  images: [`${url}/opengraph-image`],
     },
   }
 }
