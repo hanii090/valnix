@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
+import { PLAN_TEMPLATES } from '@/lib/templates'
 
 interface PublicPlan {
   plan_id: string
@@ -20,109 +21,17 @@ interface PlanGalleryProps {
   showFilters?: boolean
 }
 
-// Pre-built template business plans for inspiration
-const FEATURED_TEMPLATES = [
-  {
-    plan_id: 'template-saas-1',
-    title: 'SaaS Marketing Platform',
-    category: 'Technology',
-    summary: 'AI-powered marketing automation platform for small businesses. Includes customer acquisition strategy, subscription model, and growth projections.',
-    created_at: '2024-01-15',
-    public_url: '/templates/saas-marketing-platform',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-ecommerce-1',
-    title: 'Sustainable Fashion E-commerce',
-    category: 'E-commerce',
-    summary: 'Eco-friendly fashion brand with direct-to-consumer model. Features market analysis, sustainability strategy, and 5-year financial projections.',
-    created_at: '2024-01-20',
-    public_url: '/templates/sustainable-fashion',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-healthcare-1',
-    title: 'Telemedicine Consultation Platform',
-    category: 'Healthcare',
-    summary: 'Virtual healthcare platform connecting patients with specialists. Comprehensive regulatory analysis, user acquisition, and scaling strategy.',
-    created_at: '2024-01-25',
-    public_url: '/templates/telemedicine-platform',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-food-1',
-    title: 'Farm-to-Table Delivery Service',
-    category: 'Food & Beverage',
-    summary: 'Local organic food delivery service. Includes supply chain strategy, customer retention model, and expansion roadmap.',
-    created_at: '2024-01-30',
-    public_url: '/templates/farm-to-table',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-fintech-1',
-    title: 'Personal Finance App',
-    category: 'Finance',
-    summary: 'AI-driven personal budgeting and investment app. Features competitor analysis, monetization strategy, and user growth projections.',
-    created_at: '2024-02-05',
-    public_url: '/templates/personal-finance-app',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-edtech-1',
-    title: 'Online Learning Platform',
-    category: 'Education',
-    summary: 'Interactive online learning platform for professional skills. Comprehensive market analysis, content strategy, and revenue model.',
-    created_at: '2024-02-10',
-    public_url: '/templates/online-learning-platform',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-proptech-1',
-    title: 'Property Management SaaS',
-    category: 'Real Estate',
-    summary: 'Cloud-based property management solution for landlords and property managers. Features pricing strategy and market penetration plan.',
-    created_at: '2024-02-15',
-    public_url: '/templates/property-management-saas',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-mobility-1',
-    title: 'Electric Bike Sharing Service',
-    category: 'Transportation',
-    summary: 'Sustainable urban mobility solution with IoT-enabled e-bikes. Includes market sizing, operations plan, and sustainability metrics.',
-    created_at: '2024-02-20',
-    public_url: '/templates/electric-bike-sharing',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-wellness-1',
-    title: 'Mental Health & Wellness App',
-    category: 'Healthcare',
-    summary: 'Digital mental health platform with AI-powered personalized therapy sessions. Features compliance analysis and user engagement strategy.',
-    created_at: '2024-02-25',
-    public_url: '/templates/mental-health-app',
-    isTemplate: true,
-    featured: true
-  },
-  {
-    plan_id: 'template-cleantech-1',
-    title: 'Smart Energy Management System',
-    category: 'Technology',
-    summary: 'IoT-based energy optimization solution for commercial buildings. Includes ROI analysis, implementation roadmap, and partnership strategy.',
-    created_at: '2024-03-01',
-    public_url: '/templates/smart-energy-management',
-    isTemplate: true,
-    featured: true
-  }
-]
+// Build featured templates from config
+const FEATURED_TEMPLATES = PLAN_TEMPLATES.map(t => ({
+  plan_id: `template-${t.id}`,
+  title: t.title,
+  category: t.category,
+  summary: t.summary,
+  created_at: t.createdAt,
+  public_url: t.href,
+  isTemplate: true,
+  featured: t.featured ?? false
+}))
 
 export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalleryProps) {
   const [plans, setPlans] = useState<PublicPlan[]>([])
@@ -219,7 +128,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
   return (
     <div className="space-y-6">
       {showFilters && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:justify-start justify-center">
           {categories.map((category) => (
             <Button
               key={category}
@@ -234,7 +143,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
         </div>
       )}
 
-      {loading && plans.length === 0 ? (
+  {loading && plans.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Card key={i} className="p-6">
@@ -250,7 +159,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
             </Card>
           ))}
         </div>
-      ) : (
+  ) : (
         <>
           {displayPlans.length === 0 ? (
             <Card className="p-12 text-center">
@@ -273,7 +182,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
               )}
             </Card>
           ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {displayPlans.map((plan) => (
                 <Card key={plan.plan_id} className="p-6 transition-all hover:-translate-y-0.5 hover:shadow-xl">
                   <div className="space-y-4">

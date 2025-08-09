@@ -21,13 +21,8 @@ import {
 import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAPAnimation } from '@/lib/gsap/animations'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { QuickAction } from '@/components/ui/QuickAction'
 
 interface RecentAnalysis {
   id: string
@@ -170,24 +165,9 @@ export function DashboardClient() {
               <SheetTitle>Quick Actions</SheetTitle>
             </SheetHeader>
             <div className="p-4 space-y-3">
-              <Link href="/plan-gallery">
-                <Button variant="outline" className="w-full justify-start">
-                  <Users className="w-4 h-4 mr-2" />
-                  Browse Gallery
-                </Button>
-              </Link>
-              <Link href="/billing">
-                <Button variant="outline" className="w-full justify-start">
-                  <Zap className="w-4 h-4 mr-2" />
-                  Upgrade Plan
-                </Button>
-              </Link>
-              <Link href="/account">
-                <Button variant="outline" className="w-full justify-start">
-                  <Users className="w-4 h-4 mr-2" />
-                  Account Settings
-                </Button>
-              </Link>
+              <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
+              <QuickAction href="/billing" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
+              <QuickAction href="/account" icon={<Users className="w-4 h-4" />}>Account Settings</QuickAction>
             </div>
           </SheetContent>
         </Sheet>
@@ -393,24 +373,9 @@ export function DashboardClient() {
           <Card className="p-6 hidden lg:block">
             <h3 className="font-semibold text-lg mb-4">Quick Actions</h3>
             <div className="space-y-3">
-              <Link href="/plan-gallery">
-                <Button variant="outline" className="w-full justify-start">
-                  <Users className="w-4 h-4 mr-2" />
-                  Browse Gallery
-                </Button>
-              </Link>
-              <Link href="/billing">
-                <Button variant="outline" className="w-full justify-start">
-                  <Zap className="w-4 h-4 mr-2" />
-                  Upgrade Plan
-                </Button>
-              </Link>
-              <Link href="/account">
-                <Button variant="outline" className="w-full justify-start">
-                  <Users className="w-4 h-4 mr-2" />
-                  Account Settings
-                </Button>
-              </Link>
+              <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
+              <QuickAction href="/billing" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
+              <QuickAction href="/account" icon={<Users className="w-4 h-4" />}>Account Settings</QuickAction>
             </div>
           </Card>
         </div>

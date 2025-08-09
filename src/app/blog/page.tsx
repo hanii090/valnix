@@ -4,6 +4,7 @@ import Link from 'next/link'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import matter from 'gray-matter'
+import { supabase } from '@/lib/supabase'
 
 type Post = {
   slug: string
@@ -40,8 +41,42 @@ async function getMdxPosts(): Promise<Post[]> {
   }
 }
 
+async function getCmsPosts(): Promise<Post[]> {
+  try {
+    type Row = {
+      slug: string
+      title: string
+      description?: string
+      category?: string
+      published_at?: string
+      created_at?: string
+      author?: string
+    }
+    const { data, error } = await supabase
+      .from('blog_posts')
+      .select('slug, title, description, category, published_at, created_at, author')
+      .order('published_at', { ascending: false })
+      .limit(24)
+    if (error || !data) return []
+    return (data as Row[]).map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      category: p.category || 'Article',
+      date: p.published_at || p.created_at || new Date().toISOString(),
+      author: p.author || 'Valnix Team'
+    }))
+  } catch {
+    return []
+  }
+}
+
 export default async function BlogPage() {
-  const posts = await getMdxPosts()
+  const [mdx, cms] = await Promise.all([getMdxPosts(), getCmsPosts()])
+  // De-duplicate by slug preferring CMS
+  const map = new Map<string, Post>()
+  for (const p of [...mdx, ...cms]) map.set(p.slug, p)
+  const posts = Array.from(map.values()).sort((a, b) => +new Date(b.date) - +new Date(a.date))
   return (
     <main className="min-h-screen bg-background">
       <div className="container mx-auto px-4 lg:px-8 py-12">

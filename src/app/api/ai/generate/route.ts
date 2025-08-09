@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkUsageLimit, incrementUsage, checkToolAccess } from '@/lib/usage'
-import { getAIResponse } from '@/lib/api/aiTools/getAIResponse'
+import { getAIResponse } from '@/lib/getAIResponse'
 import { supabase } from '@/lib/supabase'
 import { type ToolId } from '@/lib/constants'
 import { 

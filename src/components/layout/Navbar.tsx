@@ -227,32 +227,7 @@ export function Navbar() {
                         Gallery
                       </Link>
                     </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        href="/account"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                      >
-                        Account
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        href="/billing"
-                        className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                      >
-                        Billing
-                      </Link>
-                    </SheetClose>
-                    {isAdminClient(user?.id) && (
-                      <SheetClose asChild>
-                        <Link
-                          href="/admin"
-                          className="text-lg text-muted-foreground hover:text-foreground transition-colors text-left"
-                        >
-                          Admin Panel
-                        </Link>
-                      </SheetClose>
-                    )}
+                    {/* Hide explicit Account menu item in mobile body when signed in to avoid duplication with header section */}
                   </>
                 ) : (
                   <>
@@ -285,7 +260,8 @@ export function Navbar() {
                 
                 <div className="flex flex-col space-y-4 pt-6 border-t border-border">
                   {isSignedIn ? (
-                    <>
+                    // Show user's name only (no duplicate Account entry)
+                    <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground text-left">
                         <User className="w-4 h-4" />
                         <span className="truncate">
@@ -298,12 +274,13 @@ export function Navbar() {
                           Sign Out
                         </Button>
                       </SheetClose>
-                    </>
+                    </div>
                   ) : (
+                    // Show Account (auth) options when not logged in
                     <>
                       <SheetClose asChild>
                         <Button variant="ghost" asChild className="justify-start text-left">
-                          <Link href="/auth/sign-in">Sign In</Link>
+                          <Link href="/auth/sign-in">Account</Link>
                         </Button>
                       </SheetClose>
                       <SheetClose asChild>

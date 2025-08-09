@@ -9,8 +9,7 @@ const isPublicRoute = createRouteMatcher([
   // Also allow legacy top-level auth routes used for redirects
   '/sign-in',
   '/sign-up',
-  // Make tools public here so page-level logic can preserve redirect_url
-  '/tools(.*)',
+  // Tools are private per requirements
   '/api/plans(.*)',
   '/api/webhooks(.*)',
   '/api/auth(.*)',
@@ -18,6 +17,7 @@ const isPublicRoute = createRouteMatcher([
   '/blog(.*)',
   '/docs',
   '/support',
+  '/contact',
   '/terms',
   '/privacy',
   '/templates(.*)'
