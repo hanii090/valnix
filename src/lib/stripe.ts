@@ -1,4 +1,5 @@
 import Stripe from 'stripe'
+import type { Currency } from './currency'
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   // Omit explicit apiVersion to use the SDK's default compatible version
@@ -75,4 +76,26 @@ export function getPlanByName(planName: string): typeof PRICING_PLANS[PlanName] 
 export function getDailyLimit(planName: string): number {
   const plan = getPlanByName(planName)
   return plan?.dailyLimit || 1 // Free plan default
+}
+
+// Resolve a Stripe Price ID by plan/interval and optional currency suffix
+export function resolvePriceId(
+  planName: string,
+  interval: 'month' | 'year',
+  currency?: Currency
+): string | null {
+  const key = planName.toLowerCase() as PlanName
+  const plan = PRICING_PLANS[key]
+  if (!plan || !('stripeMonthlyPriceId' in plan)) return null
+
+  const base = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
+  if (!currency) return base || null
+
+  // Build env var name like STRIPE_STARTER_MONTHLY_PRICE_ID_USD
+  const upperPlan = key.toUpperCase()
+  const upperInterval = interval === 'year' ? 'YEARLY' : 'MONTHLY'
+  const varName = `STRIPE_${upperPlan}_${upperInterval}_PRICE_ID_${currency}`
+  const override = process.env[varName]
+  if (override && !override.includes('replace_me')) return override
+  return base || null
 }

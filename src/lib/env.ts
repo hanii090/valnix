@@ -32,6 +32,7 @@ interface EnvironmentVariables {
   
   // App
   NEXT_PUBLIC_APP_URL: string
+  NEXT_PUBLIC_DEFAULT_CURRENCY?: string
   
   // Optional
   ADMIN_USER_ID?: string
@@ -75,6 +76,7 @@ function validateEnvironment(): EnvironmentVariables {
     
     // App
     NEXT_PUBLIC_APP_URL: validateEnvVar('NEXT_PUBLIC_APP_URL', process.env.NEXT_PUBLIC_APP_URL),
+  NEXT_PUBLIC_DEFAULT_CURRENCY: validateEnvVar('NEXT_PUBLIC_DEFAULT_CURRENCY', process.env.NEXT_PUBLIC_DEFAULT_CURRENCY, false),
     
     // Optional
     ADMIN_USER_ID: validateEnvVar('ADMIN_USER_ID', process.env.ADMIN_USER_ID, false),

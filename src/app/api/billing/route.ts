@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser, User } from '@clerk/nextjs/server'
-import { stripe, PRICING_PLANS } from '@/lib/stripe'
+import { stripe, PRICING_PLANS, resolvePriceId } from '@/lib/stripe'
+import { getDefaultCurrency } from '@/lib/currency'
 import { supabase } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
@@ -21,6 +22,9 @@ export async function POST(req: NextRequest) {
       return await createCheckoutSession(user, planName, interval)
     } else if (action === 'create-portal') {
       return await createBillingPortal(user)
+    } else if (action === 'change-plan') {
+      const { prorate = true } = body
+      return await changePlan(user, planName, interval, Boolean(prorate))
     } else if (action === 'cancel-subscription') {
       return await cancelSubscription(user)
     }
@@ -71,7 +75,8 @@ async function createCheckoutSession(user: User, planName: string, interval: str
     )
   }
 
-  const priceId = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
+  const currency = getDefaultCurrency()
+  const priceId = resolvePriceId(planName, interval === 'year' ? 'year' : 'month', currency)
   
   // Validate that price ID is properly configured
   if (!priceId || priceId.includes('replace_me') || priceId === '') {
@@ -83,6 +88,7 @@ async function createCheckoutSession(user: User, planName: string, interval: str
   }
 
   try {
+    console.info('analytics:checkout_started', { userId: user.id, planName, interval })
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
@@ -103,7 +109,8 @@ async function createCheckoutSession(user: User, planName: string, interval: str
       metadata: {
         user_id: user.id,
         plan_name: planName,
-        interval: interval
+        interval: interval,
+        currency
       }
     })
 
@@ -115,6 +122,66 @@ async function createCheckoutSession(user: User, planName: string, interval: str
       { error: `Payment processing error: ${errorMessage}` },
       { status: 500 }
     )
+  }
+}
+
+async function changePlan(user: User, planName: string, interval: string, prorate: boolean) {
+  const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
+
+  if (!plan || planName === 'free') {
+    return NextResponse.json(
+      { error: 'Invalid target plan' },
+      { status: 400 }
+    )
+  }
+
+  // Ensure the user has an active subscription to update
+  const { data: subRow } = await supabase
+    .from('subscription')
+    .select('stripe_id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!subRow?.stripe_id) {
+    // No subscription yet; fall back to checkout flow
+    return await createCheckoutSession(user, planName, interval)
+  }
+
+  // Type guard for price IDs
+  if (!('stripeMonthlyPriceId' in plan)) {
+    return NextResponse.json(
+      { error: 'Invalid plan selected' },
+      { status: 400 }
+    )
+  }
+
+  const currency = getDefaultCurrency()
+  const priceId = resolvePriceId(planName, interval === 'year' ? 'year' : 'month', currency)
+  if (!priceId || priceId.includes('replace_me') || priceId === '') {
+    console.error(`Billing configuration error for ${planName} plan. Price ID: ${priceId}`)
+    return NextResponse.json(
+      { error: 'Billing configuration incomplete. Please contact support or try again later.' },
+      { status: 503 }
+    )
+  }
+
+  try {
+    // Retrieve subscription to get the current item
+    const subscription = await stripe.subscriptions.retrieve(subRow.stripe_id)
+    const currentItem = subscription.items.data[0]
+    const updated = await stripe.subscriptions.update(subscription.id, {
+      items: [
+        { id: currentItem.id, price: priceId }
+      ],
+  proration_behavior: prorate ? 'create_prorations' : 'none',
+  metadata: { user_id: user.id, plan_name: planName, interval, currency }
+    })
+
+    console.info('analytics:plan_changed', { userId: user.id, planName, interval, prorate })
+    return NextResponse.json({ success: true, subscriptionId: updated.id })
+  } catch (error) {
+    console.error('Stripe change plan failed:', error)
+    return NextResponse.json({ error: 'Failed to change plan' }, { status: 500 })
   }
 }
 

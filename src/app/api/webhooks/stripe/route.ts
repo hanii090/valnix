@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { clerkClient } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import Stripe from 'stripe'
 
@@ -96,6 +97,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     console.error('Error updating subscription:', error)
   } else {
     console.log(`Updated subscription for user ${userId} to ${planName}`)
+    try {
+      const clerk = await clerkClient()
+      await clerk.users.updateUser(userId, { publicMetadata: { plan: planName } })
+    } catch (e) {
+      console.error('Failed to update Clerk user publicMetadata:', e)
+    }
   }
 }
 
@@ -150,6 +157,12 @@ async function handlePaymentFailed(invoice: Stripe.Invoice) {
     console.error('Error downgrading subscription:', error)
   } else {
     console.log(`Downgraded user ${userId} to Free plan due to payment failure`)
+    try {
+      const clerk = await clerkClient()
+      await clerk.users.updateUser(userId, { publicMetadata: { plan: 'Free' } })
+    } catch (e) {
+      console.error('Failed to update Clerk user publicMetadata:', e)
+    }
   }
 }
 
@@ -174,6 +187,12 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     console.error('Error handling subscription deletion:', error)
   } else {
     console.log(`Cancelled subscription for user ${userId}`)
+    try {
+      const clerk = await clerkClient()
+      await clerk.users.updateUser(userId, { publicMetadata: { plan: 'Free' } })
+    } catch (e) {
+      console.error('Failed to update Clerk user publicMetadata:', e)
+    }
   }
 }
 
@@ -200,6 +219,12 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     console.error('Error updating subscription:', error)
   } else {
     console.log(`Updated subscription for user ${userId} to ${planName}`)
+    try {
+      const clerk = await clerkClient()
+      await clerk.users.updateUser(userId, { publicMetadata: { plan: planName } })
+    } catch (e) {
+      console.error('Failed to update Clerk user publicMetadata:', e)
+    }
   }
 }
 

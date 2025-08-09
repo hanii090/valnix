@@ -23,13 +23,15 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
     setError(null)
 
     try {
+      const isExistingPaid = currentPlan !== 'free'
       const response = await fetch('/api/billing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'create-checkout',
+          action: isExistingPaid ? 'change-plan' : 'create-checkout',
           planName: planName.toLowerCase(),
-          interval
+          interval,
+          prorate: true
         })
       })
 
@@ -37,6 +39,9 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
 
       if (response.ok && data.url) {
         window.location.href = data.url
+      } else if (response.ok && data.success) {
+        // Changed in-place; redirect to dashboard
+        window.location.href = '/dashboard?plan-changed=true'
       } else {
         // Better error handling for configuration issues
         if (response.status === 503) {
