@@ -28,18 +28,21 @@ export function FollowUpBox({ onAsk }: Props) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 p-4 rounded-xl border border-border bg-card/50">
+      <label className="text-sm font-medium text-foreground">Follow-up question</label>
       <Textarea
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Ask a follow-up question..."
+        placeholder="Ask a follow-up about the generated plan, e.g. ‘Can you expand the go-to-market?’"
+        className="min-h-24"
       />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">Tip: Be specific to get more actionable answers.</p>
         <Button onClick={submit} disabled={loading || !q.trim()}>
           {loading ? 'Asking…' : 'Ask follow-up'}
         </Button>
-        {error && <span className="text-sm text-red-500">{error}</span>}
       </div>
+      {error && <span className="text-sm text-red-500">{error}</span>}
     </div>
   )
 }
