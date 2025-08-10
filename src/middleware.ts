@@ -31,7 +31,7 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    '/((?!.*\\..*|_next).*)',
+  '/((?!.*\\..*|_next|_vercel|_static|_document).*)',
     '/',
     '/(api|trpc)(.*)'
   ],
