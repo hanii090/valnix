@@ -19,7 +19,7 @@ export default function HomePage() {
       <section className="py-24 bg-gradient-to-br from-background via-accent/5 to-background">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Simple, transparent pricing</h2>
+            <h2 className="font-display heading-tight text-3xl md:text-4xl font-bold mb-3">Simple, transparent pricing</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Start free and upgrade as you grow. No hidden fees.
             </p>

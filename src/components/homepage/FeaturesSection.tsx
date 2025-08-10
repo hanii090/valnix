@@ -59,10 +59,10 @@ export function FeaturesSection() {
       <div className="container mx-auto px-4 lg:px-8">
         {/* Main Features */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+      <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything You Need to{' '}
-              <span className="bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
+        <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-fuchsia-400 bg-clip-text text-transparent">
                 Build
               </span>{' '}
               a Winning Business Plan
@@ -101,10 +101,10 @@ export function FeaturesSection() {
         <div className="bg-gradient-to-br from-card/60 to-accent/10 backdrop-blur-sm rounded-3xl border border-border p-8 lg:p-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
+        <h3 className="font-display heading-tight text-3xl md:text-4xl font-bold text-foreground mb-6">
                 <span className="text-balance">
                   Why Choose{' '}
-                  <span className="bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-fuchsia-400 bg-clip-text text-transparent">
                     Valnix
                   </span>
                   ?

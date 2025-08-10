@@ -3,7 +3,6 @@
 import { useRef, useEffect } from 'react';
 import { ToolCard } from './ToolCard';
 import { TOOLS } from '@/lib/constants';
-import { brandGradients } from '@/lib/utils';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -68,10 +67,10 @@ export function ToolShowcase() {
     <section className="py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
         <div ref={headerRef} className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+      <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything you need to{' '}
-              <span className={brandGradients.text}>
+        <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-fuchsia-400 bg-clip-text text-transparent">
                 build
               </span>{' '}
               and grow

@@ -12,7 +12,7 @@ export function Footer() {
               <div className="w-8 h-8 bg-gradient-to-br from-brand to-brand-light rounded-lg flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-brand-dark" />
               </div>
-              <span className="text-xl font-bold text-foreground">Valnix</span>
+              <span className="text-xl font-bold text-foreground font-display">Valnix</span>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed">
               AI-powered business planning tools for founders and entrepreneurs. 
