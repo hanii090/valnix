@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Play } from 'lucide-react';
 import { useHeroAnimation } from '@/lib/gsap/animations';
+import { Hero3D } from './Hero3D';
 
 export function HeroSection() {
   const heroRef = useHeroAnimation();
@@ -21,8 +22,9 @@ export function HeroSection() {
         <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full blur-2xl"></div>
       </div>
 
-      <div className="relative z-10 container mx-auto px-4 lg:px-8 text-center">
-        <div className="max-w-4xl mx-auto">
+      <div className="relative z-10 container mx-auto px-4 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-8 items-center">
+          <div className="text-center lg:text-left max-w-3xl mx-auto lg:mx-0">
           {/* Badge */}
           <div className="inline-flex items-center px-4 py-2 mb-8 bg-card border border-border rounded-full text-sm text-muted-foreground">
             <span className="w-2 h-2 bg-primary rounded-full mr-2"></span>
@@ -47,7 +49,7 @@ export function HeroSection() {
           </p>
 
           {/* CTA Buttons */}
-          <div className="hero-buttons flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+          <div className="hero-buttons flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-4 mb-12">
             <Button size="lg" className="group" asChild>
               <Link href="/auth/sign-up">
                 Start Free
@@ -71,6 +73,12 @@ export function HeroSection() {
               <Image src="/next.svg" alt="Next.js" width={96} height={24} className="h-6 w-auto" />
               <Image src="/window.svg" alt="Window" width={96} height={24} className="h-6 w-auto" />
             </div>
+          </div>
+          </div>
+
+          {/* 3D Visual */}
+          <div className="hidden lg:flex justify-center">
+            <Hero3D />
           </div>
         </div>
       </div>

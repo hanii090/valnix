@@ -9,6 +9,7 @@ import {
   Shield,
   CheckCircle 
 } from 'lucide-react';
+import { Feature3DTiles } from './Feature3DTiles'
 
 const features = [
   {
@@ -70,6 +71,11 @@ export function FeaturesSection() {
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto text-balance leading-relaxed">
             From idea validation to investor presentations, Valnix provides all the tools and insights you need to turn your business vision into reality.
           </p>
+        </div>
+
+        {/* 3D Feature Tiles */}
+        <div className="mb-16">
+          <Feature3DTiles />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24">
