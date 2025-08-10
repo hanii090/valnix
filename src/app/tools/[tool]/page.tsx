@@ -2,9 +2,11 @@ import { currentUser } from '@clerk/nextjs/server'
 import { redirect, notFound } from 'next/navigation'
 import { TOOLS, type ToolId, type ToolInfo } from '@/lib/constants'
 import type { Metadata } from 'next'
+import { ToolPageClient } from '@/components/tools/ToolPageClient'
 type Params = { tool: string }
 import { checkToolAccess } from '@/lib/usage'
-import { ToolPageClient } from '@/components/tools/ToolPageClient'
+
+// Client component will render on the client; route-level loading.tsx provides a fallback
 
 const validTools = [
   'competitor-analysis',
@@ -79,8 +81,8 @@ export function generateStaticParams() {
   return validTools.map((tool) => ({ tool }))
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { tool } = params
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { tool } = await params
   const info = TOOLS.find((t) => t.id === tool) as ToolInfo | undefined
   const titleFromParam = tool.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
   const baseTitle = info?.seoTitle ?? titleFromParam

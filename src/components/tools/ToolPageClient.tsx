@@ -5,6 +5,7 @@ import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { AlertCircle } from 'lucide-react'
+import { ToolLoading } from '@/components/tools/ToolLoading'
 
 import { CompetitorAnalysisTool } from '@/components/tools/competitor-analysis/CompetitorAnalysisTool'
 import { MarketValidationTool } from '@/components/tools/market-validation/MarketValidationTool'
@@ -61,7 +62,7 @@ export function ToolPageClient({ toolName }: Props) {
 
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
-      <Suspense fallback={<Card className="p-8">Loading tool...</Card>}>
+  <Suspense fallback={<ToolLoading /> }>
         {content}
       </Suspense>
     </div>
