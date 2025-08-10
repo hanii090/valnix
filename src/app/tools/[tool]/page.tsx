@@ -77,9 +77,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
   )
 }
 
-export function generateStaticParams() {
-  return validTools.map((tool) => ({ tool }))
-}
+// Note: We don't export generateStaticParams to keep params typed as a Promise<Params>
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { tool } = await params
