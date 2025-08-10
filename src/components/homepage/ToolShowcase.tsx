@@ -67,15 +67,13 @@ export function ToolShowcase() {
     <section className="py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
         <div ref={headerRef} className="text-center mb-16">
-      <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+          <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
-              Everything you need to{' '}
-        <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-fuchsia-400 bg-clip-text text-transparent">
-                build
-              </span>{' '}
-              and grow
+              <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">AI tools</span>
+              {' '}to plan, validate, and grow your business
             </span>
           </h2>
+          <div className="h-[2px] w-24 mx-auto bg-gradient-to-r from-brand to-brand-light rounded-full mb-4" />
           <p className="text-lg text-muted-foreground text-balance max-w-2xl mx-auto">
             From initial concept to investor pitch, our AI-powered tools help you create 
             professional business documents that drive results.

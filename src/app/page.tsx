@@ -1,6 +1,7 @@
 import { HeroSection } from '@/components/homepage/HeroSection';
 import { ToolShowcase } from '@/components/homepage/ToolShowcase';
 import { FeaturesSection } from '@/components/homepage/FeaturesSection';
+import { TrustedBy } from '@/components/homepage/TrustedBy';
 import { TestimonialsSection } from '@/components/homepage/TestimonialsSection';
 import { FAQSection } from '@/components/homepage/FAQSection';
 import { PricingCards } from '@/components/pricing/PricingCards';
@@ -12,6 +13,7 @@ export default function HomePage() {
     <div>
       <HeroSection />
       <ToolShowcase />
+  <TrustedBy />
       <FeaturesSection />
       <TestimonialsSection />
       
