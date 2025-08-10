@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
+import { useEffect } from 'react';
+import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations';
 
 const faqs = [
   {
@@ -40,6 +42,8 @@ const faqs = [
 
 export function FAQSection() {
   const [openItems, setOpenItems] = useState<number[]>([]);
+  const { staggerAnimation } = useGSAPAnimation();
+  const headerRef = useScrollAnimation('fadeIn');
 
   const toggleItem = (index: number) => {
     setOpenItems(prev => 
@@ -49,13 +53,18 @@ export function FAQSection() {
     );
   };
 
+  useEffect(() => {
+    staggerAnimation('.faq-item', 0.9, 0.1, 'slideUp');
+  }, [staggerAnimation]);
+
   return (
     <section id="faq" className="py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="text-center mb-16">
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="font-display heading-tight text-4xl font-bold text-foreground mb-4">
             Frequently Asked Questions
           </h2>
+          <div className="h-[2px] w-24 mx-auto bg-gradient-to-r from-brand to-brand-light rounded-full mb-4" />
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Everything you need to know about Valnix and our AI-powered business planning platform.
           </p>
@@ -63,10 +72,10 @@ export function FAQSection() {
 
         <div className="max-w-3xl mx-auto">
           <div className="space-y-4">
-            {faqs.map((faq, index) => (
+      {faqs.map((faq, index) => (
               <div
                 key={index}
-                className="bg-card border border-border rounded-xl overflow-hidden"
+        className="faq-item bg-card border border-border rounded-xl overflow-hidden"
               >
                 <button
                   onClick={() => toggleItem(index)}
@@ -76,9 +85,9 @@ export function FAQSection() {
                     {faq.question}
                   </h3>
                   {openItems.includes(index) ? (
-                    <Minus className="w-5 h-5 text-brand flex-shrink-0" />
+          <Minus className="w-5 h-5 text-brand flex-shrink-0" />
                   ) : (
-                    <Plus className="w-5 h-5 text-brand flex-shrink-0" />
+          <Plus className="w-5 h-5 text-brand flex-shrink-0" />
                   )}
                 </button>
                 

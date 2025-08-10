@@ -15,7 +15,7 @@ import {
   Presentation,
   AlertCircle
 } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
@@ -157,12 +157,12 @@ export function PitchDeckBuilderTool() {
               <TabsTrigger value="slides">Slides</TabsTrigger>
             </TabsList>
             <TabsContent value="slides" className="mt-6">
-              <div className="prose prose-lg dark:prose-invert max-w-none">
+              <div className="rounded-xl border border-border bg-card/50 p-6">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={18} />
                 ) : (
                   <div className="transition-opacity duration-300 opacity-100">
-                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                    <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
               </div>

@@ -128,11 +128,11 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           return (
             <Card 
               key={key} 
-              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'starter' ? 'ring-2 ring-blue-500/60' : ''} ${isCurrentPlan ? 'bg-blue-50 border-blue-200' : ''}`}
+              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'starter' ? 'ring-2 ring-[color:var(--color-brand)]/60' : ''} ${isCurrentPlan ? 'bg-[color:var(--color-brand)]/5 border-[color:var(--color-brand)]/30' : ''}`}
             >
               {key === 'starter' && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                  <span className="bg-[color:var(--color-brand)] text-black px-3 py-1 rounded-full text-xs font-medium">
                     Most Popular
                   </span>
                 </div>

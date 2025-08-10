@@ -3,6 +3,26 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 
+type Panel = {
+  title: string
+  lines: string[]
+}
+
+const PANELS: Panel[] = [
+  {
+    title: 'Market Insights',
+    lines: ['TAM: $4.2B', 'Top Segment: SMB SaaS', 'Growth: 18% YoY']
+  },
+  {
+    title: 'Competitor Snapshot',
+    lines: ['Acme Corp — Strong brand', 'BetaSoft — Lower pricing', 'Gap — Vertical focus']
+  },
+  {
+    title: 'Pitch Outline',
+    lines: ['Problem • Solution', 'Traction • Market', 'Business Model • Ask']
+  }
+]
+
 export function Hero3D() {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
@@ -38,7 +58,7 @@ export function Hero3D() {
     <div className="hidden lg:block perspective-[1200px]">
       <div ref={containerRef} className="relative w-[520px] h-[420px] mx-auto [transform-style:preserve-3d]">
         {/* Back glow */}
-        <div className="absolute -inset-8 bg-gradient-to-br from-[#F7A40033] to-[#FFCC7033] blur-3xl rounded-[40px]" />
+        <div className="absolute -inset-8 bg-gradient-to-br from-[#F7A40033] via-[#FFB84D33] to-[#FFCC7033] blur-3xl rounded-[40px]" />
 
         {/* 3D stacked cards */}
         <div className="absolute inset-0 flex items-center justify-center">
@@ -51,16 +71,31 @@ export function Hero3D() {
             <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#0C0C0F] to-[#101014] border border-white/10 shadow-2xl overflow-hidden" style={{ transform: 'translateZ(0px) rotateX(4deg) rotateY(-6deg)' }}>
               {/* Accent ring */}
               <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-[#F7A400] to-[#FFCC70] blur-3xl opacity-20" />
-              {/* Mock UI blocks */}
-              <div className="p-8 space-y-4">
-                <div className="h-10 w-40 rounded-xl bg-gradient-to-r from-[#F7A400] to-[#FFCC70]" />
-                <div className="h-4 w-72 rounded-lg bg-white/10" />
-                <div className="grid grid-cols-3 gap-3 pt-2">
-                  <div className="h-20 rounded-2xl bg-white/5 border border-white/10" />
-                  <div className="h-20 rounded-2xl bg-white/5 border border-white/10" />
-                  <div className="h-20 rounded-2xl bg-white/5 border border-white/10" />
+              {/* Related dynamic content panels */}
+              <div className="p-6 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="h-9 w-40 rounded-xl bg-gradient-to-r from-[#F7A400] to-[#FFCC70]" />
+                  <span className="text-[10px] text-white/50 uppercase tracking-wider">AI Snapshot</span>
                 </div>
-                <div className="h-36 rounded-2xl bg-white/5 border border-white/10" />
+                <div className="grid grid-cols-3 gap-3">
+                  {PANELS.map((p, i) => (
+                    <div key={i} className="rounded-2xl bg-white/[0.06] border border-white/10 p-3">
+                      <div className="text-[11px] font-semibold text-white/80 mb-2">{p.title}</div>
+                      <ul className="space-y-1">
+                        {p.lines.map((l, idx) => (
+                          <li key={idx} className="text-[11px] text-white/65">{l}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-medium text-white/80">Go-to-market</span>
+                    <span className="text-[10px] text-white/50">Draft</span>
+                  </div>
+                  <div className="h-24 rounded-lg bg-gradient-to-r from-[#1A1A1E] to-[#141418] border border-white/10" />
+                </div>
               </div>
             </div>
           </div>

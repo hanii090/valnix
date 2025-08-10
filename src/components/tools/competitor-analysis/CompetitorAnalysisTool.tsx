@@ -17,6 +17,7 @@ import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { useUser } from '@clerk/nextjs'
 import { ShareButton } from '@/components/tools/ShareButton'
+import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 
 interface Competitor {
   name: string
@@ -39,6 +40,7 @@ export function CompetitorAnalysisTool() {
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [wrap, setWrap] = useState(true)
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
@@ -190,14 +192,17 @@ export function CompetitorAnalysisTool() {
             </TabsList>
 
             <TabsContent value="analysis" className="mt-6">
-              <div className="prose prose-lg dark:prose-invert max-w-none">
+              <div className="space-y-3">
+                <DocumentToolbar title="Competitor Analysis" content={result.markdown} onWrapToggle={setWrap} />
+                <div className="rounded-xl border border-border bg-card/50 p-6">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={16} />
                 ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
+                  <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
                     <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
+              </div>
               </div>
             </TabsContent>
 

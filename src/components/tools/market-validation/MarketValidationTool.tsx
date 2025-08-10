@@ -27,6 +27,7 @@ import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 
 interface MarketAnalysis {
   marketSize: {
@@ -68,6 +69,7 @@ export function MarketValidationTool() {
   const [exportOpen, setExportOpen] = useState(false)
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
+  const [wrap, setWrap] = useState(true)
 
   const handleValidate = async () => {
     if (!input.trim()) return
@@ -254,14 +256,17 @@ export function MarketValidationTool() {
                   </div>
                 </Card>
 
-                <div className="prose prose-lg dark:prose-invert max-w-none">
+                <div className="space-y-3">
+                  <DocumentToolbar title="Market Validation" content={result.markdown} onWrapToggle={setWrap} />
+                  <div className="rounded-xl border border-border bg-card/50 p-6">
                   {isStreaming && !result.markdown ? (
                     <MarkdownSkeleton lines={18} />
                   ) : (
-                    <div className="transition-opacity duration-300 opacity-100">
+                    <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
                       <MarkdownRenderer content={result.markdown} />
                     </div>
                   )}
+                </div>
                 </div>
               </div>
             </TabsContent>

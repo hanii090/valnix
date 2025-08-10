@@ -17,9 +17,9 @@ export function HeroSection() {
     >
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-gradient-to-br from-orange-400/15 via-amber-300/10 to-fuchsia-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-gradient-to-bl from-amber-400/10 to-transparent rounded-full blur-2xl"></div>
-        <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-fuchsia-500/10 to-transparent rounded-full blur-2xl"></div>
+        <div className="gradient-ring absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-gradient-to-br from-[#F7A40022] via-[#FFB84D1A] to-[#FFCC701A] rounded-full blur-3xl" />
+        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-gradient-to-bl from-[#FFB84D1F] to-transparent rounded-full blur-2xl" />
+        <div className="absolute bottom-1/4 left-1/4 w-48 h-48 bg-gradient-to-tr from-[#FFCC701F] to-transparent rounded-full blur-2xl" />
       </div>
 
       <div className="relative z-10 container mx-auto px-4 lg:px-8">
@@ -34,8 +34,8 @@ export function HeroSection() {
           {/* Main Headline */}
       <h1 className="hero-title font-display heading-tight text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
             <span className="text-balance">
-        AI-powered{' '}
-        <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-fuchsia-400 bg-clip-text text-transparent">
+              AI-powered{' '}
+              <span className="bg-gradient-to-r from-[#F7A400] via-[#FFB84D] to-[#FFCC70] bg-clip-text text-transparent">
                 Business Planning
               </span>{' '}
               for Founders

@@ -173,12 +173,12 @@ export function IdeaRefinerTool() {
               <TabsTrigger value="refined">Refined Concept</TabsTrigger>
             </TabsList>
             <TabsContent value="refined" className="mt-6">
-              <div className="prose prose-lg dark:prose-invert max-w-none">
-        {isStreaming && !result.markdown ? (
+              <div className="rounded-xl border border-border bg-card/50 p-6">
+                {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={14} />
                 ) : (
                   <div className="transition-opacity duration-300 opacity-100">
-          <MarkdownRenderer content={result.markdown} />
+                    <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
               </div>

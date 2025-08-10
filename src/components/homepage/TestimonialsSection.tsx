@@ -1,4 +1,6 @@
 import { Star, Quote } from 'lucide-react';
+import { useEffect } from 'react';
+import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations';
 
 const testimonials = [
   {
@@ -45,13 +47,21 @@ const testimonials = [
 ];
 
 export function TestimonialsSection() {
+  const { staggerAnimation } = useGSAPAnimation();
+  const headerRef = useScrollAnimation('fadeIn');
+
+  useEffect(() => {
+    staggerAnimation('.testimonial-card', 0.9, 0.12, 'slideUp');
+  }, [staggerAnimation]);
+
   return (
     <section className="py-24 bg-accent/5">
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="text-center mb-16">
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="font-display heading-tight text-4xl font-bold text-foreground mb-4">
             Trusted by Thousands of Entrepreneurs
           </h2>
+          <div className="h-[2px] w-24 mx-auto bg-gradient-to-r from-brand to-brand-light rounded-full mb-4" />
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             See what our users say about their experience building successful businesses with Valnix.
           </p>
@@ -61,11 +71,11 @@ export function TestimonialsSection() {
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-shadow"
+              className="testimonial-card bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex items-center mb-4">
                 {Array.from({ length: testimonial.rating }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                  <Star key={i} className="w-4 h-4 text-brand fill-current" />
                 ))}
               </div>
               
@@ -99,7 +109,7 @@ export function TestimonialsSection() {
           <div className="inline-flex items-center bg-card border border-border rounded-full px-6 py-3">
             <div className="flex items-center mr-4">
               {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                <Star key={i} className="w-4 h-4 text-brand fill-current" />
               ))}
             </div>
             <span className="text-foreground font-medium">

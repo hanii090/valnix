@@ -11,11 +11,11 @@
   --font-display: var(--app-font-display), var(--app-font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', monospace;
   
-  /* Valnix Brand Colors - Updated for better consistency */
-  --color-brand: #0070f3;
-  --color-brand-light: #0090ff;
-  --color-brand-dark: #0056d9;
-  --color-accent-brand: #00d4ff;
+  /* Valnix Brand Colors - warm orange/yellow gradient */
+  --color-brand: #F7A400;           /* primary brand */
+  --color-brand-light: #FFCC70;     /* gradient light */
+  --color-brand-dark: #0C0C0F;      /* background accent */
+  --color-accent-brand: #FFB84D;    /* accent variant */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,13 +55,13 @@
   --radius: 0.75rem;
   /* Light theme - default */
   --background: #ffffff;
-  --foreground: #09090b;
+  --foreground: #0c0c0f;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0c0c0f;
   --popover: #ffffff;
   --popover-foreground: #09090b;
-  --primary: #0070f3;
-  --primary-foreground: #ffffff;
+  --primary: var(--color-brand);
+  --primary-foreground: #0c0c0f;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --muted: #f8fafc;
@@ -71,15 +71,15 @@
   --destructive: #ef4444;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #0070f3;
-  --chart-1: #0070f3;
-  --chart-2: #0090ff;
-  --chart-3: #00d4ff;
-  --chart-4: #40e0d0;
-  --chart-5: #7dd3fc;
+  --ring: var(--color-brand);
+  --chart-1: #F7A400;
+  --chart-2: #FFB84D;
+  --chart-3: #FFCC70;
+  --chart-4: #FFC04D;
+  --chart-5: #FFE199;
   --sidebar: #f8fafc;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0070f3;
+  --sidebar-primary: var(--color-brand);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f1f5f9;
   --sidebar-accent-foreground: #0f172a;
@@ -88,37 +88,37 @@
 }
 
 .dark {
-  --background: #020817;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --primary: #0070f3;
-  --primary-foreground: #ffffff;
-  --secondary: #1e293b;
+  --background: #0C0C0F;
+  --foreground: #F8FAFC;
+  --card: #111114;
+  --card-foreground: #F8FAFC;
+  --popover: #111114;
+  --popover-foreground: #F8FAFC;
+  --primary: var(--color-brand);
+  --primary-foreground: #0C0C0F;
+  --secondary: #151518;
   --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
+  --muted: #151518;
+  --muted-foreground: #9BA3AE;
+  --accent: #16161a;
+  --accent-foreground: #F8FAFC;
   --destructive: #ef4444;
-  --border: #334155;
-  --input: #334155;
-  --ring: #0070f3;
-  --chart-1: #0070f3;
-  --chart-2: #0090ff;
-  --chart-3: #00d4ff;
-  --chart-4: #40e0d0;
-  --chart-5: #7dd3fc;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #0070f3;
+  --border: #2A2A2E;
+  --input: #2A2A2E;
+  --ring: var(--color-brand);
+  --chart-1: #F7A400;
+  --chart-2: #FFB84D;
+  --chart-3: #FFCC70;
+  --chart-4: #FFB04D;
+  --chart-5: #E8A200;
+  --sidebar: #111114;
+  --sidebar-foreground: #F8FAFC;
+  --sidebar-primary: var(--color-brand);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #334155;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #334155;
-  --sidebar-ring: #0070f3;
+  --sidebar-accent: #1A1A1E;
+  --sidebar-accent-foreground: #F8FAFC;
+  --sidebar-border: #2A2A2E;
+  --sidebar-ring: var(--color-brand);
 }
 
 @layer base {
@@ -126,7 +126,9 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.65; /* slightly larger leading for readability */
   }
 }
 
@@ -239,4 +241,39 @@
 /* Subtle heading weight tuning */
 .heading-tight {
   letter-spacing: -0.02em;
+}
+
+/* Notion-like rhythm and typography helpers */
+.prose :where(p){
+  line-height: 1.8;
+}
+.prose :where(h1,h2,h3){
+  scroll-margin-top: 96px;
+}
+.prose :where(h1){
+  margin-top: 1.8em;
+  margin-bottom: 0.6em;
+}
+.prose :where(h2){
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+}
+.prose :where(h3){
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+}
+.prose :where(ul,ol){
+  margin-top: 0.75em;
+  margin-bottom: 1.25em;
+}
+.prose :where(blockquote){
+  border-left-width: 4px;
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+}
+.prose :where(code){
+  font-family: var(--font-mono);
+}
+.prose :where(pre){
+  border-radius: 0.75rem;
 }

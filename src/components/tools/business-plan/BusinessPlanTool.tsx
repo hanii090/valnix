@@ -28,6 +28,7 @@ import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { Textarea } from '@/components/ui/textarea'
+import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -68,6 +69,7 @@ export const BusinessPlanTool: FC = () => {
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [wrap, setWrap] = useState(true)
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
@@ -275,14 +277,17 @@ export const BusinessPlanTool: FC = () => {
             </TabsList>
 
             <TabsContent value="plan" className="mt-6">
-              <div className="prose prose-lg dark:prose-invert max-w-none">
+              <div className="space-y-3">
+                <DocumentToolbar title="Business Plan" content={result.markdown} onWrapToggle={setWrap} />
+                <div className="rounded-xl border border-border bg-card/50 p-6">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={20} />
                 ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
+                  <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
                     <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
+              </div>
               </div>
               <div className="mt-6">
                 <FollowUpBox onAsk={askFollowUp} />
