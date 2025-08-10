@@ -25,6 +25,9 @@ import { ShareButton } from '@/components/tools/ShareButton'
 import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { useToolHistory } from '@/lib/hooks/useHistory'
+import { RecentPanel } from '@/components/tools/RecentPanel'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 import { Textarea } from '@/components/ui/textarea'
 
 export function IdeaRefinerTool() {
@@ -37,6 +40,8 @@ export function IdeaRefinerTool() {
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
+
+  const { save } = useToolHistory('idea-refiner')
 
   const handleRefine = async () => {
     if (!input.trim()) return
@@ -54,6 +59,9 @@ export function IdeaRefinerTool() {
 
     if (!res.ok) {
       setError(streamError || 'Failed to refine idea. Please try again.')
+    } else {
+      const title = (input.split('\n')[0] || 'Idea Refinement').slice(0, 80)
+      save({ title, input, output: buffer })
     }
   }
 
@@ -147,7 +155,9 @@ export function IdeaRefinerTool() {
 
   <LoadingSteps toolName="idea-refiner" isVisible={isStreaming} stage={stage} />
 
-      {result && (
+  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
+
+  {result && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="refined" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
@@ -196,6 +206,11 @@ export function IdeaRefinerTool() {
         onConfirm={doExport}
         planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
         defaultFormat="pdf"
+      />
+
+      <RecentPanel
+        tool="idea-refiner"
+        onSelect={(item) => setResult({ markdown: item.output })}
       />
 
   {(error || streamError) && (

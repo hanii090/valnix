@@ -29,6 +29,9 @@ import { ShareButton } from '@/components/tools/ShareButton'
 import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { Textarea } from '@/components/ui/textarea'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
+import { useToolHistory } from '@/lib/hooks/useHistory'
+import { RecentPanel } from '@/components/tools/RecentPanel'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 
 interface BusinessPlan {
   executiveSummary: string
@@ -73,6 +76,36 @@ export const BusinessPlanTool: FC = () => {
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
+  const { save } = useToolHistory('business-plan')
+
+  const emptyPlan = (): BusinessPlan => ({
+    executiveSummary: '',
+    marketAnalysis: {
+      targetMarket: '',
+      marketSize: '',
+      trends: [],
+      competition: ''
+    },
+    businessModel: {
+      revenueStreams: [],
+      costStructure: [],
+      keyMetrics: []
+    },
+    financials: {
+      startupCosts: 0,
+      monthlyExpenses: 0,
+      revenueProjections: { year1: 0, year2: 0, year3: 0 },
+      breakEvenPoint: ''
+    },
+    strategy: { marketingPlan: '', salesStrategy: '', growthPlan: '' },
+    recommendations: []
+  })
+
+  const extractTitle = (markdown: string, fallback = 'Business Plan') => {
+    const m = markdown.match(/^#\s+(.+)$/m)
+    if (m && m[1]) return m[1].trim()
+    return (input.split(/\n/)[0] || fallback).slice(0, 80)
+  }
 
   const handleGenerate = async () => {
     if (!input.trim()) return
@@ -125,6 +158,10 @@ export const BusinessPlanTool: FC = () => {
 
       if (!res.ok) {
         setError(streamError || 'Failed to generate business plan. Please try again.')
+      } else {
+        // Save to history on success
+        const title = extractTitle(buffer)
+        save({ title, input, output: buffer })
       }
   } catch {
       setError('Failed to generate business plan. Please try again.')
@@ -194,7 +231,7 @@ export const BusinessPlanTool: FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Input Section */}
+  {/* Input Section */}
   <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
@@ -233,7 +270,19 @@ export const BusinessPlanTool: FC = () => {
         </div>
       </Card>
 
+      {/* Recent Panel */}
+      <RecentPanel
+        tool="business-plan"
+        onSelect={(item) => {
+          if (isStreaming) cancel()
+          setInput(item.input)
+          setError(null)
+          setResult({ markdown: item.output, plan: emptyPlan() })
+        }}
+      />
+
   <LoadingSteps toolName="business-plan" isVisible={isStreaming} stage={stage} />
+      {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
       {/* Results Section */}
       {result && (

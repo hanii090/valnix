@@ -18,6 +18,9 @@ import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-brandin
 import { useUser } from '@clerk/nextjs'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
+import { useToolHistory } from '@/lib/hooks/useHistory'
+import { RecentPanel } from '@/components/tools/RecentPanel'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 
 interface Competitor {
   name: string
@@ -45,6 +48,13 @@ export function CompetitorAnalysisTool() {
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
+  const { save } = useToolHistory('competitor-analysis')
+
+  const extractTitle = (markdown: string, fallback = 'Competitor Analysis') => {
+    const m = markdown.match(/^#\s+(.+)$/m)
+    if (m && m[1]) return m[1].trim()
+    return (input.split(/\n/)[0] || fallback).slice(0, 80)
+  }
 
   const handleAnalyze = async () => {
     if (!input.trim()) return
@@ -67,6 +77,9 @@ export function CompetitorAnalysisTool() {
 
     if (!res.ok) {
       setError(streamError || 'Failed to generate analysis. Please try again.')
+    } else {
+      const title = extractTitle(buffer)
+      save({ title, input, output: buffer })
     }
   }
 
@@ -149,6 +162,7 @@ export function CompetitorAnalysisTool() {
 
   {/* Micro interaction loading steps */}
   <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} stage={stage} />
+  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
       {/* Results Section */}
       {result && (
@@ -254,6 +268,22 @@ export function CompetitorAnalysisTool() {
           </Tabs>
         </Card>
       )}
+
+        {/* Recent Panel */}
+        <RecentPanel
+          tool="competitor-analysis"
+          onSelect={(item) => {
+            if (isStreaming) cancel()
+            setInput(item.input)
+            setError(null)
+            setResult({
+              markdown: item.output,
+              competitors: [],
+              summary: '',
+              recommendations: []
+            })
+          }}
+        />
 
       <ExportOptionsDialog
         open={exportOpen}

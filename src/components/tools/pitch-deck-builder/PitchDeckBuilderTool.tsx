@@ -25,6 +25,9 @@ import { ShareButton } from '@/components/tools/ShareButton'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { useToolHistory } from '@/lib/hooks/useHistory'
+import { RecentPanel } from '@/components/tools/RecentPanel'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 
 export function PitchDeckBuilderTool() {
   const [input, setInput] = useState('')
@@ -36,6 +39,8 @@ export function PitchDeckBuilderTool() {
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
+
+  const { save } = useToolHistory('pitch-deck-builder')
 
   const handleBuild = async () => {
     if (!input.trim()) return
@@ -52,6 +57,9 @@ export function PitchDeckBuilderTool() {
     })
     if (!res.ok) {
       setError(streamError || 'Failed to build pitch deck. Please try again.')
+    } else {
+      const title = (input.split('\n')[0] || 'Pitch Deck').slice(0, 80)
+      save({ title, input, output: buffer })
     }
   }
 
@@ -131,7 +139,9 @@ export function PitchDeckBuilderTool() {
 
   <LoadingSteps toolName="pitch-deck-builder" isVisible={isStreaming} stage={stage} />
 
-      {result && (
+  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
+
+  {result && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="slides" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
@@ -177,6 +187,11 @@ export function PitchDeckBuilderTool() {
         onConfirm={doExport}
         planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
         defaultFormat="pdf"
+      />
+
+      <RecentPanel
+        tool="pitch-deck-builder"
+        onSelect={(item) => setResult({ markdown: item.output })}
       />
 
   {(error || streamError) && (

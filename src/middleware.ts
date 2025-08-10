@@ -1,21 +1,19 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 
+// Public routes including Clerk auth flows and callbacks
 const isPublicRoute = createRouteMatcher([
   '/',
   '/pricing',
   '/plan-gallery',
   '/plans(.*)',
   '/auth(.*)',
-  // Clerk OAuth/SSO callbacks must be public
+  // Clerk OAuth/SSO callbacks and internal catch-alls
   '/auth/sign-in/sso-callback(.*)',
   '/auth/sign-up/sso-callback(.*)',
+  '/sign-in(.*)',
+  '/sign-up(.*)',
   '/api/auth(.*)',
-  // Also allow legacy top-level auth routes used for redirects
-  '/sign-in',
-  '/sign-up',
-  // Tools are private per requirements
-  '/api/plans(.*)',
-  '/api/webhooks(.*)',
+  // Marketing/content
   '/about',
   '/blog(.*)',
   '/docs',
@@ -26,14 +24,9 @@ const isPublicRoute = createRouteMatcher([
   '/templates(.*)'
 ])
 
-import { NextResponse } from 'next/server'
-
-export default clerkMiddleware((auth, req) => {
-  if (!isPublicRoute(req)) {
-    // For protected routes, enforce auth; this may redirect or throw 404 as needed.
-    auth.protect()
-  }
-  return NextResponse.next()
+export default clerkMiddleware(async (auth, req) => {
+  if (isPublicRoute(req)) return
+  await auth.protect()
 })
 
 export const config = {

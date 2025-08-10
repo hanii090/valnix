@@ -28,6 +28,9 @@ import { useScrollAnimation } from '@/lib/gsap/animations'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
+import { useToolHistory } from '@/lib/hooks/useHistory'
+import { RecentPanel } from '@/components/tools/RecentPanel'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 
 interface MarketAnalysis {
   marketSize: {
@@ -70,6 +73,13 @@ export function MarketValidationTool() {
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
   const [wrap, setWrap] = useState(true)
+  const { save } = useToolHistory('market-validation')
+
+  const extractTitle = (markdown: string, fallback = 'Market Validation') => {
+    const m = markdown.match(/^#\s+(.+)$/m)
+    if (m && m[1]) return m[1].trim()
+    return (input.split(/\n/)[0] || fallback).slice(0, 80)
+  }
 
   const handleValidate = async () => {
     if (!input.trim()) return
@@ -98,6 +108,9 @@ export function MarketValidationTool() {
 
       if (!res.ok) {
         setError(streamError || 'Failed to generate market validation. Please try again.')
+      } else {
+        const title = extractTitle(buffer)
+        save({ title, input, output: buffer })
       }
   } catch {
       setError('Failed to generate market validation. Please try again.')
@@ -194,6 +207,7 @@ export function MarketValidationTool() {
 
   {/* Micro interaction loading steps */}
   <LoadingSteps toolName="market-validation" isVisible={isStreaming} stage={stage} />
+  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
       {/* Results Section */}
       {result && (
@@ -328,6 +342,25 @@ export function MarketValidationTool() {
           </Tabs>
         </Card>
       )}
+
+        {/* Recent Panel */}
+        <RecentPanel
+          tool="market-validation"
+          onSelect={(item) => {
+            if (isStreaming) cancel()
+            setInput(item.input)
+            setError(null)
+            setResult({
+              markdown: item.output,
+              analysis: {
+                marketSize: { tam: 0, sam: 0, som: 0 },
+                targetMarket: { segments: [], demographics: [], psychographics: [] },
+                problemValidation: { problems: [], marketGaps: [] },
+                recommendations: []
+              }
+            })
+          }}
+        />
 
       <ExportOptionsDialog
         open={exportOpen}
