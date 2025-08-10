@@ -129,7 +129,7 @@ export function PlanComparatorTool() {
         </div>
       </Card>
 
-  <LoadingSteps toolName="plan-comparator" isVisible={isStreaming} />
+  <LoadingSteps toolName="plan-comparator" isVisible={isStreaming} stage={stage} />
 
       {result && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">

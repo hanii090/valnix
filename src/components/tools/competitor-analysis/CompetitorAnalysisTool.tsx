@@ -146,7 +146,7 @@ export function CompetitorAnalysisTool() {
       </Card>
 
   {/* Micro interaction loading steps */}
-  <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} />
+  <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} stage={stage} />
 
       {/* Results Section */}
       {result && (

@@ -191,7 +191,7 @@ export function MarketValidationTool() {
       </Card>
 
   {/* Micro interaction loading steps */}
-  <LoadingSteps toolName="market-validation" isVisible={isStreaming} />
+  <LoadingSteps toolName="market-validation" isVisible={isStreaming} stage={stage} />
 
       {/* Results Section */}
       {result && (

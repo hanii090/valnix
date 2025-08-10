@@ -231,7 +231,7 @@ export const BusinessPlanTool: FC = () => {
         </div>
       </Card>
 
-  <LoadingSteps toolName="business-plan" isVisible={isStreaming} />
+  <LoadingSteps toolName="business-plan" isVisible={isStreaming} stage={stage} />
 
       {/* Results Section */}
       {result && (

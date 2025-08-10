@@ -24,6 +24,7 @@ interface LoadingStepsProps {
   isVisible: boolean
   currentStep?: number
   totalSteps?: number
+  stage?: string
 }
 
 interface LoadingStep {
@@ -123,7 +124,43 @@ const getToolLoadingSteps = (toolName: string): LoadingStep[] => {
   return toolSpecificSteps[toolName] || baseSteps
 }
 
-export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps }: LoadingStepsProps) {
+const stageToIndex = (toolName: string, stage?: string, stepsCount?: number) => {
+  if (!stage) return undefined
+  const s = stage.toLowerCase()
+  // Generic stage mapping
+  const map: Record<string, number> = {
+    starting: 0,
+    start: 0,
+    analyze: 0,
+    analyzing: 0,
+    'market research': 1,
+    research: 1,
+    fetching: 1,
+    generating: 2,
+    writing: 2,
+    composing: 2,
+    finalizing: 3,
+    formatting: 3,
+    complete: (stepsCount || 4) - 1,
+    completed: (stepsCount || 4) - 1,
+  }
+  // Tool-specific tweaks if needed (can be expanded)
+  if (toolName === 'competitor-analysis') {
+    if (s.includes('competitor')) return 0
+    if (s.includes('analysis')) return 1
+  }
+  if (toolName === 'market-validation') {
+    if (s.includes('sizing')) return 0
+    if (s.includes('validation')) return 1
+  }
+  if (toolName === 'pitch-generator') {
+    if (s.includes('story')) return 0
+    if (s.includes('persuasion')) return 1
+  }
+  return map[s]
+}
+
+export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps, stage }: LoadingStepsProps) {
   const [activeStep, setActiveStep] = useState(0)
   const [progress, setProgress] = useState(0)
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
@@ -140,11 +177,20 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
       return
     }
 
-    // Use provided currentStep or simulate progress
+    // 1) Drive from explicit currentStep if provided
     if (currentStep !== undefined && currentStep >= 0) {
       setActiveStep(currentStep)
       setProgress((currentStep / actualTotalSteps) * 100)
       setCompletedSteps(Array.from({ length: currentStep }, (_, i) => i))
+      return
+    }
+
+    // 2) Drive from stage (from useAIStream) if provided
+    const idxFromStage = stageToIndex(toolName, stage, steps.length)
+    if (typeof idxFromStage === 'number' && idxFromStage >= 0) {
+      setActiveStep(idxFromStage)
+      setProgress((Math.min(idxFromStage + 1, actualTotalSteps) / actualTotalSteps) * 100)
+      setCompletedSteps(Array.from({ length: Math.max(0, idxFromStage) }, (_, i) => i))
       return
     }
 
@@ -178,7 +224,7 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
     }, 500) // Small delay before starting
 
     return () => clearTimeout(initialDelay)
-  }, [isVisible, currentStep, actualTotalSteps, steps.length])
+  }, [isVisible, currentStep, stage, toolName, actualTotalSteps, steps.length])
 
   if (!isVisible) return null
 
@@ -194,7 +240,11 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps 
             <div>
               <h3 className="font-semibold text-lg">AI Analysis in Progress</h3>
               <p className="text-sm text-muted-foreground">
-                Processing your {toolName.replace('-', ' ')} request
+                {stage ? (
+                  <>Stage: <span className="font-medium text-foreground">{stage}</span></>
+                ) : (
+                  <>Processing your {toolName.replace('-', ' ')} request</>
+                )}
               </p>
             </div>
           </div>

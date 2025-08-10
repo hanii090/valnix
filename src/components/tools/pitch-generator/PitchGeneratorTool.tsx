@@ -129,7 +129,7 @@ export function PitchGeneratorTool() {
         </div>
       </Card>
 
-  <LoadingSteps toolName="pitch-generator" isVisible={isStreaming} />
+  <LoadingSteps toolName="pitch-generator" isVisible={isStreaming} stage={stage} />
 
       {result && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
