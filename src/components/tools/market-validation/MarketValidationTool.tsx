@@ -16,7 +16,7 @@ import {
   TrendingUp,
   AlertCircle
 } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { ShareButton } from '@/components/tools/ShareButton'
@@ -259,7 +259,7 @@ export function MarketValidationTool() {
                     <MarkdownSkeleton lines={18} />
                   ) : (
                     <div className="transition-opacity duration-300 opacity-100">
-                      <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                      <MarkdownRenderer content={result.markdown} />
                     </div>
                   )}
                 </div>

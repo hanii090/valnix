@@ -17,7 +17,7 @@ import {
   DollarSign,
   AlertCircle
 } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
 import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
@@ -280,7 +280,7 @@ export const BusinessPlanTool: FC = () => {
                   <MarkdownSkeleton lines={20} />
                 ) : (
                   <div className="transition-opacity duration-300 opacity-100">
-                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                    <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
               </div>

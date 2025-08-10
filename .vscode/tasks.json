@@ -39,6 +39,11 @@
 			"command": "npm run build",
 			"isBackground": false,
 			"group": "build"
+		},
+		{
+			"label": "Install remark-gfm",
+			"type": "shell",
+			"command": "npm install remark-gfm"
 		}
 	]
 }

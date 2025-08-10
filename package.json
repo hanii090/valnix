@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-  "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
-  "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts",
-  "test:usage": "node --loader tsx ./test/usage-gating.smoke.ts"
+    "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
+    "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts",
+    "test:usage": "node --loader tsx ./test/usage-gating.smoke.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.29.0",
@@ -34,6 +34,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "stripe": "^18.4.0",
     "svix": "^1.70.0",
     "tailwind-merge": "^3.3.1"

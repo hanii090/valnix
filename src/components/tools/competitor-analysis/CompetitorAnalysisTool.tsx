@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Brain, Loader2, CheckCircle, Copy, Download, AlertCircle } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { LoadingSteps } from '@/components/tools/LoadingSteps'
 import { useScrollAnimation } from '@/lib/gsap/animations'
@@ -195,7 +195,7 @@ export function CompetitorAnalysisTool() {
                   <MarkdownSkeleton lines={16} />
                 ) : (
                   <div className="transition-opacity duration-300 opacity-100">
-                    <ReactMarkdown>{result.markdown}</ReactMarkdown>
+                    <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}
               </div>

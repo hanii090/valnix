@@ -2,13 +2,11 @@ import type { Metadata } from 'next'
 import { currentUser } from '@clerk/nextjs/server'
 import { SignedOut, SignInButton } from '@clerk/nextjs'
 import { PricingCards } from '@/components/pricing/PricingCards'
+import { PricingUpgradeBanner } from '@/components/pricing/PricingUpgradeBanner'
 import { supabase } from '@/lib/supabase'
 
-export default async function PricingPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function PricingPage() {
   const user = await currentUser()
-  const params = (await searchParams) || {}
-  const upgradeIntent = params['upgrade'] === '1'
-  const redirectUrl = typeof params['redirect_url'] === 'string' ? params['redirect_url'] : undefined
   let currentPlan = 'free'
 
   // Get user's current plan if authenticated
@@ -31,16 +29,7 @@ export default async function PricingPage({ searchParams }: { searchParams?: Pro
   return (
   <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          {upgradeIntent && (
-            <div className="mb-6 p-4 rounded-lg border bg-amber-50/60 border-amber-200 text-amber-800">
-              <p className="text-sm">
-                This feature requires a paid plan. Choose a plan below to continue.
-                {redirectUrl ? (
-                  <span className="ml-1 text-amber-700">We&apos;ll bring you back to {redirectUrl} after checkout.</span>
-                ) : null}
-              </p>
-            </div>
-          )}
+          <PricingUpgradeBanner />
           {/* Header */}
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold text-foreground mb-4">
