@@ -1,3 +1,4 @@
+'use client'
 import { Star, Quote } from 'lucide-react';
 import { useEffect } from 'react';
 import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations';
