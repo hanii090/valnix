@@ -98,6 +98,32 @@
 			"label": "Install remark-gfm",
 			"type": "shell",
 			"command": "npm install remark-gfm"
+		},
+		{
+			"label": "Install remark-gfm",
+			"type": "shell",
+			"command": "npm install remark-gfm"
+		},
+		{
+			"label": "Build Next.js app",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build Next.js app",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build Next.js app",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"group": "build"
 		}
 	]
 }
