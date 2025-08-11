@@ -9,3 +9,83 @@
 <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (160kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
  ✓ Compiled successfully in 2.9min
    Linting and checking validity of types ...
+   Collecting page data ...
+ ⚠ Using edge runtime on a page currently disables static generation for that page
+   Generating static pages (0/53) ...
+   Generating static pages (13/53) 
+   Generating static pages (26/53) 
+   Generating static pages (39/53) 
+ ✓ Generating static pages (53/53)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    34.1 kB         184 kB
+├ ○ /_not-found                            208 B         100 kB
+├ ○ /about                                 195 B         104 kB
+├ ƒ /account                             1.42 kB         143 kB
+├ ƒ /admin                                 195 B         104 kB
+├ ƒ /admin/health                          195 B         104 kB
+├ ƒ /admin/logs                            195 B         104 kB
+├ ƒ /admin/plans                           195 B         104 kB
+├ ƒ /admin/users                         1.82 kB         114 kB
+├ ƒ /api/admin/subscriptions               208 B         100 kB
+├ ƒ /api/ai/generate                       208 B         100 kB
+├ ƒ /api/ai/generate-stream                208 B         100 kB
+├ ƒ /api/analytics                         208 B         100 kB
+├ ƒ /api/auth/sessions/refresh             208 B         100 kB
+├ ƒ /api/billing                           208 B         100 kB
+├ ƒ /api/export/pdf                        208 B         100 kB
+├ ƒ /api/health                            208 B         100 kB
+├ ƒ /api/plans                             208 B         100 kB
+├ ƒ /api/plans/[slug]                      208 B         100 kB
+├ ƒ /api/usage                             208 B         100 kB
+├ ƒ /api/usage/check                       208 B         100 kB
+├ ƒ /api/usage/check-tool-access           208 B         100 kB
+├ ƒ /api/webhooks/clerk                    208 B         100 kB
+├ ƒ /api/webhooks/stripe                   208 B         100 kB
+├ ƒ /auth                                  208 B         100 kB
+├ ○ /auth/sign-in                        2.33 kB         129 kB
+├ ○ /auth/sign-up                        2.54 kB         129 kB
+├ ƒ /billing                               168 B         112 kB
+├ ○ /blog                                  195 B         104 kB
+├ ● /blog/[slug]                           208 B         100 kB
+├   └ /blog/ai-business-planning
+├ ƒ /blog/[slug]/opengraph-image           208 B         100 kB
+├ ○ /contact                               208 B         100 kB
+├ ƒ /dashboard                           5.58 kB         187 kB
+├ ○ /docs                                  195 B         104 kB
+├ ○ /plan-gallery                          208 B         100 kB
+├ ƒ /plans/[slug]                          195 B         104 kB
+├ ƒ /pricing                             3.94 kB         154 kB
+├ ○ /privacy                               208 B         100 kB
+├ ○ /sign-in                               208 B         100 kB
+├ ○ /sign-up                               208 B         100 kB
+├ ○ /support                               195 B         104 kB
+├ ƒ /templates/[slug]                      195 B         104 kB
+├ ○ /templates/saas-marketing-platform     135 B         160 kB
+├ ○ /templates/sustainable-fashion         136 B         160 kB
+├ ○ /templates/telemedicine-platform     3.35 kB         116 kB
+├ ○ /terms                                 208 B         100 kB
+├ ○ /tools                                 208 B         100 kB
+├ ƒ /tools/[tool]                        4.86 kB         526 kB
+├ ƒ /tools/[tool]/opengraph-image          208 B         100 kB
+├ ○ /tools/business-plan                 2.06 kB         492 kB
+├ ○ /tools/competitor-analysis           3.01 kB         519 kB
+├ ○ /tools/idea-refiner                  4.22 kB         518 kB
+├ ○ /tools/market-validation             1.18 kB         519 kB
+├ ○ /tools/pitch-deck-builder            3.72 kB         517 kB
+├ ○ /tools/pitch-generator               3.76 kB         518 kB
+└ ○ /tools/plan-comparator               3.74 kB         518 kB
++ First Load JS shared by all             100 kB
+  ├ chunks/4bd1b696-cc729d47eba2cee4.js  54.1 kB
+  ├ chunks/5964-40978821a2ce41e4.js      43.9 kB
+  └ other shared chunks (total)          2.02 kB
+
+
+ƒ Middleware                             79.1 kB
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

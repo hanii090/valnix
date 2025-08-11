@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,7 @@ import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { useUser } from '@clerk/nextjs'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { useToolHistory } from '@/lib/hooks/useHistory'
+import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
 import { ChatLoading } from '@/components/tools/ChatLoading'
 import { Textarea } from '@/components/ui/textarea'
@@ -41,7 +42,18 @@ export function IdeaRefinerTool() {
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
 
-  const { save } = useToolHistory('idea-refiner')
+  const { save, getById } = useToolHistory('idea-refiner')
+  const search = useSearchParams()
+
+  useEffect(() => {
+    const openId = search.get('open')
+    if (!openId) return
+    const item = getById(openId)
+    if (item) {
+      setInput(item.input)
+      setResult({ markdown: item.output })
+    }
+  }, [search, getById])
 
   const handleRefine = async () => {
     if (!input.trim()) return

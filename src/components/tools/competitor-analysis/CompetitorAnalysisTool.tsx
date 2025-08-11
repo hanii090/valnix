@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,7 @@ import { useUser } from '@clerk/nextjs'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 import { useToolHistory } from '@/lib/hooks/useHistory'
+import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
 import { ChatLoading } from '@/components/tools/ChatLoading'
 
@@ -48,7 +49,23 @@ export function CompetitorAnalysisTool() {
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
-  const { save } = useToolHistory('competitor-analysis')
+  const { save, getById } = useToolHistory('competitor-analysis')
+  const search = useSearchParams()
+
+  useEffect(() => {
+    const openId = search.get('open')
+    if (!openId) return
+    const item = getById(openId)
+    if (item) {
+      setInput(item.input)
+      setResult({
+        markdown: item.output,
+        competitors: [],
+        summary: '',
+        recommendations: []
+      })
+    }
+  }, [search, getById])
 
   const extractTitle = (markdown: string, fallback = 'Competitor Analysis') => {
     const m = markdown.match(/^#\s+(.+)$/m)

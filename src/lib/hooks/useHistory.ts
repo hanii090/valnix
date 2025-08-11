@@ -50,5 +50,15 @@ export function useToolHistory(tool: string) {
 
   const clear = useCallback(() => persist([]), [persist])
 
-  return { items, save, remove, clear }
+  const getById = useCallback((id: string) => {
+    try {
+      const raw = typeof window !== 'undefined' ? localStorage.getItem(keyFor(tool)) : null
+      const list: HistoryItem[] = raw ? JSON.parse(raw) : items
+      return list.find(i => i.id === id)
+    } catch {
+      return items.find(i => i.id === id)
+    }
+  }, [items, tool])
+
+  return { items, save, remove, clear, getById }
 }

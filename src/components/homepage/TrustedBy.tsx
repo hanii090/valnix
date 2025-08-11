@@ -15,8 +15,8 @@ export function TrustedBy() {
   return (
     <section className="py-12 bg-gradient-to-b from-background to-accent/10">
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="text-center mb-6">
-          <p className="text-sm uppercase tracking-widest text-muted-foreground">Trusted by teams worldwide</p>
+        <div className="text-center mb-6" aria-label="Trusted by">
+          <p className="text-sm uppercase tracking-widest text-muted-foreground">Trusted by founders and teams</p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 items-center justify-center opacity-90">
           {LOGOS.map((l) => (

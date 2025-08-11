@@ -2,7 +2,6 @@
 
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowRight, Play } from 'lucide-react';
 import { useHeroAnimation } from '@/lib/gsap/animations';
 import { Hero3D } from './Hero3D';
@@ -64,16 +63,7 @@ export function HeroSection() {
             </Button>
           </div>
 
-          {/* Social Proof */}
-          <div className="flex flex-col items-center space-y-4 text-muted-foreground">
-            <p className="text-sm">Trusted by 10,000+ founders worldwide</p>
-            <div className="flex items-center space-x-8 opacity-70">
-              <Image src="/globe.svg" alt="Globe" width={96} height={24} className="h-6 w-auto" />
-              <Image src="/vercel.svg" alt="Vercel" width={96} height={24} className="h-6 w-auto" />
-              <Image src="/next.svg" alt="Next.js" width={96} height={24} className="h-6 w-auto" />
-              <Image src="/window.svg" alt="Window" width={96} height={24} className="h-6 w-auto" />
-            </div>
-          </div>
+          {/* Social Proof moved to <TrustedBy /> section below */}
           </div>
 
           {/* 3D Visual */}

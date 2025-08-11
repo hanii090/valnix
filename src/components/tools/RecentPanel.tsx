@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Clock, Trash2, History } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useMemo } from 'react'
+import Link from 'next/link'
 
 export function RecentPanel({
   tool,
@@ -34,6 +35,9 @@ export function RecentPanel({
         {items.length > 0 && (
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={clear} className="text-xs text-muted-foreground hover:text-foreground">Clear all</Button>
+            <Button asChild variant="ghost" size="sm" className="text-xs">
+              <Link href="/tools/recent">View all</Link>
+            </Button>
           </div>
         )}
       </div>

@@ -4,23 +4,71 @@ import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Components } from 'react-markdown'
-
+import {
+  FileText,
+  BarChart3,
+  Target,
+  DollarSign,
+  Lightbulb,
+  Users,
+  TrendingUp,
+  Presentation,
+} from 'lucide-react'
+ 
 interface MarkdownRendererProps {
   content: string
   className?: string
 }
 
 export function MarkdownRenderer({ content, className = '' }: MarkdownRendererProps) {
+  const iconForHeading = (raw: string) => {
+    const text = raw.toLowerCase()
+    if (text.includes('executive') || text.includes('summary')) return FileText
+    if (text.includes('market') || text.includes('analysis') || text.includes('validation')) return BarChart3
+    if (text.includes('strategy') || text.includes('go-to-market') || text.includes('plan')) return Target
+    if (text.includes('financial') || text.includes('revenue') || text.includes('pricing')) return DollarSign
+    if (text.includes('idea') || text.includes('concept') || text.includes('vision')) return Lightbulb
+    if (text.includes('competitor') || text.includes('competition')) return Users
+    if (text.includes('growth') || text.includes('traction') || text.includes('trend')) return TrendingUp
+    if (text.includes('deck') || text.includes('slides') || text.includes('pitch')) return Presentation
+    return null
+  }
+
+  const withIcon = (level: 1 | 2 | 3) => {
+    const base = level === 1
+      ? 'mt-8 text-3xl font-display font-bold tracking-tight text-foreground'
+      : level === 2
+      ? 'mt-8 text-2xl font-display font-semibold tracking-tight text-foreground'
+      : 'mt-6 text-xl font-display font-semibold text-foreground'
+
+    const Comp: Components['h1'] = ({ children, ...props }) => {
+      const raw = React.Children.toArray(children).map((c) => (typeof c === 'string' ? c : '')).join(' ')
+      const Icon = iconForHeading(raw)
+      return (
+        <div className="flex items-center gap-2">
+          {Icon ? (
+            <span className="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <Icon className="w-4 h-4" />
+            </span>
+          ) : null}
+          {level === 1 ? (
+            <h1 className={base} {...props}>{children}</h1>
+          ) : level === 2 ? (
+            <h2 className={base} {...props}>{children}</h2>
+          ) : (
+            <h3 className={base} {...props}>{children}</h3>
+          )}
+        </div>
+      )
+    }
+  ;(Comp as React.FunctionComponent).displayName = `MarkdownH${level}`
+    return Comp
+  }
+
   const components: Components = {
-    h1: (props) => (
-      <h1 className="mt-8 text-3xl font-display font-bold tracking-tight text-foreground" {...props} />
-    ),
-    h2: (props) => (
-      <h2 className="mt-8 text-2xl font-display font-semibold tracking-tight text-foreground" {...props} />
-    ),
-    h3: (props) => (
-      <h3 className="mt-6 text-xl font-display font-semibold text-foreground" {...props} />
-    ),
+  h1: withIcon(1),
+  h2: withIcon(2),
+  h3: withIcon(3),
     p: (props) => (
       <p className="leading-relaxed text-muted-foreground" {...props} />
     ),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,7 @@ import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 import { useToolHistory } from '@/lib/hooks/useHistory'
+import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
 import { ChatLoading } from '@/components/tools/ChatLoading'
 
@@ -73,7 +74,26 @@ export function MarketValidationTool() {
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
   const [wrap, setWrap] = useState(true)
-  const { save } = useToolHistory('market-validation')
+  const { save, getById } = useToolHistory('market-validation')
+  const search = useSearchParams()
+
+  useEffect(() => {
+    const openId = search.get('open')
+    if (!openId) return
+    const item = getById(openId)
+    if (item) {
+      setInput(item.input)
+      setResult({
+        markdown: item.output,
+        analysis: {
+          marketSize: { tam: 0, sam: 0, som: 0 },
+          targetMarket: { segments: [], demographics: [], psychographics: [] },
+          problemValidation: { problems: [], marketGaps: [] },
+          recommendations: []
+        }
+      })
+    }
+  }, [search, getById])
 
   const extractTitle = (markdown: string, fallback = 'Market Validation') => {
     const m = markdown.match(/^#\s+(.+)$/m)

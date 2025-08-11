@@ -5,7 +5,7 @@ import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { AlertCircle } from 'lucide-react'
-import { ToolLoading } from '@/components/tools/ToolLoading'
+import React from 'react'
 
 import { CompetitorAnalysisTool } from '@/components/tools/competitor-analysis/CompetitorAnalysisTool'
 import { MarketValidationTool } from '@/components/tools/market-validation/MarketValidationTool'
@@ -62,7 +62,19 @@ export function ToolPageClient({ toolName }: Props) {
 
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
-  <Suspense fallback={<ToolLoading /> }>
+  <Suspense fallback={
+    <div className="min-h-[60vh] flex items-center justify-center px-4">
+      <div className="w-full max-w-2xl space-y-3">
+        <div className="h-28 rounded-2xl bg-muted/10 animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+        </div>
+        <div className="h-40 rounded-2xl bg-muted/10 animate-pulse" />
+      </div>
+    </div>
+  }>
         {content}
       </Suspense>
     </div>

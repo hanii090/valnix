@@ -1,4 +1,5 @@
-import { Loader2 } from 'lucide-react'
+"use client"
+import { Sparkles } from 'lucide-react'
 
 type ToolLoadingProps = {
   title?: string
@@ -11,7 +12,7 @@ export function ToolLoading({ title = 'Preparing tool…', message = 'Setting th
       <div className="w-full max-w-2xl">
         <div className="mb-6 flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#F7A400] to-[#FFCC70] flex items-center justify-center">
-            <Loader2 className="h-5 w-5 text-black animate-spin" />
+            <Sparkles className="h-5 w-5 text-black animate-pulse" />
           </div>
           <div>
             <h2 className="text-lg font-semibold text-white">{title}</h2>
@@ -27,6 +28,16 @@ export function ToolLoading({ title = 'Preparing tool…', message = 'Setting th
             <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
           </div>
           <div className="h-40 rounded-2xl bg-muted/10 animate-pulse" />
+      <div className="mt-3 rounded-xl border border-border/60 bg-card/60 p-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground/80">Thinking</span>
+              <span className="inline-flex items-center gap-1">
+        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

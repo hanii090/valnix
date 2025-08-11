@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -30,6 +30,7 @@ import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { Textarea } from '@/components/ui/textarea'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 import { useToolHistory } from '@/lib/hooks/useHistory'
+import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
 import { ChatLoading } from '@/components/tools/ChatLoading'
 
@@ -76,7 +77,18 @@ export const BusinessPlanTool: FC = () => {
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
-  const { save } = useToolHistory('business-plan')
+  const { save, getById } = useToolHistory('business-plan')
+  const search = useSearchParams()
+
+  useEffect(() => {
+    const openId = search.get('open')
+    if (!openId) return
+    const item = getById(openId)
+    if (item) {
+      setInput(item.input)
+      setResult({ markdown: item.output, plan: emptyPlan() })
+    }
+  }, [search, getById])
 
   const emptyPlan = (): BusinessPlan => ({
     executiveSummary: '',
