@@ -21,7 +21,6 @@ import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-import { ChatLoading } from '@/components/tools/ChatLoading'
 
 interface Competitor {
   name: string
@@ -179,7 +178,6 @@ export function CompetitorAnalysisTool() {
 
   {/* Micro interaction loading steps */}
   <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} stage={stage} />
-  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
       {/* Results Section */}
       {result && (
