@@ -16,7 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
@@ -24,11 +24,9 @@ import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { useUser } from '@clerk/nextjs'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-import { ChatLoading } from '@/components/tools/ChatLoading'
 
 export function PitchGeneratorTool() {
   const [input, setInput] = useState('')
@@ -149,11 +147,12 @@ export function PitchGeneratorTool() {
         </div>
       </Card>
 
-  <LoadingSteps toolName="pitch-generator" isVisible={isStreaming} stage={stage} />
+  {isStreaming && !result?.markdown && (
+    <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />
+  )}
 
-  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
-  {result && (
+  {result?.markdown && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="pitch" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
@@ -180,13 +179,9 @@ export function PitchGeneratorTool() {
             </TabsList>
             <TabsContent value="pitch" className="mt-6">
               <div className="rounded-xl border border-border bg-card/50 p-6">
-                {isStreaming && !result.markdown ? (
-                  <MarkdownSkeleton lines={16} />
-                ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
-                    <MarkdownRenderer content={result.markdown} />
-                  </div>
-                )}
+                <div className="transition-opacity duration-300 opacity-100">
+                  <MarkdownRenderer content={result.markdown} />
+                </div>
               </div>
             </TabsContent>
           </Tabs>

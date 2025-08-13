@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -18,6 +18,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   const [loading, setLoading] = useState<string | null>(null)
   const [interval, setInterval] = useState<'month' | 'year'>('month')
   const [error, setError] = useState<string | null>(null)
+  const [plans, setPlans] = useState<typeof PRICING_PLANS>(PRICING_PLANS)
   const [currency, setCurrency] = useState<Currency>(() => {
     if (typeof window !== 'undefined') {
       const saved = window.localStorage.getItem('currency')
@@ -30,6 +31,13 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   if (typeof window !== 'undefined') {
     try { window.localStorage.setItem('currency', currency) } catch {}
   }
+
+  useEffect(() => {
+    fetch(`/api/pricing?currency=${currency}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (data) setPlans(data) })
+      .catch(() => {})
+  }, [currency])
 
   const handleUpgrade = async (planName: string) => {
     if (planName === 'free') return
@@ -114,14 +122,14 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       )}
 
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        {Object.entries(PRICING_PLANS).map(([key, plan]) => {
+        {Object.entries(plans).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'starter' || key === 'pro'
           const price = isPaid
-            ? (interval === 'year' ? (PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice) : PRICING_PLANS[key as 'starter' | 'pro'].price)
-            : PRICING_PLANS.free.price
+            ? (interval === 'year' ? (plans[key as 'starter' | 'pro'].yearlyPrice) : plans[key as 'starter' | 'pro'].price)
+            : plans.free.price
           const yearlyDiscount = isPaid && interval === 'year'
-            ? getYearlyDiscount(PRICING_PLANS[key as 'starter' | 'pro'].price, PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice)
+            ? getYearlyDiscount(plans[key as 'starter' | 'pro'].price, plans[key as 'starter' | 'pro'].yearlyPrice)
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 

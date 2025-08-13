@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { ArrowRight, Play } from 'lucide-react';
 import { useHeroAnimation } from '@/lib/gsap/animations';
 import { Hero3D } from './Hero3D';
+import { useState } from 'react';
 
 export function HeroSection() {
   const heroRef = useHeroAnimation();
+  const [ctaStatus, setCtaStatus] = useState('');
 
   return (
     <section
@@ -49,8 +51,15 @@ export function HeroSection() {
 
           {/* CTA Buttons */}
           <div className="hero-buttons flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-4 mb-12">
-            <Button size="lg" className="group" asChild>
-              <Link href="/auth/sign-up">
+            <Button
+              size="lg"
+              className="group"
+              asChild
+            >
+              <Link
+                href="/auth/sign-up"
+                onClick={() => setCtaStatus('Redirecting to sign up')}
+              >
                 Start Free
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Link>
@@ -61,6 +70,9 @@ export function HeroSection() {
                 View Gallery
               </Link>
             </Button>
+            <span aria-live="polite" className="sr-only">
+              {ctaStatus}
+            </span>
           </div>
 
           {/* Social Proof moved to <TrustedBy /> section below */}

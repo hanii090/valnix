@@ -23,15 +23,13 @@ import { ShareButton } from '@/components/tools/ShareButton'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 import { useScrollAnimation } from '@/lib/gsap/animations'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-import { ChatLoading } from '@/components/tools/ChatLoading'
 
 interface MarketAnalysis {
   marketSize: {
@@ -225,12 +223,12 @@ export function MarketValidationTool() {
         </div>
       </Card>
 
-  {/* Micro interaction loading steps */}
-  <LoadingSteps toolName="market-validation" isVisible={isStreaming} stage={stage} />
-  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
+  {isStreaming && !result?.markdown && (
+    <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />
+  )}
 
       {/* Results Section */}
-      {result && (
+      {result?.markdown && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="overview" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
@@ -293,14 +291,10 @@ export function MarketValidationTool() {
                 <div className="space-y-3">
                   <DocumentToolbar title="Market Validation" content={result.markdown} onWrapToggle={setWrap} />
                   <div className="rounded-xl border border-border bg-card/50 p-6">
-                  {isStreaming && !result.markdown ? (
-                    <MarkdownSkeleton lines={18} />
-                  ) : (
                     <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
                       <MarkdownRenderer content={result.markdown} />
                     </div>
-                  )}
-                </div>
+                  </div>
                 </div>
               </div>
             </TabsContent>
