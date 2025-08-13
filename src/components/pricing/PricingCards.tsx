@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PRICING_PLANS } from '@/lib/pricing'
+import { PRICING_PLANS } from '@/lib/plans'
 import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
 
