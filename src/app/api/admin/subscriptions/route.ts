@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminAPI } from '@/lib/admin'
 import { supabase } from '@/lib/supabase'
-import { stripe, PRICING_PLANS, resolvePriceId } from '@/lib/stripe'
+import { stripe } from '@/lib/stripe'
+import { STRIPE_PLANS, resolvePriceId } from '@/lib/plans'
 import { clerkClient } from '@clerk/nextjs/server'
 import { getDefaultCurrency } from '@/lib/currency'
 
@@ -19,8 +20,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing targetUserId or planName' }, { status: 400 })
     }
 
-    const planKey = planName.toLowerCase() as keyof typeof PRICING_PLANS
-    const plan = PRICING_PLANS[planKey]
+    const planKey = planName.toLowerCase() as keyof typeof STRIPE_PLANS
+    const plan = STRIPE_PLANS[planKey]
     if (!plan) {
       return NextResponse.json({ error: 'Invalid planName' }, { status: 400 })
     }

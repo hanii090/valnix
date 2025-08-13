@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser, User } from '@clerk/nextjs/server'
-import { stripe, PRICING_PLANS, resolvePriceId } from '@/lib/stripe'
+import { stripe } from '@/lib/stripe'
+import { STRIPE_PLANS, resolvePriceId } from '@/lib/plans'
 import { getDefaultCurrency } from '@/lib/currency'
 import { supabase } from '@/lib/supabase'
 
@@ -50,7 +51,7 @@ async function createCheckoutSession(
   requestedCurrency?: string,
   redirectUrl?: string
 ) {
-  const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
+  const plan = STRIPE_PLANS[planName as keyof typeof STRIPE_PLANS]
   
   if (!plan || planName === 'free') {
     return NextResponse.json(
@@ -138,7 +139,7 @@ async function changePlan(
   prorate: boolean,
   requestedCurrency?: string
 ) {
-  const plan = PRICING_PLANS[planName as keyof typeof PRICING_PLANS]
+  const plan = STRIPE_PLANS[planName as keyof typeof STRIPE_PLANS]
 
   if (!plan || planName === 'free') {
     return NextResponse.json(

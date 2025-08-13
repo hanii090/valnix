@@ -1,5 +1,5 @@
 import { supabase, supabaseAdmin } from './supabase'
-import { getDailyLimit } from './stripe'
+import { getDailyLimit } from './plans'
 import { handleDatabaseError } from './errors'
 import { PLAN_LIMITS, type ToolId } from './constants'
 
