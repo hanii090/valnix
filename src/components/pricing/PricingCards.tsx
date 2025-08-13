@@ -33,11 +33,11 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   }
 
   useEffect(() => {
-    fetch('/api/pricing')
+    fetch(`/api/pricing?currency=${currency}`)
       .then(res => res.ok ? res.json() : null)
       .then(data => { if (data) setPlans(data) })
       .catch(() => {})
-  }, [])
+  }, [currency])
 
   const handleUpgrade = async (planName: string) => {
     if (planName === 'free') return

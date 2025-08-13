@@ -23,8 +23,7 @@ import { exportToWord, downloadWordFile } from '@/lib/word-export'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { ChatLoading } from '@/components/tools/ChatLoading'
 import { ShareButton } from '@/components/tools/ShareButton'
 import { FollowUpBox } from '@/components/tools/FollowUpBox'
 import { Textarea } from '@/components/ui/textarea'
@@ -292,10 +291,12 @@ export const BusinessPlanTool: FC = () => {
         }}
       />
 
-  <LoadingSteps toolName="business-plan" isVisible={isStreaming} stage={stage} />
+  {isStreaming && !result?.markdown && (
+    <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />
+  )}
 
       {/* Results Section */}
-      {result && (
+      {result?.markdown && (
   <Card className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="plan" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
@@ -339,14 +340,10 @@ export const BusinessPlanTool: FC = () => {
               <div className="space-y-3">
                 <DocumentToolbar title="Business Plan" content={result.markdown} onWrapToggle={setWrap} />
                 <div className="rounded-xl border border-border bg-card/50 p-6">
-                {isStreaming && !result.markdown ? (
-                  <MarkdownSkeleton lines={20} />
-                ) : (
                   <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
                     <MarkdownRenderer content={result.markdown} />
                   </div>
-                )}
-              </div>
+                </div>
               </div>
               <div className="mt-6">
                 <FollowUpBox onAsk={askFollowUp} />
