@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -25,11 +25,46 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
     }
     return 'GBP'
   })
+  const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(null)
+  const [pricingLoading, setPricingLoading] = useState(true)
 
   // Persist currency selection
-  if (typeof window !== 'undefined') {
-    try { window.localStorage.setItem('currency', currency) } catch {}
-  }
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      window.localStorage.setItem('currency', currency)
+    } catch (err) {
+      console.error('Failed to save currency:', err)
+    }
+  }, [currency])
+
+  // Fetch pricing dynamically
+  useEffect(() => {
+    let active = true
+    const fetchPricing = async () => {
+      setPricingLoading(true)
+      try {
+        const res = await fetch('/api/pricing')
+        if (!res.ok) throw new Error('Failed to fetch pricing')
+        const data = await res.json()
+        if (active) setPlans(data.plans)
+      } catch (err) {
+        console.error('Pricing fetch error:', err)
+        if (active) setError('Failed to load pricing. Please refresh and try again.')
+      } finally {
+        if (active) setPricingLoading(false)
+      }
+    }
+    fetchPricing().catch((err) => {
+      // In case fetchPricing throws synchronously
+      console.error('Pricing fetch threw:', err)
+      setError('Failed to load pricing. Please refresh and try again.')
+      setPricingLoading(false)
+    })
+    return () => {
+      active = false
+    }
+  }, [currency])
 
   const handleUpgrade = async (planName: string) => {
     if (planName === 'free') return
@@ -113,15 +148,18 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         </div>
       )}
 
+      {pricingLoading ? (
+        <div className="text-center py-10 text-sm text-muted-foreground">Loading pricing...</div>
+      ) : (
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        {Object.entries(PRICING_PLANS).map(([key, plan]) => {
+        {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'starter' || key === 'pro'
           const price = isPaid
-            ? (interval === 'year' ? (PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice) : PRICING_PLANS[key as 'starter' | 'pro'].price)
-            : PRICING_PLANS.free.price
+            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
+            : (plans || PRICING_PLANS).free.price
           const yearlyDiscount = isPaid && interval === 'year'
-            ? getYearlyDiscount(PRICING_PLANS[key as 'starter' | 'pro'].price, PRICING_PLANS[key as 'starter' | 'pro'].yearlyPrice)
+            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'starter' | 'pro'].price, (plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice)
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 
@@ -196,6 +234,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           )
         })}
       </div>
+      )}
 
       <div className="text-center text-sm text-gray-600">
         <p>All plans include 14-day free trial • Cancel anytime • No setup fees</p>
