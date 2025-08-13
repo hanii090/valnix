@@ -28,7 +28,6 @@ import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-import { ChatLoading } from '@/components/tools/ChatLoading'
 import { Textarea } from '@/components/ui/textarea'
 
 export function IdeaRefinerTool() {
@@ -167,7 +166,6 @@ export function IdeaRefinerTool() {
 
   <LoadingSteps toolName="idea-refiner" isVisible={isStreaming} stage={stage} />
 
-  {isStreaming && <ChatLoading label={stage === 'generating' ? 'Drafting' : 'Thinking'} />}
 
   {result && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
