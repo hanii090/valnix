@@ -19,8 +19,9 @@ export function Navbar() {
 
   // Close any open user menu when route changes to avoid overlays blocking clicks
   useEffect(() => {
+    // Close on route change only
     setShowUserMenu(false);
-  }, [pathname, showUserMenu]);
+  }, [pathname]);
 
   // Close user menu with ESC key for accessibility
   useEffect(() => {

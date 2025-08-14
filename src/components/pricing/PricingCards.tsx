@@ -202,7 +202,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       )}
 
       <div className="text-center text-sm text-gray-600">
-        <p>All plans include 14-day free trial • Cancel anytime • No setup fees</p>
+        <p>No trials • Simple monthly or yearly billing • Cancel anytime</p>
       </div>
     </div>
   )

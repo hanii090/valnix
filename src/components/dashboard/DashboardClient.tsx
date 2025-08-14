@@ -335,7 +335,7 @@ export function DashboardClient() {
           <UsageTracker onUpgradeClick={handleUpgradeClick} />
 
           {/* Recent Activity */}
-          <Card className="p-6">
+          <Card className="p-6 bg-gradient-to-br from-background to-muted/10 border border-muted/40">
             <h3 className="font-semibold text-lg mb-4 flex items-center">
               <Clock className="w-5 h-5 mr-2" />
               Recent Activity
@@ -371,7 +371,7 @@ export function DashboardClient() {
           </Card>
 
           {/* Quick Actions - hide on mobile as drawer is available */}
-          <Card className="p-6 hidden lg:block">
+          <Card className="p-6 hidden lg:block bg-gradient-to-br from-background to-muted/10 border border-muted/40">
             <h3 className="font-semibold text-lg mb-4">Quick Actions</h3>
             <div className="space-y-3">
               <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>

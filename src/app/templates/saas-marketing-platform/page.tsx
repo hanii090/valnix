@@ -145,7 +145,7 @@ The global marketing automation software market is valued at $4.06 billion in 20
 - Self-service signup for Starter plan
 - Inside sales team for Growth and Pro plans
 - Enterprise sales team for custom solutions
-- 14-day free trial for all plans
+// Trial removed: previously mentioned 14-day free trial. Updated offering has no trial.
 - Automated onboarding and customer success workflows
 
 ## Operations Plan

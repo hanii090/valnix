@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { TrendingUp, AlertTriangle, Zap } from 'lucide-react'
 
 interface UsageStats {
   today: number
@@ -42,10 +43,11 @@ export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
 
   if (loading) {
     return (
-      <Card className="p-4">
-        <div className="animate-pulse">
-          <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+      <Card className="p-5 bg-gradient-to-br from-background to-muted/10 border-muted/40">
+        <div className="animate-pulse space-y-3">
+          <div className="h-4 bg-muted rounded w-2/3" />
+          <div className="h-3 bg-muted rounded w-1/2" />
+          <div className="h-2 bg-muted rounded w-full" />
         </div>
       </Card>
     )
@@ -58,73 +60,65 @@ export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
   const isNearLimit = stats.remainingToday <= 2 && stats.dailyLimit !== Infinity
   const isAtLimit = stats.remainingToday === 0 && stats.dailyLimit !== Infinity
 
+  const percent = stats.dailyLimit === Infinity ? 0 : Math.min((stats.today / stats.dailyLimit) * 100, 100)
   return (
-    <Card className="p-4">
-      <div className="space-y-3">
-        <div className="flex justify-between items-center">
-          <h3 className="font-medium text-sm">Daily Usage</h3>
-          <span className="text-xs text-gray-500">{stats.planName} Plan</span>
+    <Card className="p-5 bg-gradient-to-br from-background to-muted/5 border border-muted/40 backdrop-blur-sm relative overflow-hidden">
+      <div className="absolute inset-0 opacity-40 pointer-events-none [mask-image:radial-gradient(circle_at_70%_30%,white,transparent)] bg-[radial-gradient(circle_at_30%_20%,var(--color-brand)_0%,transparent_55%)]" />
+      <div className="relative space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-xs uppercase tracking-wide text-muted-foreground">Usage</h3>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted/60 text-muted-foreground">{stats.planName}</span>
         </div>
-        
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span>Today</span>
-            <span>
-              {stats.today} / {stats.dailyLimit === Infinity ? '∞' : stats.dailyLimit}
-            </span>
-          </div>
-          
-          {stats.dailyLimit !== Infinity && (
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className={`h-2 rounded-full transition-all ${
-                  isAtLimit ? 'bg-red-500' : isNearLimit ? 'bg-yellow-500' : 'bg-blue-500'
-                }`}
-                style={{
-                  width: `${Math.min((stats.today / stats.dailyLimit) * 100, 100)}%`
-                }}
-              />
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <svg width="70" height="70" viewBox="0 0 100 100" className="rotate-[-90deg]">
+              <circle cx="50" cy="50" r="42" stroke="hsl(var(--border))" strokeWidth="10" fill="none" />
+              {stats.dailyLimit !== Infinity && (
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  stroke={isAtLimit ? '#ef4444' : isNearLimit ? '#f59e0b' : 'var(--color-brand)'}
+                  strokeWidth="10"
+                  fill="none"
+                  strokeDasharray={`${percent * 2.64} 999`}
+                  strokeLinecap="round"
+                  className="transition-all duration-700"
+                />
+              )}
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-[11px] font-medium">
+              <span>{stats.today}</span>
+              <span className="text-[9px] opacity-60">/ {stats.dailyLimit === Infinity ? '∞' : stats.dailyLimit}</span>
             </div>
-          )}
+          </div>
+          <div className="flex-1 space-y-2">
+            <div className="flex justify-between text-xs"><span>Today</span><span>{percent.toFixed(0)}%</span></div>
+            <div className="flex justify-between text-xs"><span>Week</span><span>{stats.weekTotal}</span></div>
+            {stats.dailyLimit !== Infinity && (
+              <div className="flex justify-between text-xs"><span>Remaining</span><span className={isNearLimit ? 'text-orange-500 font-medium' : ''}>{stats.remainingToday}</span></div>
+            )}
+            <div className="flex justify-between text-xs"><span>Tools</span><span>{stats.toolsAccess}</span></div>
+          </div>
         </div>
-
-        <div className="text-xs text-gray-600 pt-2 border-t space-y-2">
-          <div className="flex justify-between">
-            <span>This week total:</span>
-            <span>{stats.weekTotal}</span>
-          </div>
-          {stats.dailyLimit !== Infinity && (
-            <div className="flex justify-between">
-              <span>Remaining today:</span>
-              <span className={isNearLimit ? 'text-orange-600' : ''}>
-                {stats.remainingToday}
-              </span>
-            </div>
-          )}
-          <div className="flex justify-between">
-            <span>Tools access:</span>
-            <span>{stats.toolsAccess} tools</span>
-          </div>
-          <div className="pt-2">
-            <p className="text-xs text-gray-500 mb-1">Available tools:</p>
-            <div className="flex flex-wrap gap-1">
-              {stats.allowedTools?.map((tool) => (
-                <span key={tool} className="text-xs px-2 py-0.5 bg-gray-100 rounded text-gray-700">
-                  {tool.replace('-', ' ')}
+        {stats.allowedTools?.length > 0 && (
+          <div className="pt-2 border-t border-border/40">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">Allowed Tools</p>
+            <div className="flex flex-wrap gap-1.5">
+              {stats.allowedTools.map(t => (
+                <span key={t} className="px-2 py-0.5 rounded-full bg-muted/60 text-[10px] text-muted-foreground border border-border/40">
+                  {t.replace('-', ' ')}
                 </span>
               ))}
             </div>
           </div>
-        </div>
-
+        )}
+        {isNearLimit && !isAtLimit && (
+          <div className="flex items-center gap-2 text-xs text-yellow-500 bg-yellow-500/10 border border-yellow-500/30 px-2 py-1 rounded-md"><AlertTriangle className="w-3 h-3" /> Near daily limit</div>
+        )}
         {isAtLimit && onUpgradeClick && (
-          <Button 
-            onClick={onUpgradeClick}
-            size="sm" 
-            className="w-full mt-3"
-            variant="default"
-          >
-            Upgrade Plan
+          <Button onClick={onUpgradeClick} size="sm" className="w-full mt-1 flex items-center gap-1" variant="default">
+            <Zap className="w-3 h-3" /> Upgrade Plan
           </Button>
         )}
       </div>
