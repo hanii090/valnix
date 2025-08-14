@@ -135,8 +135,17 @@ export async function POST(req: NextRequest) {
       }
       try {
         // Best-effort extraction of plan identifier from payload
-        const planId: string | undefined = evt.data?.plan?.id || evt.data?.plan_id || evt.data?.price?.plan_id
-        const status: string | undefined = evt.data?.status
+        const billingData = data as {
+          plan?: { id?: string }
+          plan_id?: string
+          price?: { plan_id?: string }
+          status?: string
+        }
+        const planId: string | undefined =
+          billingData.plan?.id ||
+          billingData.plan_id ||
+          billingData.price?.plan_id
+        const status: string | undefined = billingData.status
         const proId = process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID
         const plusId = process.env.NEXT_PUBLIC_CLERK_PLUS_PLAN_ID
 
