@@ -10,6 +10,8 @@ export const BRAND_COLORS = {
 } as const;
 
 // Canonical plan limits (server + client). Use dailyLimit consistently (was dailyGenerations).
+// Updated plan tiers: free, pro, plus (replaces legacy: free, starter, pro)
+// Backward compatibility: Anywhere persisting legacy 'Starter' will be normalized to 'Pro'.
 export const PLAN_LIMITS = {
   free: {
     name: 'Free',
@@ -19,20 +21,20 @@ export const PLAN_LIMITS = {
     features: ['3 AI generations/day', 'Access to 2 basic tools', 'Community support'],
     allowedTools: ['competitor-analysis', 'idea-refiner']
   },
-  starter: {
-    name: 'Starter',
+  pro: {
+    name: 'Pro', // mid-tier (was previously "Starter")
     price: 9.99,
     dailyLimit: 15,
     toolsAccess: 4,
     features: ['15 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
     allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'market-validation']
   },
-  pro: {
-    name: 'Pro',
+  plus: {
+    name: 'Plus', // top-tier (was previously "Pro")
     price: 17.99,
     dailyLimit: 50,
     toolsAccess: 6,
-    features: ['50 AI generations/day', 'All 6 business tools', 'Priority support', 'Advanced analytics'],
+    features: ['50 AI generations/day', 'All 6 business tools', 'Priority support', 'Advanced analytics', 'Unlimited PDF exports'],
     allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'pitch-deck-builder', 'market-validation', 'plan-comparator']
   },
 } as const;

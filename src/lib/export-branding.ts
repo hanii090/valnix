@@ -1,9 +1,10 @@
-export type PlanTier = 'Free' | 'Starter' | 'Pro'
+export type PlanTier = 'Free' | 'Pro' | 'Plus'
 
 export function normalizePlanTier(input: unknown): PlanTier {
   const s = String(input || '').toLowerCase()
-  if (s === 'starter') return 'Starter'
+  if (s === 'starter') return 'Pro' // legacy mapping
   if (s === 'pro') return 'Pro'
+  if (s === 'plus' || s === 'business') return 'Plus'
   return 'Free'
 }
 

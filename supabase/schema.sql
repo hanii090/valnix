@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS public.usage (
 -- Subscription table
 CREATE TABLE IF NOT EXISTS public.subscription (
   user_id TEXT PRIMARY KEY,
-  plan_name TEXT NOT NULL DEFAULT 'Free' CHECK (plan_name IN ('Free', 'Starter', 'Pro', 'Business')),
+  -- Added 'Plus' tier; keep legacy 'Starter' & 'Business' for backward compatibility.
+  plan_name TEXT NOT NULL DEFAULT 'Free' CHECK (plan_name IN ('Free', 'Starter', 'Pro', 'Plus', 'Business')),
   renew_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

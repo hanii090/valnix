@@ -4,7 +4,12 @@ import { handleDatabaseError } from './errors'
 import { PLAN_LIMITS, type ToolId } from './constants'
 
 function getPlanInfoByName(planName: string) {
-  const key = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+  const normalized = planName.toLowerCase()
+  const legacyMap: Record<string, keyof typeof PLAN_LIMITS> = {
+    starter: 'pro', // legacy mid-tier
+    business: 'plus' // legacy top-tier alternate name
+  }
+  const key = (legacyMap[normalized] || normalized) as keyof typeof PLAN_LIMITS
   return PLAN_LIMITS[key] || PLAN_LIMITS.free
 }
 
@@ -37,7 +42,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
     if (subError) {
       console.error('Error fetching subscription:', subError)
       // Fallback to free plan if subscription not found
-      const planName = 'Free'
+  const planName = 'Free'
       const dailyLimit = getDailyLimit(planName)
     const planInfo = PLAN_LIMITS.free
       
@@ -52,7 +57,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
       }
     }
 
-    const planName = subscription?.plan_name || 'Free'
+  const planName = subscription?.plan_name || 'Free'
     const dailyLimit = getDailyLimit(planName)
     
     // Get plan info for tool access
@@ -111,7 +116,7 @@ export async function checkToolAccess(userId: string, toolId: ToolId): Promise<T
       .eq('user_id', userId)
       .single()
 
-    const planName = subscription?.plan_name || 'Free'
+  const planName = subscription?.plan_name || 'Free'
   const planInfo = getPlanInfoByName(planName)
 
     const canAccess = (planInfo.allowedTools as readonly ToolId[]).includes(toolId)
@@ -257,7 +262,7 @@ export async function getUsageStats(userId: string) {
       .eq('user_id', userId)
       .single()
 
-    const planName = subscription?.plan_name || 'Free'
+  const planName = subscription?.plan_name || 'Free'
     const dailyLimit = getDailyLimit(planName)
     const todayCount = todayUsage?.count || 0
     const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0

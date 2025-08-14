@@ -19,7 +19,10 @@ export default async function PricingPage() {
         .single()
       
       if (subscription) {
-        currentPlan = subscription.plan_name.toLowerCase()
+        const raw = subscription.plan_name.toLowerCase()
+        if (raw === 'starter') currentPlan = 'pro'
+        else if (raw === 'business') currentPlan = 'plus'
+        else currentPlan = raw
       }
     } catch (error) {
       console.error('Error fetching subscription:', error)

@@ -36,7 +36,8 @@ export interface Usage {
 
 export interface Subscription {
   user_id: string
-  plan_name: 'Free' | 'Starter' | 'Pro' | 'Business'
+  // Legacy values: 'Starter', 'Business' map to 'Pro' and 'Plus' respectively in UI logic
+  plan_name: 'Free' | 'Starter' | 'Pro' | 'Plus' | 'Business'
   renew_at?: string
   created_at: string
   updated_at: string

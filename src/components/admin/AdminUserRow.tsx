@@ -6,15 +6,20 @@ import { Button } from '@/components/ui/button'
 
 interface Props {
   userId: string
-  planName: 'Free' | 'Starter' | 'Pro' | 'Business'
+  planName: 'Free' | 'Starter' | 'Pro' | 'Plus' | 'Business'
   createdAt?: string
   renewAt?: string | null
 }
 
-const PLAN_OPTIONS = ['Free', 'Starter', 'Pro'] as const
+const PLAN_OPTIONS = ['Free', 'Pro', 'Plus'] as const // Starter & Business hidden (legacy)
 
 export function AdminUserRow({ userId, planName, createdAt, renewAt }: Props) {
-  const [selected, setSelected] = useState<typeof PLAN_OPTIONS[number]>(planName as typeof PLAN_OPTIONS[number])
+  const normalized = (() => {
+    if (planName === 'Starter') return 'Pro'
+    if (planName === 'Business') return 'Plus'
+    return planName
+  })()
+  const [selected, setSelected] = useState<typeof PLAN_OPTIONS[number]>(normalized as typeof PLAN_OPTIONS[number])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

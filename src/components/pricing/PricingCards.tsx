@@ -107,27 +107,27 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
-          const isPaid = key === 'starter' || key === 'pro'
-          type PaidPlan = typeof PRICING_PLANS.starter | typeof PRICING_PLANS.pro
+          const isPaid = key === 'pro' || key === 'plus'
+          type PaidPlan = typeof PRICING_PLANS.pro | typeof PRICING_PLANS.plus
           const hasClerkId = (p: typeof plan): p is PaidPlan => {
             if (!('clerkPlanId' in (p as object))) return false
             const val = (p as Record<string, unknown>)['clerkPlanId']
             return typeof val === 'string' && val.length > 0
           }
           const price = isPaid
-            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
+            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'pro' | 'plus'].price)
             : (plans || PRICING_PLANS).free.price
           const yearlyDiscount = isPaid && interval === 'year'
-            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'starter' | 'pro'].price, (plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice)
+            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'pro' | 'plus'].price, (plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice)
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 
           return (
             <Card 
               key={key} 
-              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'starter' ? 'ring-2 ring-[color:var(--color-brand)]/60' : ''} ${isCurrentPlan ? 'bg-[color:var(--color-brand)]/5 border-[color:var(--color-brand)]/30' : ''}`}
+              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'pro' ? 'ring-2 ring-[color:var(--color-brand)]/60' : ''} ${isCurrentPlan ? 'bg-[color:var(--color-brand)]/5 border-[color:var(--color-brand)]/30' : ''}`}
             >
-              {key === 'starter' && (
+              {key === 'pro' && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <span className="bg-[color:var(--color-brand)] text-black px-3 py-1 rounded-full text-xs font-medium">
                     Most Popular
@@ -180,7 +180,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                 )}
                 {!isCurrentPlan && isPaid && hasClerkId(plan) && (
                   <CheckoutButton planId={plan.clerkPlanId}>
-                    <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'}>
+                    <Button className="w-full" variant={key === 'plus' ? 'default' : 'outline'}>
                       Upgrade
                     </Button>
                   </CheckoutButton>
