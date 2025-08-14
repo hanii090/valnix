@@ -1,4 +1,5 @@
-import { auth, redirectToSignIn } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
+import { redirectToSignIn } from '@/lib/auth-redirect'
 import { BillingManagement } from '@/components/billing/BillingManagement'
 import { AccountClient } from '@/components/account/AccountClient'
 

@@ -1,4 +1,5 @@
-import { auth, redirectToSignIn } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
+import { redirectToSignIn } from '@/lib/auth-redirect'
 import { BillingManagement } from '@/components/billing/BillingManagement'
 
 export default async function BillingPage() {

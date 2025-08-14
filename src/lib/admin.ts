@@ -1,6 +1,7 @@
-import { currentUser, redirectToSignIn } from '@clerk/nextjs/server'
+import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { ADMIN_CONFIG } from './constants'
+import { redirectToSignIn } from '@/lib/auth-redirect'
 
 /**
  * Admin access control helper
@@ -13,12 +14,12 @@ export async function requireAdmin() {
     redirectToSignIn()
   }
 
-  // Check if user is admin
-  if (user.id !== ADMIN_CONFIG.ADMIN_USER_ID) {
+  // At this point user is non-null (redirect thrown otherwise)
+  if (user!.id !== ADMIN_CONFIG.ADMIN_USER_ID) {
     redirect('/dashboard')
   }
 
-  return user
+  return user!
 }
 
 /**

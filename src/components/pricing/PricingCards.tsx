@@ -171,8 +171,11 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                     Current Plan
                   </Button>
                 ) : (
-                  plan.clerkPlanId ? (
-                    <CheckoutButton planId={plan.clerkPlanId} planPeriod={interval}>
+                  // Only paid plans have clerkPlanId; guard with in-operator
+                  ('clerkPlanId' in plan && plan.clerkPlanId) ? (
+                    <CheckoutButton 
+                      planId={(plan as typeof PRICING_PLANS.starter | typeof PRICING_PLANS.pro).clerkPlanId}
+                    >
                       <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'}>
                         {key === 'free' ? 'Get Started' : 'Upgrade'}
                       </Button>

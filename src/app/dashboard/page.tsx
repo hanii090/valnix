@@ -1,4 +1,5 @@
-import { auth, redirectToSignIn } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
+import { redirectToSignIn } from '@/lib/auth-redirect'
 import { DashboardClient } from '@/components/dashboard/DashboardClient'
 
 export default async function DashboardPage() {
