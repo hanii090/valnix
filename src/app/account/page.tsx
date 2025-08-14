@@ -1,13 +1,12 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
+import { auth, redirectToSignIn } from '@clerk/nextjs/server'
 import { BillingManagement } from '@/components/billing/BillingManagement'
 import { AccountClient } from '@/components/account/AccountClient'
 
 export default async function AccountPage() {
-  const user = await currentUser()
+  const { userId } = await auth()
 
-  if (!user) {
-    redirect('/auth/sign-in')
+  if (!userId) {
+    redirectToSignIn()
   }
 
   return (

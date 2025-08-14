@@ -1,5 +1,4 @@
-import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
+import { auth, redirectToSignIn } from '@clerk/nextjs/server';
 
 export default async function DashboardLayout({
   children,
@@ -9,7 +8,7 @@ export default async function DashboardLayout({
   const { userId } = await auth();
 
   if (!userId) {
-  redirect('/auth/sign-in');
+    redirectToSignIn();
   }
 
   return (

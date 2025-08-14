@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
-import { stripe } from '@/lib/stripe'
 import { ConfigValidator } from '@/lib/config-validator'
 
 interface HealthCheckResult {
@@ -51,13 +50,9 @@ export async function GET() {
       services.auth = 'down'
     }
 
-    // Payments check (Stripe)
+    // Payments check (Clerk Billing)
     try {
-      if (process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_SECRET_KEY.includes('replace_me')) {
-        // Try a simple Stripe API call
-        await stripe.prices.list({ limit: 1 })
-        services.payments = 'up'
-      }
+      services.payments = process.env.CLERK_SECRET_KEY ? 'up' : 'down'
     } catch {
       services.payments = 'down'
     }

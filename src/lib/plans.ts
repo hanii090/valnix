@@ -1,5 +1,3 @@
-import type { Currency } from './currency'
-
 // Raw plan metadata shared across client and server
 const RAW_PLANS = {
   free: {
@@ -28,7 +26,8 @@ const RAW_PLANS = {
       'PDF export',
       'Email support',
       'Basic templates'
-    ]
+    ],
+    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_STARTER_PLAN_ID || ''
   },
   pro: {
     name: 'Pro',
@@ -44,7 +43,8 @@ const RAW_PLANS = {
       'Priority support',
       'Advanced templates',
       'Market research & analytics'
-    ]
+    ],
+    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID || ''
   }
 } as const
 
@@ -53,57 +53,12 @@ export type PlanName = keyof typeof RAW_PLANS
 // Client-safe plans without Stripe price IDs
 export const PRICING_PLANS = RAW_PLANS
 
-// Helper to validate Stripe price IDs and warn if missing
-function validateStripePrice(envVar: string | undefined, planName: string): string {
-  if (!envVar || envVar.includes('replace_me')) {
-    console.warn(`Warning: Stripe price ID not configured for ${planName}. Billing functionality will be limited.`)
-    return ''
-  }
-  return envVar
-}
-
-// Stripe-specific plans including price IDs derived from environment
-export const STRIPE_PLANS = {
-  free: RAW_PLANS.free,
-  starter: {
-    ...RAW_PLANS.starter,
-    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_MONTHLY_PRICE_ID, 'Starter Monthly'),
-    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_STARTER_YEARLY_PRICE_ID, 'Starter Yearly'),
-  },
-  pro: {
-    ...RAW_PLANS.pro,
-    stripeMonthlyPriceId: validateStripePrice(process.env.STRIPE_PRO_MONTHLY_PRICE_ID, 'Pro Monthly'),
-    stripeYearlyPriceId: validateStripePrice(process.env.STRIPE_PRO_YEARLY_PRICE_ID, 'Pro Yearly'),
-  }
-} as const
-
 export function getPlanByName(planName: string) {
   const key = planName.toLowerCase() as PlanName
-  return STRIPE_PLANS[key] || null
+  return PRICING_PLANS[key] || null
 }
 
 export function getDailyLimit(planName: string): number {
   const plan = getPlanByName(planName)
   return plan?.dailyLimit ?? 1
-}
-
-// Resolve a Stripe Price ID by plan/interval and optional currency suffix
-export function resolvePriceId(
-  planName: string,
-  interval: 'month' | 'year',
-  currency?: Currency
-): string | null {
-  const key = planName.toLowerCase() as PlanName
-  const plan = STRIPE_PLANS[key]
-  if (!plan || !('stripeMonthlyPriceId' in plan)) return null
-
-  const base = interval === 'year' ? plan.stripeYearlyPriceId : plan.stripeMonthlyPriceId
-  if (!currency) return base || null
-
-  const upperPlan = key.toUpperCase()
-  const upperInterval = interval === 'year' ? 'YEARLY' : 'MONTHLY'
-  const varName = `STRIPE_${upperPlan}_${upperInterval}_PRICE_ID_${currency}`
-  const override = process.env[varName]
-  if (override && !override.includes('replace_me')) return override
-  return base || null
 }

@@ -4,7 +4,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC)](https://tailwindcss.com/)
 
-Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and businesses create comprehensive business plans using advanced AI technology. Built with Next.js 15, TypeScript, and integrated with Supabase, Clerk, OpenRouter, and Stripe.
+Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and businesses create comprehensive business plans using advanced AI technology. Built with Next.js 15, TypeScript, and integrated with Supabase, Clerk, and OpenRouter.
 
 ## 🚀 Features
 
@@ -20,7 +20,7 @@ Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and busine
 - **Authentication**: Clerk integration with user management
 - **Database**: Supabase with Row Level Security (RLS)
 - **AI Integration**: OpenRouter API for 6 business planning tools
-- **Payments**: Stripe subscription management
+ - **Payments**: Clerk Billing subscription management
 - **PDF Export**: Custom branded PDF generation
 - **Usage Tracking**: Plan-based daily limits
 - **Plan Gallery**: Public plan sharing and discovery
@@ -38,7 +38,7 @@ Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and busine
 - **Database**: Supabase (PostgreSQL)
 - **Authentication**: Clerk
 - **AI**: OpenRouter (Claude 3.5 Sonnet)
-- **Payments**: Stripe
+- **Payments**: Clerk Billing
 - **PDF Generation**: pdf-lib
 
 ### Infrastructure
@@ -73,7 +73,6 @@ Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and busine
 - Supabase account
 - Clerk account
 - OpenRouter API key
-- Stripe account
 
 ### 1. Clone the repository
 ```bash
@@ -106,18 +105,9 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 # OpenRouter
 OPENROUTER_API_KEY=your_openrouter_api_key
 
-# Stripe
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
-
-# Stripe Price IDs (create these in Stripe Dashboard)
-STRIPE_STARTER_MONTHLY_PRICE_ID=price_xxx
-STRIPE_STARTER_YEARLY_PRICE_ID=price_xxx
-STRIPE_PRO_MONTHLY_PRICE_ID=price_xxx
-STRIPE_PRO_YEARLY_PRICE_ID=price_xxx
-STRIPE_BUSINESS_MONTHLY_PRICE_ID=price_xxx
-STRIPE_BUSINESS_YEARLY_PRICE_ID=price_xxx
+# Clerk Billing
+NEXT_PUBLIC_CLERK_STARTER_PLAN_ID=plan_starter
+NEXT_PUBLIC_CLERK_PRO_PLAN_ID=plan_pro
 
 # App URL
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -136,11 +126,6 @@ Run the SQL schema in your Supabase dashboard:
 - Add endpoint: `https://yourapp.com/api/webhooks/clerk`
 - Subscribe to: `user.created`, `user.deleted`
 
-#### Stripe Webhook  
-- Go to Stripe Dashboard → Webhooks
-- Add endpoint: `https://yourapp.com/api/webhooks/stripe`
-- Subscribe to: `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.deleted`, `customer.subscription.updated`
-
 ### 6. Run the development server
 ```bash
 npm run dev
@@ -155,11 +140,11 @@ src/
 ├── app/                    # Next.js App Router
 │   ├── api/               # API routes
 │   │   ├── ai/           # AI generation endpoints
-│   │   ├── billing/      # Stripe billing
+│   │   ├── billing/      # Billing management
 │   │   ├── export/       # PDF export
 │   │   ├── plans/        # Plan gallery
 │   │   ├── usage/        # Usage tracking
-│   │   └── webhooks/     # Clerk & Stripe webhooks
+│   │   └── webhooks/     # Clerk webhooks
 │   ├── auth/             # Authentication pages
 │   ├── billing/          # Billing management
 │   ├── dashboard/        # User dashboard
@@ -177,7 +162,6 @@ src/
 │   └── ui/               # Base UI components
 └── lib/                  # Utilities and configs
     ├── openrouter.ts     # AI integration
-    ├── stripe.ts         # Payment processing
     ├── supabase.ts       # Database client
     ├── usage.ts          # Usage tracking
     └── pdf-export.ts     # PDF generation
@@ -193,8 +177,7 @@ src/
 - `POST /api/export/pdf` - Export analysis to PDF
 
 ### Billing
-- `POST /api/billing` - Create checkout sessions, billing portal
-- `POST /api/webhooks/stripe` - Handle subscription events
+Billing is handled by Clerk's built-in components.
 
 ### Plan Gallery
 - `GET /api/plans` - List public plans
@@ -209,7 +192,7 @@ src/
 - **Row Level Security**: All database access is protected
 - **Authentication**: Clerk handles user management
 - **API Protection**: All endpoints require authentication
-- **Webhook Verification**: Signed webhooks from Stripe and Clerk
+- **Webhook Verification**: Signed webhooks from Clerk
 - **Environment Variables**: Sensitive data in environment variables
 
 ## 📈 Usage Tracking & Limits
@@ -231,9 +214,9 @@ Limits reset daily at midnight UTC via Supabase scheduled function.
 3. Update the tools list in `src/app/dashboard/page.tsx`
 
 ### Modifying Pricing Plans
-1. Update `PRICING_PLANS` in `src/lib/stripe.ts`
-2. Create corresponding prices in Stripe Dashboard
-3. Update environment variables with new price IDs
+1. Update `PRICING_PLANS` in `src/lib/plans.ts`
+2. Create corresponding plans in the Clerk dashboard
+3. Update environment variables with new Clerk plan IDs
 
 ## 🚀 Deployment
 
@@ -251,7 +234,6 @@ npm start
 ## 📊 Analytics & Monitoring
 
 - Usage statistics per user and plan
-- Revenue tracking via Stripe
 - User engagement metrics
 - Plan conversion analytics
 

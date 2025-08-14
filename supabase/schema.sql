@@ -29,7 +29,6 @@ CREATE TABLE IF NOT EXISTS public.usage (
 CREATE TABLE IF NOT EXISTS public.subscription (
   user_id TEXT PRIMARY KEY,
   plan_name TEXT NOT NULL DEFAULT 'Free' CHECK (plan_name IN ('Free', 'Starter', 'Pro', 'Business')),
-  stripe_id TEXT,
   renew_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
