@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { TrendingUp, AlertTriangle, Zap } from 'lucide-react'
+import { AlertTriangle, Zap } from 'lucide-react'
 
 interface UsageStats {
   today: number

@@ -15,7 +15,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
+// import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
@@ -164,7 +165,9 @@ export function IdeaRefinerTool() {
         </div>
       </Card>
 
-  <LoadingSteps toolName="idea-refiner" isVisible={isStreaming} stage={stage} />
+  {isStreaming && (
+    <ChatStreamingUI generating={isStreaming} onSend={async ()=>{}} placeholder="Refining idea..." />
+  )}
 
 
   {result && (

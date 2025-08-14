@@ -23,7 +23,8 @@ import { ShareButton } from '@/components/tools/ShareButton'
 import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { useUser } from '@clerk/nextjs'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
+// import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -225,7 +226,9 @@ export function MarketValidationTool() {
       </Card>
 
   {/* Micro interaction loading steps */}
-  <LoadingSteps toolName="market-validation" isVisible={isStreaming} stage={stage} />
+  {isStreaming && (
+    <ChatStreamingUI generating={isStreaming} onSend={async ()=>{}} placeholder="Validating market..." />
+  )}
 
       {/* Results Section */}
       {result && (

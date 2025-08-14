@@ -18,6 +18,7 @@ import {
   Zap,
   Menu
 } from 'lucide-react'
+import { useToolHistory } from '@/lib/hooks/useHistory'
 import Link from 'next/link'
 import gsap from 'gsap'
 import { useGSAPAnimation } from '@/lib/gsap/animations'
@@ -72,6 +73,19 @@ export function DashboardClient() {
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const weeklyCount = (analyticsData?.weeklyActivity || []).reduce((sum, d) => sum + d.count, 0)
+  // Local history fallback (aggregate across known tool IDs)
+  const competitorHistory = useToolHistory('competitor-analysis').items
+  const ideaHistory = useToolHistory('idea-refiner').items
+  const pitchHistory = useToolHistory('pitch-generator').items
+  const marketHistory = useToolHistory('market-validation').items
+  const deckHistory = useToolHistory('pitch-deck-builder').items
+  const comparatorHistory = useToolHistory('plan-comparator').items
+
+  const localRecent = [...competitorHistory, ideaHistory[0], pitchHistory[0], marketHistory[0], deckHistory[0], comparatorHistory[0]]
+    .filter(Boolean)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 5)
+    .map(h => ({ id: h.id, toolName: h.tool.replace('-', ' '), createdAt: new Date(h.createdAt).toISOString(), title: h.title }))
 
   useEffect(() => {
     // Fetch analytics data
@@ -341,15 +355,16 @@ export function DashboardClient() {
               Recent Activity
             </h3>
             {isLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="animate-pulse">
-                    <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                    <div className="h-3 bg-muted rounded w-1/2" />
+              <div className="space-y-4">
+                {[1,2,3,4].map(i => (
+                  <div key={i} className="relative overflow-hidden rounded-md border border-border/40 p-3">
+                    <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+                    <div className="h-3 w-2/3 bg-muted/50 rounded mb-2" />
+                    <div className="h-2 w-1/3 bg-muted/40 rounded" />
                   </div>
                 ))}
               </div>
-            ) : recentAnalyses.length > 0 ? (
+            ) : (recentAnalyses.length > 0 ? (
               <div className="space-y-3">
                 {recentAnalyses.slice(0, 5).map((analysis) => (
                   <div key={analysis.id} className="text-sm">
@@ -360,6 +375,15 @@ export function DashboardClient() {
                   </div>
                 ))}
               </div>
+            ) : localRecent.length > 0 ? (
+              <div className="space-y-3">
+                {localRecent.map(item => (
+                  <div key={item.id} className="text-sm">
+                    <p className="font-medium">{item.toolName}</p>
+                    <p className="text-muted-foreground">{new Date(item.createdAt).toLocaleDateString()}</p>
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="text-center py-8">
                 <Brain className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
@@ -367,7 +391,7 @@ export function DashboardClient() {
                   No analyses yet. Start your first project above!
                 </p>
               </div>
-            )}
+            ))}
           </Card>
 
           {/* Quick Actions - hide on mobile as drawer is available */}
