@@ -1,4 +1,4 @@
-import { currentUser } from '@clerk/nextjs/server'
+import { currentUser, redirectToSignIn } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { ADMIN_CONFIG } from './constants'
 
@@ -10,7 +10,7 @@ export async function requireAdmin() {
   const user = await currentUser()
 
   if (!user) {
-    redirect('/auth/sign-in')
+    redirectToSignIn()
   }
 
   // Check if user is admin

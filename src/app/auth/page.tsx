@@ -1,5 +1,4 @@
-import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
+import { auth, redirectToSignIn } from '@clerk/nextjs/server';
 
 export default async function AuthRedirect() {
   const { userId } = await auth();
@@ -7,6 +6,6 @@ export default async function AuthRedirect() {
   if (userId) {
     redirect('/dashboard');
   } else {
-    redirect('/auth/sign-in');
+    redirectToSignIn();
   }
 }

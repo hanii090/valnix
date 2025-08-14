@@ -40,9 +40,6 @@ export class ConfigValidator {
       'NEXT_PUBLIC_SUPABASE_ANON_KEY',
       'SUPABASE_SERVICE_ROLE_KEY',
       'OPENROUTER_API_KEY',
-      'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
-      'STRIPE_SECRET_KEY',
-      'STRIPE_WEBHOOK_SECRET',
       'NEXT_PUBLIC_APP_URL'
     ]
 
@@ -57,13 +54,6 @@ export class ConfigValidator {
 
     // Check optional but important env vars
     const optionalEnvVars = [
-      'STRIPE_STARTER_MONTHLY_PRICE_ID',
-      'STRIPE_STARTER_YEARLY_PRICE_ID',
-      'STRIPE_PRO_MONTHLY_PRICE_ID',
-      'STRIPE_PRO_YEARLY_PRICE_ID',
-      // Legacy keys to detect and help migrate
-      'STRIPE_PREMIUM_MONTHLY_PRICE_ID',
-      'STRIPE_PREMIUM_YEARLY_PRICE_ID',
       'ADMIN_USER_ID'
     ]
 
@@ -86,23 +76,6 @@ export class ConfigValidator {
    */
   async checkServiceHealth(): Promise<ServiceStatus[]> {
     const services: ServiceStatus[] = []
-
-    // Check Stripe
-    try {
-      const stripeHealthy = process.env.STRIPE_SECRET_KEY && 
-                           !process.env.STRIPE_SECRET_KEY.includes('replace_me')
-      services.push({
-        name: 'Stripe',
-        status: stripeHealthy ? 'healthy' : 'degraded',
-        message: stripeHealthy ? 'Configured correctly' : 'Billing functionality limited - check Stripe configuration'
-      })
-    } catch {
-      services.push({
-        name: 'Stripe',
-        status: 'down',
-        message: 'Stripe configuration invalid'
-      })
-    }
 
     // Check Clerk Auth
     try {
@@ -175,10 +148,6 @@ export class ConfigValidator {
     // Generate recommendations based on issues
     if (configStatus.errors.length > 0) {
       recommendations.push('Fix critical configuration errors before deploying to production')
-    }
-
-    if (configStatus.warnings.some(w => w.includes('STRIPE'))) {
-      recommendations.push('Configure Stripe price IDs to enable billing functionality')
     }
 
     if (configStatus.warnings.some(w => w.includes('ADMIN_USER_ID'))) {

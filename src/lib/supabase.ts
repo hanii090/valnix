@@ -37,7 +37,6 @@ export interface Usage {
 export interface Subscription {
   user_id: string
   plan_name: 'Free' | 'Starter' | 'Pro' | 'Business'
-  stripe_id?: string
   renew_at?: string
   created_at: string
   updated_at: string

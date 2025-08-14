@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PRICING_PLANS } from '@/lib/plans'
 import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
+import { CheckoutButton } from '@clerk/clerk-react/experimental'
 
 type Currency = 'USD' | 'EUR' | 'GBP'
 
@@ -15,7 +16,6 @@ interface PricingCardsProps {
 }
 
 export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
-  const [loading, setLoading] = useState<string | null>(null)
   const [interval, setInterval] = useState<'month' | 'year'>('month')
   const [error, setError] = useState<string | null>(null)
   const [currency, setCurrency] = useState<Currency>(() => {
@@ -65,53 +65,6 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
       active = false
     }
   }, [currency])
-
-  const handleUpgrade = async (planName: string) => {
-    if (planName === 'free') return
-
-    setLoading(planName)
-    setError(null)
-
-    try {
-    const isExistingPaid = currentPlan !== 'free'
-    const url = new URL(window.location.href)
-    const redirectUrl = url.searchParams.get('redirect_url') || undefined
-      const response = await fetch('/api/billing', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: isExistingPaid ? 'change-plan' : 'create-checkout',
-          planName: planName.toLowerCase(),
-          interval,
-      prorate: true,
-      currency,
-      redirect_url: redirectUrl
-        })
-      })
-
-      const data = await response.json()
-
-      if (response.ok && data.url) {
-        window.location.href = data.url
-      } else if (response.ok && data.success) {
-        // Changed in-place; redirect to dashboard
-        window.location.href = '/dashboard?plan-changed=true'
-      } else {
-        // Better error handling for configuration issues
-        if (response.status === 503) {
-          setError('Billing system is being configured. Please try again later or contact support.')
-        } else {
-          setError(data.error || 'Failed to create checkout session')
-        }
-        console.error('Checkout error:', data.error)
-      }
-    } catch (error) {
-      console.error('Billing error:', error)
-      setError('Network error. Please check your connection and try again.')
-    } finally {
-      setLoading(null)
-    }
-  }
 
   const getYearlyDiscount = (monthlyPrice: number, yearlyPrice: number) => {
     const yearlyMonthly = yearlyPrice / 12
@@ -213,16 +166,23 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                   ))}
                 </ul>
 
-                <Button
-                  onClick={() => handleUpgrade(key)}
-                  disabled={loading === key || isCurrentPlan}
-                  className="w-full"
-                  variant={key === 'pro' ? 'default' : 'outline'}
-                >
-                  {loading === key ? 'Processing...' : 
-                   isCurrentPlan ? 'Current Plan' :
-                   key === 'free' ? 'Get Started' : 'Upgrade'}
-                </Button>
+                {isCurrentPlan ? (
+                  <Button className="w-full" disabled>
+                    Current Plan
+                  </Button>
+                ) : (
+                  plan.clerkPlanId ? (
+                    <CheckoutButton planId={plan.clerkPlanId} planPeriod={interval}>
+                      <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'}>
+                        {key === 'free' ? 'Get Started' : 'Upgrade'}
+                      </Button>
+                    </CheckoutButton>
+                  ) : (
+                    <Button className="w-full" disabled>
+                      Unavailable
+                    </Button>
+                  )
+                )}
 
                 {isCurrentPlan && currentPlan !== 'free' && (
                   <p className="text-xs text-center text-gray-500">

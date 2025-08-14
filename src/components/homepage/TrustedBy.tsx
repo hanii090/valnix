@@ -8,7 +8,6 @@ const LOGOS: Array<{ alt: string; src: string; width: number; href: string }> = 
   { alt: 'Sequoia Capital', src: '/logos/sequoia.svg', width: 112, href: 'https://www.sequoiacap.com/' },
   { alt: 'Andreessen Horowitz (a16z)', src: '/logos/a16z.svg', width: 88, href: 'https://a16z.com/' },
   { alt: 'Amazon Web Services', src: '/logos/aws.svg', width: 84, href: 'https://aws.amazon.com/' },
-  { alt: 'Stripe', src: '/logos/stripe.svg', width: 92, href: 'https://stripe.com/' },
 ]
 
 export function TrustedBy() {
