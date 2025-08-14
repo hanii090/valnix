@@ -34,7 +34,8 @@ export async function POST(req: NextRequest) {
   // Create a new Svix instance with your secret.
   const wh = new Webhook(webhookSecret)
 
-  let evt: { type: string; data: { id: string } }
+  // Generic event envelope; shape of data varies for billing events
+  let evt: { type: string; data: any }
 
   // Verify the payload with the headers
   try {
@@ -53,10 +54,11 @@ export async function POST(req: NextRequest) {
 
   // Handle the webhook
   const eventType = evt.type
-  const { id: userId } = evt.data
+  // For user.* events data.id is user id; for billing.subscription.* events data.user_id (or data.customer_id)
+  const userId: string | undefined = evt.data?.id || evt.data?.user_id || evt.data?.customer_id
 
   try {
-    if (eventType === 'user.created') {
+  if (eventType === 'user.created') {
       console.log(`Creating Supabase records for user: ${userId}`)
 
       // Create subscription record
@@ -106,7 +108,7 @@ export async function POST(req: NextRequest) {
       console.log(`Successfully created records for user: ${userId}`)
     }
 
-    if (eventType === 'user.deleted') {
+  if (eventType === 'user.deleted') {
       console.log(`Cleaning up records for deleted user: ${userId}`)
 
       // Clean up user data (optional - you might want to keep for analytics)
@@ -118,6 +120,39 @@ export async function POST(req: NextRequest) {
       ])
 
       console.log(`Successfully cleaned up records for user: ${userId}`)
+    }
+
+    // Handle Clerk Billing subscription events (Beta / experimental)
+    if (eventType.startsWith('billing.subscription.')) {
+      if (!userId) {
+        console.warn('Subscription event without user id')
+        return NextResponse.json({ success: false, skipped: true })
+      }
+      try {
+        // Best-effort extraction of plan identifier from payload
+        const planId: string | undefined = evt.data?.plan?.id || evt.data?.plan_id || evt.data?.price?.plan_id
+        const status: string | undefined = evt.data?.status
+        const proId = process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID
+        const plusId = process.env.NEXT_PUBLIC_CLERK_PLUS_PLAN_ID
+
+        let planName: 'Free' | 'Pro' | 'Plus' = 'Free'
+        if (planId) {
+          if (plusId && planId === plusId) planName = 'Plus'
+          else if (proId && planId === proId) planName = 'Pro'
+        }
+        // If canceled / deleted set to Free
+        if (eventType === 'billing.subscription.deleted' || status === 'canceled' || status === 'unpaid' || status === 'past_due') {
+          planName = 'Free'
+        }
+        await supabaseAdmin
+          .from('subscription')
+          .upsert({ user_id: userId, plan_name: planName, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+        console.log(`Updated subscription for user ${userId} -> ${planName}`)
+      } catch (subErr) {
+        console.error('Failed processing subscription event:', subErr)
+        return NextResponse.json({ error: 'Subscription processing failed' }, { status: 500 })
+      }
+      return NextResponse.json({ success: true })
     }
 
     return NextResponse.json({ success: true })
