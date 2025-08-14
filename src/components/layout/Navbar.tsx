@@ -257,7 +257,7 @@ export function Navbar() {
                     <>
                       <SheetClose asChild>
                         <Button variant="ghost" asChild className="justify-start text-left">
-                          <Link href="/auth/sign-in">Account</Link>
+                          <Link href="/auth/sign-in">Sign In</Link>
                         </Button>
                       </SheetClose>
                       <SheetClose asChild>
