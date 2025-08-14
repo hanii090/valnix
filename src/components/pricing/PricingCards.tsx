@@ -25,8 +25,8 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
     }
     return 'GBP'
   })
-  const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(null)
-  const [pricingLoading, setPricingLoading] = useState(true)
+  const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(PRICING_PLANS)
+  const [pricingLoading, setPricingLoading] = useState(false)
 
   // Persist currency selection
   useEffect(() => {
@@ -47,10 +47,10 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         const res = await fetch('/api/pricing')
         if (!res.ok) throw new Error('Failed to fetch pricing')
         const data = await res.json()
-        if (active) setPlans(data.plans)
+        if (active && data?.plans) setPlans(data.plans)
       } catch (err) {
         console.error('Pricing fetch error:', err)
-        if (active) setError('Failed to load pricing. Please refresh and try again.')
+        if (active) setError('Using fallback pricing; live pricing unavailable.')
       } finally {
         if (active) setPricingLoading(false)
       }
@@ -58,8 +58,8 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
     fetchPricing().catch((err) => {
       // In case fetchPricing throws synchronously
       console.error('Pricing fetch threw:', err)
-      setError('Failed to load pricing. Please refresh and try again.')
-      setPricingLoading(false)
+  setError('Using fallback pricing; live pricing unavailable.')
+  setPricingLoading(false)
     })
     return () => {
       active = false
@@ -108,6 +108,12 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'starter' || key === 'pro'
+          type PaidPlan = typeof PRICING_PLANS.starter | typeof PRICING_PLANS.pro
+          const hasClerkId = (p: typeof plan): p is PaidPlan => {
+            if (!('clerkPlanId' in (p as object))) return false
+            const val = (p as Record<string, unknown>)['clerkPlanId']
+            return typeof val === 'string' && val.length > 0
+          }
           const price = isPaid
             ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
             : (plans || PRICING_PLANS).free.price
@@ -166,25 +172,21 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                   ))}
                 </ul>
 
-                {isCurrentPlan ? (
-                  <Button className="w-full" disabled>
-                    Current Plan
-                  </Button>
-                ) : (
-                  // Only paid plans have clerkPlanId; guard with in-operator
-                  ('clerkPlanId' in plan && plan.clerkPlanId) ? (
-                    <CheckoutButton 
-                      planId={(plan as typeof PRICING_PLANS.starter | typeof PRICING_PLANS.pro).clerkPlanId}
-                    >
-                      <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'}>
-                        {key === 'free' ? 'Get Started' : 'Upgrade'}
-                      </Button>
-                    </CheckoutButton>
-                  ) : (
-                    <Button className="w-full" disabled>
-                      Unavailable
+                {isCurrentPlan && (
+                  <Button className="w-full" disabled>Current Plan</Button>
+                )}
+                {!isCurrentPlan && !isPaid && (
+                  <Button className="w-full" variant="outline">Get Started</Button>
+                )}
+                {!isCurrentPlan && isPaid && hasClerkId(plan) && (
+                  <CheckoutButton planId={plan.clerkPlanId}>
+                    <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'}>
+                      Upgrade
                     </Button>
-                  )
+                  </CheckoutButton>
+                )}
+                {!isCurrentPlan && isPaid && !hasClerkId(plan) && (
+                  <Button className="w-full" disabled title="Plan temporarily unavailable">Unavailable</Button>
                 )}
 
                 {isCurrentPlan && currentPlan !== 'free' && (

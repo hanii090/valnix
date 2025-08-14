@@ -9,7 +9,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { Brain, Loader2, CheckCircle, Copy, Download, AlertCircle } from 'lucide-react'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
-import { LoadingSteps } from '@/components/tools/LoadingSteps'
+// Deprecated progress steps replaced with chat-style streaming UI
+// import { LoadingSteps } from '@/components/tools/LoadingSteps'
+import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
+import { GeneratedContentPanel } from '@/components/tools/GeneratedContentPanel'
 import { useScrollAnimation } from '@/lib/gsap/animations'
 import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
@@ -176,12 +179,19 @@ export function CompetitorAnalysisTool() {
         </div>
       </Card>
 
-  {/* Micro interaction loading steps */}
-  <LoadingSteps toolName="competitor-analysis" isVisible={isStreaming} stage={stage} />
+  {/* Streaming UI (replaces legacy step loader) */}
+  {isStreaming && (
+    <ChatStreamingUI
+      generating={isStreaming}
+      onSend={async () => { /* no-op during generation */ }}
+      placeholder="Generating competitor insights..."
+    />
+  )}
 
       {/* Results Section */}
       {result && (
-  <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
+  <GeneratedContentPanel raw={result.markdown} title="Competitor Analysis" >
+    <Card ref={resultAnimRef} className="p-4 shadow-none border-0 bg-transparent">
           <Tabs defaultValue="analysis" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">
@@ -282,6 +292,7 @@ export function CompetitorAnalysisTool() {
             </TabsContent>
           </Tabs>
         </Card>
+  </GeneratedContentPanel>
       )}
 
         {/* Recent Panel */}
