@@ -14,8 +14,8 @@ export async function requireAdmin() {
     redirectToSignIn()
   }
 
-  // At this point user is non-null (redirect thrown otherwise)
-  if (user!.id !== ADMIN_CONFIG.ADMIN_USER_ID) {
+  const allowed = ADMIN_CONFIG.ADMIN_USER_IDS.includes(user!.id)
+  if (!allowed) {
     redirect('/dashboard')
   }
 
@@ -26,7 +26,7 @@ export async function requireAdmin() {
  * Check if a user ID has admin privileges
  */
 export function isAdmin(userId: string): boolean {
-  return userId === ADMIN_CONFIG.ADMIN_USER_ID
+  return ADMIN_CONFIG.ADMIN_USER_IDS.includes(userId)
 }
 
 /**

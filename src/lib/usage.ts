@@ -3,6 +3,11 @@ import { getDailyLimit } from './plans'
 import { handleDatabaseError } from './errors'
 import { PLAN_LIMITS, type ToolId } from './constants'
 
+function getPlanInfoByName(planName: string) {
+  const key = planName.toLowerCase() as keyof typeof PLAN_LIMITS
+  return PLAN_LIMITS[key] || PLAN_LIMITS.free
+}
+
 export interface UsageResult {
   canUse: boolean
   currentUsage: number
@@ -34,7 +39,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
       // Fallback to free plan if subscription not found
       const planName = 'Free'
       const dailyLimit = getDailyLimit(planName)
-      const planInfo = PLAN_LIMITS.free
+    const planInfo = PLAN_LIMITS.free
       
       return {
         canUse: true,
@@ -51,8 +56,7 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
     const dailyLimit = getDailyLimit(planName)
     
     // Get plan info for tool access
-  const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
-    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
+  const planInfo = getPlanInfoByName(planName)
 
     // Get today's usage
     const today = new Date().toISOString().split('T')[0]
@@ -108,8 +112,7 @@ export async function checkToolAccess(userId: string, toolId: ToolId): Promise<T
       .single()
 
     const planName = subscription?.plan_name || 'Free'
-    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
-    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
+  const planInfo = getPlanInfoByName(planName)
 
     const canAccess = (planInfo.allowedTools as readonly ToolId[]).includes(toolId)
 
@@ -260,8 +263,7 @@ export async function getUsageStats(userId: string) {
     const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0
     
     // Get plan info for tools access
-    const planKey = planName.toLowerCase() as keyof typeof PLAN_LIMITS
-    const planInfo = PLAN_LIMITS[planKey] || PLAN_LIMITS.free
+  const planInfo = getPlanInfoByName(planName)
 
     return {
       today: todayCount,

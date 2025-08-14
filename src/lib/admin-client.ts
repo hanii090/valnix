@@ -6,5 +6,5 @@ import { ADMIN_CONFIG } from './constants'
  */
 export function isAdminClient(userId?: string | null): boolean {
   if (!userId) return false
-  return userId === ADMIN_CONFIG.ADMIN_USER_ID
+  return ADMIN_CONFIG.ADMIN_USER_IDS.includes(userId)
 }

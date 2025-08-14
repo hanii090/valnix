@@ -1,49 +1,33 @@
-// Raw plan metadata shared across client and server
+import { PLAN_LIMITS } from './constants'
+
+// Raw plan metadata shared across client and server (single source of truth + clerk extras)
 const RAW_PLANS = {
   free: {
-    name: 'Free',
-    price: 0,
-    interval: null,
-    dailyLimit: 3,
-    featuresCount: 2,
-    features: [
-      '3 AI generations per day',
-      'Access to 2 basic tools',
-      'Basic business planning',
-      'Community support'
-    ]
+    name: PLAN_LIMITS.free.name,
+    price: PLAN_LIMITS.free.price,
+  interval: null,
+    dailyLimit: PLAN_LIMITS.free.dailyLimit,
+    featuresCount: PLAN_LIMITS.free.features.length,
+    features: PLAN_LIMITS.free.features,
   },
   starter: {
-    name: 'Starter',
-    price: 9.99,
+    name: PLAN_LIMITS.starter.name,
+    price: PLAN_LIMITS.starter.price,
     yearlyPrice: 99.90,
-    interval: 'month',
-    dailyLimit: 15,
-    featuresCount: 4,
-    features: [
-      '15 AI generations per day',
-      'Access to 4 business tools',
-      'PDF export',
-      'Email support',
-      'Basic templates'
-    ],
+    interval: 'month' as const,
+    dailyLimit: PLAN_LIMITS.starter.dailyLimit,
+    featuresCount: PLAN_LIMITS.starter.features.length,
+    features: PLAN_LIMITS.starter.features,
     clerkPlanId: process.env.NEXT_PUBLIC_CLERK_STARTER_PLAN_ID || ''
   },
   pro: {
-    name: 'Pro',
-    price: 17.99,
+    name: PLAN_LIMITS.pro.name,
+    price: PLAN_LIMITS.pro.price,
     yearlyPrice: 179.90,
-    interval: 'month',
-    dailyLimit: 50,
-    featuresCount: 6,
-    features: [
-      '50 AI generations per day',
-      'Access to all 6 business tools',
-      'Advanced PDF export with branding',
-      'Priority support',
-      'Advanced templates',
-      'Market research & analytics'
-    ],
+    interval: 'month' as const,
+    dailyLimit: PLAN_LIMITS.pro.dailyLimit,
+    featuresCount: PLAN_LIMITS.pro.features.length,
+    features: PLAN_LIMITS.pro.features,
     clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID || ''
   }
 } as const

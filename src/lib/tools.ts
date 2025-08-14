@@ -1,10 +1,12 @@
-import { BarChart3, TrendingUp, FileText, PenTool } from 'lucide-react'
+import { BarChart3, TrendingUp, FileText, PenTool, Presentation, Scale } from 'lucide-react'
 
 export type ToolId = 
   | 'competitor-analysis'
   | 'market-validation'
   | 'business-plan'
   | 'pitch-generator'
+  | 'pitch-deck-builder'
+  | 'plan-comparator'
 
 interface Tool {
   id: ToolId
@@ -66,6 +68,30 @@ export const TOOLS: Tool[] = [
     color: {
       from: 'from-orange-500',
       to: 'to-red-500'
+    }
+  },
+  {
+    id: 'pitch-deck-builder',
+    name: 'Pitch Deck Builder',
+    description: 'Generate slide-by-slide pitch deck content with AI suggestions.',
+    shortDescription: 'Build pitch decks',
+    icon: Presentation,
+    category: 'presentation',
+    color: {
+      from: 'from-fuchsia-500',
+      to: 'to-violet-500'
+    }
+  },
+  {
+    id: 'plan-comparator',
+    name: 'Plan Comparator',
+    description: 'Compare different strategic approaches side-by-side.',
+    shortDescription: 'Compare strategies',
+    icon: Scale,
+    category: 'planning',
+    color: {
+      from: 'from-amber-500',
+      to: 'to-yellow-500'
     }
   }
 ]

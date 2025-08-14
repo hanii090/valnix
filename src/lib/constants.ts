@@ -9,11 +9,12 @@ export const BRAND_COLORS = {
   dark: '#0C0C0F',
 } as const;
 
+// Canonical plan limits (server + client). Use dailyLimit consistently (was dailyGenerations).
 export const PLAN_LIMITS = {
   free: {
     name: 'Free',
     price: 0,
-    dailyGenerations: 3,
+    dailyLimit: 3,
     toolsAccess: 2,
     features: ['3 AI generations/day', 'Access to 2 basic tools', 'Community support'],
     allowedTools: ['competitor-analysis', 'idea-refiner']
@@ -21,7 +22,7 @@ export const PLAN_LIMITS = {
   starter: {
     name: 'Starter',
     price: 9.99,
-    dailyGenerations: 15,
+    dailyLimit: 15,
     toolsAccess: 4,
     features: ['15 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
     allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'market-validation']
@@ -29,7 +30,7 @@ export const PLAN_LIMITS = {
   pro: {
     name: 'Pro',
     price: 17.99,
-    dailyGenerations: 50,
+    dailyLimit: 50,
     toolsAccess: 6,
     features: ['50 AI generations/day', 'All 6 business tools', 'Priority support', 'Advanced analytics'],
     allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'pitch-deck-builder', 'market-validation', 'plan-comparator']
@@ -163,9 +164,11 @@ export const ANIMATION_DURATIONS = {
 
 // Admin Configuration
 export const ADMIN_CONFIG = {
-  // TODO: Replace with your actual Clerk User ID
-  // Get this by logging into your app and checking the user object or browser cookies
-  ADMIN_USER_ID: process.env.ADMIN_USER_ID || 'user_2qxxxxxxx',
+  // Allow multiple admin IDs via comma separated env (ADMIN_USER_IDS) or fallback to single ADMIN_USER_ID.
+  ADMIN_USER_IDS: (process.env.ADMIN_USER_IDS || process.env.ADMIN_USER_ID || '')
+    .split(',')
+    .map(id => id.trim())
+    .filter(Boolean),
 } as const;
 
 // App Configuration
@@ -177,18 +180,7 @@ export const APP_CONFIG = {
 } as const;
 
 // Usage limits mapping for easy access
-export const DAILY_LIMITS = {
-  Free: 1,
-  Starter: 10,
-  Pro: 50,
-} as const;
-
-// Tool access limits
-export const TOOL_ACCESS_LIMITS = {
-  Free: 2,
-  Starter: 4, 
-  Pro: 6,
-} as const;
+// Deprecated: DAILY_LIMITS & TOOL_ACCESS_LIMITS replaced by PLAN_LIMITS; kept removed to avoid drift.
 
 // Tool categories for organization and access control
 export const TOOL_CATEGORIES = {
