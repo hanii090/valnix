@@ -255,7 +255,7 @@ export function DashboardClient() {
               <h2 className="text-2xl font-bold">AI Business Tools</h2>
               <Badge variant="secondary" className="flex items-center space-x-1">
                 <Zap className="w-3 h-3" />
-                <span>6 Tools Available</span>
+                <span>{dashboardTools.length} Tools Available</span>
               </Badge>
             </div>
 

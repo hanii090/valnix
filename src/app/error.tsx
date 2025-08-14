@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react'
+import { useUser } from '@clerk/nextjs'
 
 export default function Error({
   error,
@@ -11,6 +12,7 @@ export default function Error({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const { isSignedIn } = useUser()
   return (
     <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
@@ -45,9 +47,12 @@ export default function Error({
               </Button>
               
               <Button variant="outline" size="lg" asChild>
-                <Link href="/dashboard" className="flex items-center gap-2">
+                <Link
+                  href={isSignedIn ? '/dashboard' : '/'}
+                  className="flex items-center gap-2"
+                >
                   <Home className="w-4 h-4" />
-                  Go to Dashboard
+                  {isSignedIn ? 'Go to Dashboard' : 'Go Home'}
                 </Link>
               </Button>
             </div>

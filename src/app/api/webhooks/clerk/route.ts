@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
   const wh = new Webhook(webhookSecret)
 
   // Generic event envelope; shape of data varies for billing events
-  let evt: { type: string; data: any }
+  interface WebhookEvent { type: string; data: Record<string, unknown> }
+  let evt: WebhookEvent
 
   // Verify the payload with the headers
   try {
@@ -55,7 +56,11 @@ export async function POST(req: NextRequest) {
   // Handle the webhook
   const eventType = evt.type
   // For user.* events data.id is user id; for billing.subscription.* events data.user_id (or data.customer_id)
-  const userId: string | undefined = evt.data?.id || evt.data?.user_id || evt.data?.customer_id
+  const data = evt.data as Record<string, unknown>
+  const userId: string | undefined =
+    (data.id as string | undefined) ||
+    (data.user_id as string | undefined) ||
+    (data.customer_id as string | undefined)
 
   try {
   if (eventType === 'user.created') {
