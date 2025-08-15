@@ -3,6 +3,7 @@ import { Sora, Space_Grotesk } from "next/font/google";
 import { ClerkProvider } from '@clerk/nextjs';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Navbar } from '@/components/layout/Navbar';
+import ClerkLoader from '@/components/auth/ClerkLoader';
 import { Footer } from '@/components/layout/Footer';
 import "./globals.css";
 
@@ -81,6 +82,7 @@ export default function RootLayout({
     >
       <html lang="en" className="dark">
         <body className={`${sora.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}>
+          <ClerkLoader />
           <ErrorBoundary>
             <Navbar />
             <div className="min-h-screen pt-16 flex flex-col">

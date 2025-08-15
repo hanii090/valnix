@@ -33,7 +33,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 export function IdeaRefinerTool() {
   const [input, setInput] = useState('')
-  const [result, setResult] = useState<{ markdown: string } | null>(null)
+  const [result, setResult] = useState<{ markdown: string; complete?: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
@@ -58,22 +58,23 @@ export function IdeaRefinerTool() {
   const handleRefine = async () => {
     if (!input.trim()) return
     setError(null)
-    setResult({ markdown: '' })
+  setResult({ markdown: '', complete: false })
 
     let buffer = ''
     const res = await start('idea-refiner', input, {
       quality: 'standard',
       onChunk: (chunk) => {
         buffer += chunk
-        setResult({ markdown: buffer })
+  setResult({ markdown: buffer, complete: false })
       }
     })
 
     if (!res.ok) {
       setError(streamError || 'Failed to refine idea. Please try again.')
     } else {
-      const title = (input.split('\n')[0] || 'Idea Refinement').slice(0, 80)
-      save({ title, input, output: buffer })
+  const title = (input.split('\n')[0] || 'Idea Refinement').slice(0, 80)
+  save({ title, input, output: buffer })
+  setResult(r => r ? { ...r, complete: true } : r)
     }
   }
 
@@ -165,18 +166,27 @@ export function IdeaRefinerTool() {
         </div>
       </Card>
 
-  {isStreaming && (
+  {isStreaming && !result?.markdown && (
     <ChatStreamingUI generating={isStreaming} onSend={async ()=>{}} placeholder="Refining idea..." />
   )}
 
 
-  {result && (
+  {result && (result.markdown.length > 0 || !isStreaming) && (
   <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
           <Tabs defaultValue="refined" className="w-full">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
               <div className="flex items-center space-x-3">
-                <CheckCircle className="w-6 h-6 text-green-500" />
-                <h3 className="text-xl font-semibold">Refinement Complete</h3>
+                {result.complete ? (
+                  <>
+                    <CheckCircle className="w-6 h-6 text-green-500" />
+                    <h3 className="text-xl font-semibold">Refinement Complete</h3>
+                  </>
+                ) : (
+                  <>
+                    <Loader2 className="w-6 h-6 text-brand animate-spin" />
+                    <h3 className="text-xl font-semibold">Refining...</h3>
+                  </>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={handleCopy} className="flex items-center space-x-2">
@@ -197,7 +207,7 @@ export function IdeaRefinerTool() {
             </TabsList>
             <TabsContent value="refined" className="mt-6">
               <div className="rounded-xl border border-border bg-card/50 p-6">
-                {isStreaming && !result.markdown ? (
+                {isStreaming && !result.complete ? (
                   <MarkdownSkeleton lines={14} />
                 ) : (
                   <div className="transition-opacity duration-300 opacity-100">
@@ -206,7 +216,7 @@ export function IdeaRefinerTool() {
                 )}
               </div>
               <div className="mt-6">
-                <FollowUpBox onAsk={askFollowUp} />
+                {result.complete && <FollowUpBox onAsk={askFollowUp} />}
               </div>
             </TabsContent>
           </Tabs>
@@ -223,7 +233,7 @@ export function IdeaRefinerTool() {
 
       <RecentPanel
         tool="idea-refiner"
-        onSelect={(item) => setResult({ markdown: item.output })}
+        onSelect={(item) => setResult({ markdown: item.output, complete: true })}
       />
 
   {(error || streamError) && (
