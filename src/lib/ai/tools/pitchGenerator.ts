@@ -1,0 +1,2 @@
+import { PromptMessages } from '../getAIResponse'
+export function pitchGeneratorPrompt(input: { idea: string }): PromptMessages { return { system: 'You craft concise startup pitches. Output JSON then Markdown.', user: `Create a pitch for: ${input.idea}. Constraints: elevator 75-125 words, one_liner <=20 words, tweet <=280 chars. Return fenced JSON then Markdown. JSON schema:{"elevator":"string","one_liner":"string","tweet":"string"}` } }

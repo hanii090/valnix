@@ -270,9 +270,9 @@ export function BillingManagement() {
             </div>
             
             <div>
-              <h4 className="font-medium mb-2 text-yellow-300">Plus Plan Features</h4>
+              <h4 className="font-medium mb-2 text-yellow-300">Starter Plan Features</h4>
               <ul className="space-y-1 text-sm text-muted-foreground">
-                {PLAN_LIMITS.plus.features.map((feature, idx) => (
+                {PLAN_LIMITS.starter.features.map((feature: string, idx: number) => (
                   <li key={idx} className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-yellow-400"></div>
                     {feature}

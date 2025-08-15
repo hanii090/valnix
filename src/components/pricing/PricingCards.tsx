@@ -111,15 +111,15 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
-          const isPaid = key === 'pro' || key === 'plus'
+          const isPaid = key === 'starter' || key === 'pro'
           const isHighlighted = highlightPlan === key || (!highlightPlan && key === 'pro')
           const isRecommended = isUpgradeFlow ? isHighlighted : key === 'pro'
           
           const price = isPaid
-            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'pro' | 'plus'].price)
+            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
             : (plans || PRICING_PLANS).free.price
           const yearlyDiscount = isPaid && interval === 'year'
-            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'pro' | 'plus'].price, (plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice)
+            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'starter' | 'pro'].price, (plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice)
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 
@@ -191,7 +191,7 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
                     <ClerkUpgradeButton
                       clerkPlanId={(plan as { clerkPlanId?: string }).clerkPlanId}
                       targetLabel="Upgrade"
-                      variant={key === 'plus' ? 'default' : 'outline'}
+                      variant={key === 'pro' ? 'default' : 'outline'}
                       className="w-full"
                     />
                   ) : (

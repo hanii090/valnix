@@ -1,0 +1,2 @@
+import { PromptMessages } from '../getAIResponse'
+export function planComparatorPrompt(input: { ideaA: string; ideaB: string }): PromptMessages { return { system: 'You compare startup ideas. Output JSON then Markdown.', user: `Compare two ideas and recommend one. Idea A:${input.ideaA}\nIdea B:${input.ideaB}\nReturn JSON then Markdown. JSON schema:{"ideaA":{"strengths":[],"risks":[]},"ideaB":{"strengths":[],"risks":[]},"recommendation":"string"}` } }

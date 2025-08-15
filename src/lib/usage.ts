@@ -6,9 +6,9 @@ import { PLAN_LIMITS, type ToolId } from './constants'
 function getPlanInfoByName(planName: string) {
   const normalized = planName.toLowerCase()
   const legacyMap: Record<string, keyof typeof PLAN_LIMITS> = {
-    starter: 'pro', // legacy mid-tier
-    business: 'plus' // legacy top-tier alternate name
-  }
+    business: 'pro',
+    plus: 'pro' as keyof typeof PLAN_LIMITS // tolerate legacy value though plus no longer defined
+  } as const
   const key = (legacyMap[normalized] || normalized) as keyof typeof PLAN_LIMITS
   return PLAN_LIMITS[key] || PLAN_LIMITS.free
 }

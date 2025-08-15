@@ -102,6 +102,11 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
     const category = searchParams.get('category')
+    const q = searchParams.get('q')?.trim().toLowerCase() || ''
+    const tags = (searchParams.get('tags') || '')
+      .split(',')
+      .map(t => t.trim().toLowerCase())
+      .filter(Boolean)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '12')
     const offset = (page - 1) * limit
@@ -109,7 +114,7 @@ export async function GET(req: NextRequest) {
 
     let query = supabase
       .from('public_plan')
-      .select('plan_id, title, category, summary, created_at, public_url')
+      .select('plan_id, title, category, summary, created_at, public_url, tags')
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1)
 
@@ -124,6 +129,12 @@ export async function GET(req: NextRequest) {
     if (category && category !== 'all') {
       query = query.eq('category', category)
     }
+    if (tags.length > 0) {
+      // Supabase contains filter on tags array
+      for (const tag of tags) {
+        query = query.contains('tags', [tag])
+      }
+    }
 
     const { data: plans, error } = await query
 
@@ -135,12 +146,20 @@ export async function GET(req: NextRequest) {
       )
     }
 
+    let filtered = plans || []
+    if (q) {
+      filtered = filtered.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        (p.summary?.toLowerCase().includes(q))
+      )
+    }
+
     return NextResponse.json({
-      plans: plans || [],
+      plans: filtered,
       pagination: {
         page,
         limit,
-        hasMore: plans?.length === limit
+        hasMore: filtered.length === limit
       }
     })
 

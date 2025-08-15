@@ -6,12 +6,13 @@ import type { Metadata } from 'next'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { supabase } from '@/lib/supabase'
+import { cache } from 'react'
 
 type Params = Promise<{ slug: string }>
 
 const BLOG_DIR = path.join(process.cwd(), 'src', 'content', 'blog')
 
-async function readMdx(slug: string) {
+const readMdx = cache(async function readMdx(slug: string) {
   try {
     const file = await fs.readFile(path.join(BLOG_DIR, `${slug}.mdx`), 'utf8')
     const { data, content } = matter(file)
@@ -28,9 +29,9 @@ async function readMdx(slug: string) {
   } catch {
     return null
   }
-}
+})
 
-async function readSupabase(slug: string) {
+const readSupabase = cache(async function readSupabase(slug: string) {
   try {
     const { data, error } = await supabase
       .from('blog_posts')
@@ -51,6 +52,21 @@ async function readSupabase(slug: string) {
   } catch {
     return null
   }
+})
+
+function buildTOC(markdown: string) {
+  const lines = markdown.split(/\n+/)
+  const headings: { level: number; text: string; id: string }[] = []
+  for (const line of lines) {
+    const match = /^(#{1,4})\s+(.+)$/.exec(line.trim())
+    if (match) {
+      const level = match[1].length
+      const text = match[2].replace(/[`*_]/g, '')
+      const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      headings.push({ level, text, id })
+    }
+  }
+  return headings
 }
 
 export default async function BlogPostPage({ params }: { params: Params }) {
@@ -61,9 +77,22 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     notFound()
   }
 
-  // Basic markdown render for now (MDX/renderer can be added later)
+  // Generate TOC and naive HTML conversion (line breaks + anchor ids for headings)
+  const toc = buildTOC(post.content)
   const html = post.content
-    .replace(/\n\n/g, '<br/><br/>')
+    .split(/\n+/)
+  .map((line: string) => {
+      const h = /^(#{1,4})\s+(.+)$/.exec(line)
+      if (h) {
+        const level = h[1].length
+        const raw = h[2]
+        const id = raw.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+        return `<h${level} id="${id}" class="scroll-mt-24">${raw}</h${level}>`
+      }
+      if (line.trim() === '') return '<br />'
+      return `<p>${line}</p>`
+    })
+    .join('\n')
 
   return (
     <main className="min-h-screen bg-background">
@@ -79,12 +108,30 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           )}
         </div>
 
-        <Card className="p-8">
-          <article
-            className="prose prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="lg:col-span-3">
+            <Card className="p-8">
+              <article
+                className="prose prose-invert max-w-none"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            </Card>
+          </div>
+          {toc.length > 0 && (
+            <div className="lg:col-span-1 order-first lg:order-last">
+              <Card className="p-4 sticky top-24 max-h-[70vh] overflow-auto">
+                <h4 className="text-sm font-semibold mb-3">On this page</h4>
+                <ul className="space-y-2 text-xs">
+                  {toc.map(item => (
+                    <li key={item.id} className={`pl-${(item.level-1)*2}`}>
+                      <a href={`#${item.id}`} className="hover:text-foreground text-muted-foreground transition-colors block">{item.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   )
@@ -103,6 +150,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${post.title} | Valnix Blog` ,
     description: post.description,
+    authors: [{ name: post.author }],
     openGraph: {
       title: post.title,
       description: post.description,
@@ -110,14 +158,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       type: 'article',
       publishedTime: new Date(post.date).toISOString(),
       tags: [post.category],
-  images: [`${url}/opengraph-image`],
+      images: [`${url}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
-  images: [`${url}/opengraph-image`],
+      images: [`${url}/opengraph-image`],
     },
+    alternates: { canonical: url },
   }
 }
 

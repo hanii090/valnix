@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS public.public_plan (
   markdown_output TEXT NOT NULL,
   created_by TEXT NOT NULL,
   public_url TEXT UNIQUE NOT NULL,
+  tags TEXT[] DEFAULT '{}',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 

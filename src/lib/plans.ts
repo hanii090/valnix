@@ -10,25 +10,25 @@ const RAW_PLANS = {
     featuresCount: PLAN_LIMITS.free.features.length,
     features: PLAN_LIMITS.free.features,
   },
+  starter: {
+    name: PLAN_LIMITS.starter.name,
+    price: PLAN_LIMITS.starter.price,
+    yearlyPrice: 99.90,
+    interval: 'month' as const,
+    dailyLimit: PLAN_LIMITS.starter.dailyLimit,
+    featuresCount: PLAN_LIMITS.starter.features.length,
+    features: PLAN_LIMITS.starter.features,
+    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_STARTER_PLAN_ID || ''
+  },
   pro: {
     name: PLAN_LIMITS.pro.name,
     price: PLAN_LIMITS.pro.price,
-    yearlyPrice: 99.90,
+    yearlyPrice: 179.90,
     interval: 'month' as const,
     dailyLimit: PLAN_LIMITS.pro.dailyLimit,
     featuresCount: PLAN_LIMITS.pro.features.length,
     features: PLAN_LIMITS.pro.features,
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID || '' // mid-tier clerk plan id
-  },
-  plus: {
-    name: PLAN_LIMITS.plus.name,
-    price: PLAN_LIMITS.plus.price,
-    yearlyPrice: 179.90,
-    interval: 'month' as const,
-    dailyLimit: PLAN_LIMITS.plus.dailyLimit,
-    featuresCount: PLAN_LIMITS.plus.features.length,
-    features: PLAN_LIMITS.plus.features,
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PLUS_PLAN_ID || '' // top-tier clerk plan id
+    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID || ''
   }
 } as const
 
@@ -41,8 +41,8 @@ export function getPlanByName(planName: string) {
   const normalized = planName.toLowerCase()
   // Backward compatibility mapping
   const legacyMap: Record<string, PlanName> = {
-    starter: 'pro', // legacy 'Starter' now 'Pro'
-    business: 'plus', // if any 'Business' rows exist map to 'Plus'
+    business: 'pro',
+    plus: 'pro'
   }
   const key = (legacyMap[normalized] || normalized) as PlanName
   return PRICING_PLANS[key] || null

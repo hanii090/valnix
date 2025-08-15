@@ -1,9 +1,8 @@
-import { BarChart3, TrendingUp, FileText, PenTool, Presentation, Scale } from 'lucide-react'
+import { BarChart3, TrendingUp, PenTool, Presentation, Scale } from 'lucide-react'
 
 export type ToolId = 
   | 'competitor-analysis'
   | 'market-validation'
-  | 'business-plan'
   | 'pitch-generator'
   | 'pitch-deck-builder'
   | 'plan-comparator'
@@ -44,18 +43,6 @@ export const TOOLS: Tool[] = [
     color: {
       from: 'from-green-500',
       to: 'to-emerald-500'
-    }
-  },
-  {
-    id: 'business-plan',
-    name: 'Business Plan',
-    description: 'Generate a comprehensive business plan with financial projections and strategy.',
-    shortDescription: 'Create your business plan',
-    icon: FileText,
-    category: 'planning',
-    color: {
-      from: 'from-purple-500',
-      to: 'to-pink-500'
     }
   },
   {

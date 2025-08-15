@@ -1,259 +1,178 @@
-'use client'
+"use client"
 
 import { useEffect, useState } from 'react'
-import { useAIStream } from '@/hooks/useAIStream'
 import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Brain,
-  Loader2,
-  CheckCircle,
-  Copy,
-  Download,
-  Lightbulb,
-  AlertCircle
-} from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { Brain, Loader2, Lightbulb, AlertCircle, RefreshCcw, Download, Globe2, CheckCircle } from 'lucide-react'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
-// import { LoadingSteps } from '@/components/tools/LoadingSteps'
-import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
-import { useScrollAnimation } from '@/lib/gsap/animations'
-import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
 import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
-import { exportToWord, downloadWordFile } from '@/lib/word-export'
-import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
 import { ShareButton } from '@/components/tools/ShareButton'
-import { FollowUpBox } from '@/components/tools/FollowUpBox'
-import { useUser } from '@clerk/nextjs'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
+import { PublishPlanDialog } from '@/components/tools/PublishPlanDialog'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-import { Textarea } from '@/components/ui/textarea'
+import { UpgradeModal } from '@/components/tools/UpgradeModal'
+import { useAIGeneration } from '@/hooks/useAIGeneration'
+import { FollowUpBox } from '@/components/tools/FollowUpBox'
+
+interface IdeaRefinerJSON { problem: string; solution: string; personas: string[]; monetization: string; gtm: string; names: string[] }
+interface IdeaRefinerInput extends Record<string, unknown> { idea: string }
 
 export function IdeaRefinerTool() {
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState<{ markdown: string; complete?: boolean } | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
-  const inputAnimRef = useScrollAnimation('fadeIn')
-  const resultAnimRef = useScrollAnimation('slideUp')
-  const { user } = useUser()
-  const [exportOpen, setExportOpen] = useState(false)
-
+  const [idea, setIdea] = useState('')
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage, remainingUses } = useUsageLimitsContext()
+  const { generate, loading, error, result, setResult } = useAIGeneration<IdeaRefinerInput, IdeaRefinerJSON>('idea-refiner')
   const { save, getById } = useToolHistory('idea-refiner')
-  const search = useSearchParams()
+  const searchParams = useSearchParams()
+  const [showUpgrade, setShowUpgrade] = useState(false)
+  const [showPublish, setShowPublish] = useState(false)
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    const openId = search.get('open')
-    if (!openId) return
-    const item = getById(openId)
-    if (item) {
-      setInput(item.input)
-      setResult({ markdown: item.output })
+    const openId = searchParams.get('open')
+    if (openId) {
+      const item = getById(openId)
+      if (item) setResult({ markdown: item.output, json: null, analysisId: openId })
     }
-  }, [search, getById])
+  }, [searchParams, getById, setResult])
 
   const handleRefine = async () => {
-    if (canUse === false) {
-      setError('Daily limit reached. Please upgrade to continue.')
-      return
-    }
-    if (!input.trim()) return
-    setError(null)
-  setResult({ markdown: '', complete: false })
-
-    let buffer = ''
-    const res = await start('idea-refiner', input, {
-      quality: 'standard',
-      onChunk: (chunk) => {
-        buffer += chunk
-        setResult({ markdown: buffer, complete: false })
-      },
-      onComplete: async () => { await refreshUsage().catch(()=>{}); setResult(r => r ? { ...r, complete: true } : r) }
-    })
-
-    if (!res.ok) {
-      setError(streamError || 'Failed to refine idea. Please try again.')
-    } else {
-  const title = (input.split('\n')[0] || 'Idea Refinement').slice(0, 80)
-  save({ title, input, output: buffer })
-  // completion moved to onComplete callback
+    if (!idea.trim()) return
+    if (canUse === false) { setShowUpgrade(true); return }
+    const payload: IdeaRefinerInput = { idea: idea.trim() }
+    const res = await generate(payload, { quality: 'standard' })
+    await refreshUsage().catch(()=>{})
+    if (res.ok) {
+      const title = (idea.split('\n')[0] || 'Idea Refinement').slice(0,80)
+      save({ title, input: JSON.stringify(payload), output: res.data.markdown })
     }
   }
 
+  const [copied, setCopied] = useState(false)
   const handleCopy = () => {
-    if (result?.markdown) {
-      navigator.clipboard.writeText(result.markdown)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
+    if (!result?.markdown) return
+    navigator.clipboard.writeText(result.markdown)
+    setCopied(true)
+    setTimeout(()=>setCopied(false), 2000)
   }
 
-  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
+  const handleExportPDF = async () => {
     if (!result?.markdown) return
-  const planTier = normalizePlanTier(user?.publicMetadata?.plan)
-  const branding = getExportOptionsForPlan(planTier)
-    const title = 'Idea Refinement'
-    if (format === 'pdf') {
-      const bytes = await exportToPDF({
-        title,
-        content: result.markdown,
-        subject: 'Idea Refinement Report',
-        companyName: company,
-    includeBranding: branding.pdf.includeBranding,
-    watermark: branding.pdf.watermark,
-    watermarkText: branding.pdf.watermarkText,
-      })
-      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
-    } else {
-      const blob = await exportToWord({
-        title,
-        content: result.markdown,
-        subject: 'Idea Refinement Report',
-    includeBranding: branding.word.includeBranding,
-      })
-      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
-    }
-    setExportOpen(false)
+    const bytes = await exportToPDF({ title: 'Idea Refinement', content: result.markdown, subject: 'Idea Refinement', includeBranding: true, includeHeader: true })
+    downloadPDF(bytes, 'idea-refinement.pdf')
   }
 
   const askFollowUp = async (question: string) => {
     if (!result?.markdown) throw new Error('Generate a result first')
-    let buffer = result.markdown + "\n\n---\n\n"
-    const res = await start('idea-refiner', `${result.markdown}\n\nFollow-up question: ${question}`, {
-      quality: 'standard',
-      onChunk: (chunk) => {
-        buffer += chunk
-        setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
-      }
-    })
-    if (!res.ok) throw new Error('Failed to get follow-up response')
-    return buffer
+    const follow = await generate({ idea: `${result.markdown}\n\nFollow-up: ${question}` }, { quality: 'standard' })
+    if (follow.ok) {
+      // append with divider
+      const appended = result.markdown + '\n\n---\n\n' + follow.data.markdown
+      setResult(r => r ? { ...r, markdown: appended } : r)
+      return appended
+    }
+    throw new Error(follow.error || 'Follow-up failed')
   }
 
   return (
     <div className="space-y-6">
-  <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
+      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
             <Lightbulb className="w-6 h-6 text-brand" />
             <h2 className="text-xl font-semibold">Describe Your Idea</h2>
           </div>
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe your idea, target user, and problem you solve..."
-            className="min-h-[10rem] resize-none"
-            disabled={isStreaming}
-          />
+          <Textarea value={idea} onChange={(e)=>setIdea(e.target.value)} placeholder="Describe your idea, target user, and problem you solve..." className="min-h-[10rem]" disabled={loading} />
           <Button
             onClick={handleRefine}
-            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
+            disabled={loading || !idea.trim() || usageLoading}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
-            {isStreaming ? (
-              <>
-                <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                {stage === 'generating' ? 'Generating...' : 'Refining Idea...'}
-              </>
-            ) : (
-              <>
-                <Brain className="w-5 h-5 mr-3" />
-                {canUse === false ? 'Limit Reached' : 'Refine Idea'}
-              </>
-            )}
+            {loading ? (<><Loader2 className="w-5 h-5 mr-3 animate-spin" />Refining...</>) : (<><Brain className="w-5 h-5 mr-3" />{canUse === false ? 'Limit Reached' : 'Refine Idea'}</>)}
           </Button>
-          {canUse === false && (
-            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
-          )}
-          {isStreaming && (
-            <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
-          )}
+          {canUse === false && (<div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <button onClick={()=>setShowUpgrade(true)} className="underline">Upgrade</button></div>)}
+          {remainingUses != null && (<div className="text-[11px] text-muted-foreground text-center">Remaining today: {remainingUses}</div>)}
         </div>
       </Card>
-
-  {isStreaming && !result?.markdown && (
-    <ChatStreamingUI generating={isStreaming} onSend={async ()=>{}} placeholder="Refining idea..." />
-  )}
-
-
-  {result && (result.markdown.length > 0 || !isStreaming) && (
-  <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
-          <Tabs defaultValue="refined" className="w-full">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
-              <div className="flex items-center space-x-3">
-                {result.complete ? (
-                  <>
-                    <CheckCircle className="w-6 h-6 text-green-500" />
-                    <h3 className="text-xl font-semibold">Refinement Complete</h3>
-                  </>
-                ) : (
-                  <>
-                    <Loader2 className="w-6 h-6 text-brand animate-spin" />
-                    <h3 className="text-xl font-semibold">Refining...</h3>
-                  </>
-                )}
+      {result && (
+        <Card className="p-8 space-y-6 bg-gradient-to-br from-background to-muted/5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h3 className="text-lg font-semibold flex items-center gap-2">Result {loading && <Loader2 className="w-4 h-4 animate-spin" />}</h3>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={handleRefine} disabled={loading}><RefreshCcw className="w-4 h-4 mr-1" />Regenerate</Button>
+              <Button size="sm" variant="outline" onClick={handleCopy} disabled={!result.markdown}>{copied ? <CheckCircle className="w-4 h-4 mr-1" /> : null}{copied ? 'Copied' : 'Copy'}</Button>
+              <Button size="sm" variant="outline" onClick={handleExportPDF} disabled={!result.markdown}><Download className="w-4 h-4 mr-1" />PDF</Button>
+              <Button size="sm" variant="outline" disabled={!result.analysisId} onClick={()=>setShowPublish(true)}><Globe2 className="w-4 h-4 mr-1" />Publish</Button>
+              {result.markdown && <ShareButton title="Idea Refinement" text={result.markdown.slice(0,500)} />}
+            </div>
+          </div>
+          {result.json && (
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="border rounded-xl p-4 bg-card/50 space-y-3">
+                <h4 className="text-sm font-semibold">Problem</h4>
+                <p className="text-xs whitespace-pre-wrap">{result.json.problem}</p>
+                <h4 className="text-sm font-semibold mt-2">Solution</h4>
+                <p className="text-xs whitespace-pre-wrap">{result.json.solution}</p>
+                <h4 className="text-sm font-semibold mt-2">Monetization</h4>
+                <p className="text-xs whitespace-pre-wrap">{result.json.monetization}</p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={handleCopy} className="flex items-center space-x-2">
-                  {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </Button>
-                <Button variant="outline" size="sm" disabled={isStreaming && !result.complete} onClick={() => setExportOpen(true)} className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed">
-                  <Download className="w-4 h-4" />
-                  <span>Export</span>
-                </Button>
-                {result?.markdown && (
-                  <ShareButton title="Idea Refinement" text={result.markdown.slice(0, 500)} />
-                )}
+              <div className="border rounded-xl p-4 bg-card/50 space-y-3">
+                <h4 className="text-sm font-semibold">Personas</h4>
+                <ul className="text-xs space-y-1 list-disc list-inside">
+                  {result.json.personas?.map((p,i)=>(<li key={i}>{p}</li>))}
+                </ul>
+                <h4 className="text-sm font-semibold mt-2">GTM</h4>
+                <p className="text-xs whitespace-pre-wrap">{result.json.gtm}</p>
+              </div>
+              <div className="border rounded-xl p-4 bg-card/50 space-y-3">
+                <h4 className="text-sm font-semibold">Name Ideas</h4>
+                <ul className="text-xs space-y-1 list-disc list-inside">
+                  {result.json.names?.map((n,i)=>(<li key={i}>{n}</li>))}
+                </ul>
+              </div>
+              <div className="md:col-span-3 border rounded-xl p-4 bg-card/50 space-y-2 max-h-[40vh] overflow-y-auto scrollbar-thin">
+                <h4 className="text-sm font-semibold">Structured JSON</h4>
+                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-all">{JSON.stringify(result.json, null, 2)}</pre>
+              </div>
+              <div className="md:col-span-3">
+                <FollowUpBox onAsk={askFollowUp} />
               </div>
             </div>
-            <TabsList>
-              <TabsTrigger value="refined">Refined Concept</TabsTrigger>
-            </TabsList>
-            <TabsContent value="refined" className="mt-6">
-              <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
-                {isStreaming && !result.complete ? (
-                  <MarkdownSkeleton lines={14} />
-                ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
-                    <MarkdownRenderer content={result.markdown} />
-                  </div>
-                )}
-              </div>
-              <div className="mt-6">
-                {result.complete && <FollowUpBox onAsk={askFollowUp} />}
-              </div>
-            </TabsContent>
-          </Tabs>
+          )}
+          {!result.json && (
+            <div className="prose dark:prose-invert max-w-none">
+              <MarkdownRenderer content={result.markdown} />
+              <div className="mt-6"><FollowUpBox onAsk={askFollowUp} /></div>
+            </div>
+          )}
         </Card>
       )}
 
-      <ExportOptionsDialog
-        open={exportOpen}
-        onOpenChange={setExportOpen}
-        onConfirm={doExport}
-        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
-        defaultFormat="pdf"
-      />
-
       <RecentPanel
         tool="idea-refiner"
-        onSelect={(item) => setResult({ markdown: item.output, complete: true })}
+        onSelect={(item) => setResult({ markdown: item.output, json: null, analysisId: 'history' })}
       />
 
-  {(error || streamError) && (
-        <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-medium">Refinement Failed</p>
-    <p>{error || streamError}</p>
+      {error && (
+        <Card className="p-4 border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
+          <div className="flex items-center space-x-2 text-red-600 dark:text-red-400">
+            <AlertCircle className="w-4 h-4" />
+            <span className="text-sm">{error}</span>
           </div>
-        </div>
+        </Card>
+      )}
+      <UpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} plan={planName} />
+      <PublishPlanDialog
+        open={showPublish}
+        onOpenChange={setShowPublish}
+        analysisId={result?.analysisId || null}
+        defaultTitle={result?.json?.problem?.slice(0,70) || 'Idea Refinement'}
+        onPublished={(slug,url)=>{ setPublishedUrl(url); setShowPublish(false) }}
+      />
+      {publishedUrl && (
+        <div className="text-xs text-green-500 text-center">Published: <a href={publishedUrl} className="underline" target="_blank" rel="noreferrer">{publishedUrl}</a></div>
       )}
     </div>
   )

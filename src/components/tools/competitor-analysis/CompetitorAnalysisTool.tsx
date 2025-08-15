@@ -1,352 +1,195 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useAIStream } from '@/hooks/useAIStream'
-import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { Brain, Loader2, CheckCircle, Copy, Download, AlertCircle } from 'lucide-react'
+import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
+import { useAIGeneration } from '@/hooks/useAIGeneration'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
-// Deprecated progress steps replaced with chat-style streaming UI
-// import { LoadingSteps } from '@/components/tools/LoadingSteps'
-import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
-import { GeneratedContentPanel } from '@/components/tools/GeneratedContentPanel'
-import { useScrollAnimation } from '@/lib/gsap/animations'
-import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
-import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
-import { exportToWord, downloadWordFile } from '@/lib/word-export'
-import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
-import { useUser } from '@clerk/nextjs'
-import { ShareButton } from '@/components/tools/ShareButton'
-import { DocumentToolbar } from '@/components/tools/DocumentToolbar'
+import { Search, Loader2, Brain, AlertCircle, RefreshCcw, Save, Download, Globe2 } from 'lucide-react'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
-
-interface Competitor {
-  name: string
-  url?: string
-  description: string
-  strengths: string[]
-  weaknesses: string[]
-  targetMarket: string
-  pricing?: string
-}
+import { UpgradeModal } from '@/components/tools/UpgradeModal'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { ShareButton } from '@/components/tools/ShareButton'
+import { PublishPlanDialog } from '@/components/tools/PublishPlanDialog'
+import { FollowUpBox } from '@/components/tools/FollowUpBox'
+import { useFollowUp } from '@/hooks/useFollowUp'
 
 export function CompetitorAnalysisTool() {
   const [input, setInput] = useState('')
-  const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
-  const [result, setResult] = useState<{ 
-    markdown: string
-    competitors: Competitor[]
-    summary: string
-    recommendations: string[]
-  } | null>(null)
+  const [region, setRegion] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const [wrap, setWrap] = useState(true)
-  const inputAnimRef = useScrollAnimation('fadeIn')
-  const resultAnimRef = useScrollAnimation('slideUp')
-  const { user } = useUser()
-  const [exportOpen, setExportOpen] = useState(false)
-  const { save, getById } = useToolHistory('competitor-analysis')
-  const search = useSearchParams()
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage, remainingUses } = useUsageLimitsContext()
+  interface CompetitorEntry { name: string; url: string; blurb: string }
+  interface CompetitorAnalysisJSON { competitors: CompetitorEntry[]; swot: Record<string, unknown>; pricing_models: string[]; summary: string }
+  interface CompetitorAnalysisInput extends Record<string, unknown> { description: string; region?: string }
+  const { generate, loading, error: genError, result, setResult } = useAIGeneration<CompetitorAnalysisInput, CompetitorAnalysisJSON>('competitor-analysis')
+  const { save } = useToolHistory('competitor-analysis')
+  const searchParams = useSearchParams()
+  const [showUpgrade, setShowUpgrade] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [showPublish, setShowPublish] = useState(false)
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
+  const { ask: askFollowUp } = useFollowUp<CompetitorAnalysisInput>('competitor-analysis', 'description')
 
+  // Pre-fill from query param
   useEffect(() => {
-    const openId = search.get('open')
-    if (!openId) return
-    const item = getById(openId)
-    if (item) {
-      setInput(item.input)
-      setResult({
-        markdown: item.output,
-        competitors: [],
-        summary: '',
-        recommendations: []
-      })
-    }
-  }, [search, getById])
+    const idea = searchParams.get('idea')
+    if (idea && idea.length > 3) setInput(idea)
+  }, [searchParams])
 
-  const extractTitle = (markdown: string, fallback = 'Competitor Analysis') => {
-    const m = markdown.match(/^#\s+(.+)$/m)
-    if (m && m[1]) return m[1].trim()
-    return (input.split(/\n/)[0] || fallback).slice(0, 80)
-  }
-
-  const handleAnalyze = async () => {
-    if (canUse === false) {
-      setError('Daily limit reached. Please upgrade to continue.')
-      return
-    }
+  const handleGenerate = async () => {
     if (!input.trim()) return
+    if (canUse === false) { setShowUpgrade(true); return }
     setError(null)
-    setResult({
-      markdown: '',
-      competitors: [],
-      summary: '',
-      recommendations: []
-    })
-
-    let buffer = ''
-    const res = await start('competitor-analysis', input, {
-      quality: 'standard',
-      onChunk: (chunk) => {
-        buffer += chunk
-        setResult((prev) => prev ? { ...prev, markdown: buffer } : null)
-      },
-      onComplete: async () => { await refreshUsage().catch(()=>{}) }
-    })
-
-    if (!res.ok) {
-      setError(streamError || 'Failed to generate analysis. Please try again.')
-    } else {
-      const title = extractTitle(buffer)
-      save({ title, input, output: buffer })
+  const payload: CompetitorAnalysisInput = region.trim() ? { description: input, region: region.trim() } : { description: input }
+    const res = await generate(payload, { quality: 'comprehensive' })
+    await refreshUsage().catch(()=>{})
+    if (res.ok) {
+      const title = (input.split('\n')[0] || 'Competitor Analysis').slice(0,80)
+      save({ title, input: JSON.stringify(payload), output: res.data.markdown })
     }
   }
 
-  const handleCopy = () => {
-    if (result?.markdown) {
-      navigator.clipboard.writeText(result.markdown)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
-  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
+  const handleExportPDF = async () => {
     if (!result?.markdown) return
-    const planTier = normalizePlanTier(user?.publicMetadata?.plan)
-    const branding = getExportOptionsForPlan(planTier)
-    const title = 'Competitor Analysis'
-    if (format === 'pdf') {
-      const bytes = await exportToPDF({
-        title,
-        content: result.markdown,
-        subject: 'Competitor Analysis Report',
-        companyName: company,
-        includeBranding: branding.pdf.includeBranding,
-        watermark: branding.pdf.watermark,
-        watermarkText: branding.pdf.watermarkText,
-      })
-      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
-    } else {
-      const blob = await exportToWord({
-        title,
-        content: result.markdown,
-        subject: 'Competitor Analysis Report',
-        includeBranding: branding.word.includeBranding,
-      })
-      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
-    }
-    setExportOpen(false)
+    const bytes = await exportToPDF({
+      title: 'Competitor Analysis',
+      content: result.markdown,
+      subject: 'Competitor Analysis Report',
+      includeBranding: true,
+      includeHeader: true
+    })
+    downloadPDF(bytes, 'competitor-analysis.pdf')
+  }
+
+  const handleSaveJSON = () => {
+    if (!result?.json) return
+    const blob = new Blob([JSON.stringify(result.json, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'competitor-analysis.json'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  const handleSaveHistory = () => {
+    if (!result?.markdown) return
+    setSaving(true)
+    try {
+      const title = (input.split('\n')[0] || 'Competitor Analysis').slice(0,80)
+      save({ title, input: JSON.stringify({ description: input, region }), output: result.markdown })
+    } finally { setSaving(false) }
   }
 
   return (
     <div className="space-y-6">
-      {/* Input Section */}
-  <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
+      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
         <div className="space-y-6">
           <div className="flex items-center space-x-3">
-            <Brain className="w-6 h-6 text-brand" />
-            <h2 className="text-xl font-semibold">Describe Your Competitors</h2>
+            <Search className="w-6 h-6 text-brand" />
+            <h2 className="text-xl font-semibold">Analyze Your Competitors</h2>
           </div>
-          
-            <Textarea
+          <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="List your main competitors and describe their offerings, target market, and key features..."
-              className="min-h-[160px]"
-            disabled={isStreaming}
+            placeholder="Describe your business, product, or service to analyze your competitors..."
+            className="min-h-[140px]"
+            disabled={loading}
           />
-
-          <Button
-            onClick={handleAnalyze}
-            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
-            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
-          >
-            {isStreaming ? (
-              <>
-                <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                {stage === 'generating' ? 'Generating...' : 'Analyzing Competitors...'}
-              </>
-            ) : (
-              <>
-                <Brain className="w-5 h-5 mr-3" />
-                {canUse === false ? 'Limit Reached' : 'Generate Analysis'}
-              </>
+          <Textarea
+            value={region}
+            onChange={(e)=>setRegion(e.target.value)}
+            placeholder="Optional: market / region focus (e.g., US SaaS, EU fintech)"
+            className="min-h-[60px]"
+            disabled={loading}
+          />
+          <div className="flex flex-col gap-3">
+            <Button
+              onClick={handleGenerate}
+              disabled={loading || !input.trim() || usageLoading}
+              className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
+            >
+              {loading ? (<><Loader2 className="w-5 h-5 mr-3 animate-spin" />Analyzing...</>) : (<><Brain className="w-5 h-5 mr-3" />{canUse === false ? 'Limit Reached' : 'Analyze Competitors'}</>)}
+            </Button>
+            {canUse === false && (
+              <div className="text-xs text-center text-red-500 font-medium">
+                Daily limit reached on {planName}. <button onClick={()=>setShowUpgrade(true)} className="underline">Upgrade</button>
+              </div>
             )}
-          </Button>
-          {canUse === false && (
-            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
-          )}
-          {isStreaming && (
-            <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
-          )}
+            {remainingUses != null && (
+              <div className="text-[11px] text-muted-foreground text-center">Remaining today: {remainingUses}</div>
+            )}
+          </div>
         </div>
       </Card>
 
-  {/* Streaming UI (replaces legacy step loader) */}
-  {isStreaming && (
-    <ChatStreamingUI
-      generating={isStreaming}
-      onSend={async () => { /* no-op during generation */ }}
-      placeholder="Generating competitor insights..."
-    />
-  )}
-
-      {/* Results Section */}
       {result && (
-  <GeneratedContentPanel raw={result.markdown} title="Competitor Analysis" >
-    <Card ref={resultAnimRef} className="p-4 shadow-none border-0 bg-transparent">
-          <Tabs defaultValue="analysis" className="w-full">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
-              <div className="flex items-center space-x-3">
-                <CheckCircle className="w-6 h-6 text-green-500" />
-                <h3 className="text-xl font-semibold">Analysis Complete</h3>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="flex items-center space-x-2"
-                >
-                  {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isStreaming}
-                  onClick={() => setExportOpen(true)}
-                  className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Export</span>
-                </Button>
-                {result?.markdown && (
-                  <ShareButton title="Competitor Analysis" text={result.markdown.slice(0, 500)} />
-                )}
-              </div>
+        <Card className="p-8 space-y-6 bg-gradient-to-br from-background to-muted/5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h3 className="text-lg font-semibold flex items-center gap-2">Result {loading && <Loader2 className="w-4 h-4 animate-spin" />}</h3>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={handleGenerate} disabled={loading}><RefreshCcw className="w-4 h-4 mr-1" />Regenerate</Button>
+              <Button size="sm" variant="outline" onClick={handleSaveHistory} disabled={saving}><Save className="w-4 h-4 mr-1" />Save</Button>
+              <Button size="sm" variant="outline" onClick={handleExportPDF} disabled={!result.markdown}><Download className="w-4 h-4 mr-1" />PDF</Button>
+              <Button size="sm" variant="outline" onClick={handleSaveJSON} disabled={!result.json}><Download className="w-4 h-4 mr-1" />JSON</Button>
+              <Button size="sm" variant="outline" disabled={!result.analysisId} onClick={()=>setShowPublish(true)}><Globe2 className="w-4 h-4 mr-1" />Publish</Button>
+              {result.markdown && <ShareButton title="Competitor Analysis" text={result.markdown.slice(0,500)} />}
             </div>
-
-            <TabsList>
-              <TabsTrigger value="analysis">Analysis</TabsTrigger>
-              <TabsTrigger value="competitors">Competitors</TabsTrigger>
-              <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="analysis" className="mt-6">
-              <div className="space-y-3">
-                <DocumentToolbar title="Competitor Analysis" content={result.markdown} onWrapToggle={setWrap} />
-                <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
-                {isStreaming && !result.markdown ? (
-                  <MarkdownSkeleton lines={16} />
-                ) : (
-                  <div className={`transition-opacity duration-300 opacity-100 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`}>
-                    <MarkdownRenderer content={result.markdown} />
-                  </div>
-                )}
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 space-y-4">
+              <div className="prose dark:prose-invert max-w-none">
+                <MarkdownRenderer content={result.markdown} />
               </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="competitors" className="mt-6">
-              <div className="grid gap-4">
-                {result.competitors.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Structured competitor data will appear here when available.</p>
-                )}
-                {result.competitors.map((competitor, index) => (
-                  <Card key={index} className="p-6 space-y-4">
-                    <div>
-                      <h4 className="text-lg font-semibold mb-2">{competitor.name}</h4>
-                      {competitor.description && <p className="text-muted-foreground mb-2">{competitor.description}</p>}
-                      {competitor.pricing && <p className="text-xs text-muted-foreground">Pricing: {competitor.pricing}</p>}
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <h5 className="font-medium mb-2">Strengths</h5>
-                        <ul className="list-disc list-inside space-y-1">
-                          {competitor.strengths.map((s, i) => (
-                            <li key={i} className="text-sm text-muted-foreground">{s}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h5 className="font-medium mb-2">Weaknesses</h5>
-                        <ul className="list-disc list-inside space-y-1">
-                          {competitor.weaknesses.map((w, i) => (
-                            <li key={i} className="text-sm text-muted-foreground">{w}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="recommendations" className="mt-6">
-              {canUse === false && (
-                <div className="text-xs text-center text-red-500 font-medium mb-2">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
-              )}
-              <Card className="p-6">
-                <h4 className="text-lg font-semibold mb-4">Strategic Recommendations</h4>
-                <ul className="space-y-4">
-                  {result.recommendations.map((rec, index) => (
-                    <li key={index} className="flex items-start space-x-3">
-                      <div className="w-6 h-6 rounded-full bg-brand/10 flex items-center justify-center flex-shrink-0">
-                        <span className="text-brand text-sm">{index + 1}</span>
-                      </div>
-                      <p className="text-muted-foreground">{rec}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </TabsContent>
-          </Tabs>
+              <FollowUpBox onAsk={async (q)=>{
+                if(!result?.markdown) throw new Error('Generate a result first')
+                const appended = await askFollowUp(q, result.markdown, (region.trim()? { description: input, region: region.trim() }: { description: input }))
+                setResult(r=> r? { ...r, markdown: appended.appended }: r)
+                return appended.followMarkdown
+              }} />
+            </div>
+            <div className="border rounded-xl p-4 bg-card/50 space-y-3 max-h-[70vh] overflow-y-auto scrollbar-thin">
+              <h4 className="text-sm font-semibold">Structured JSON</h4>
+              <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-all">{JSON.stringify(result.json, null, 2)}</pre>
+            </div>
+          </div>
         </Card>
-  </GeneratedContentPanel>
       )}
 
-        {/* Recent Panel */}
-        <RecentPanel
-          tool="competitor-analysis"
-          onSelect={(item) => {
-            if (isStreaming) cancel()
-            setInput(item.input)
-            setError(null)
-            setResult({
-              markdown: item.output,
-              competitors: [],
-              summary: '',
-              recommendations: []
-            })
-          }}
-        />
-
-      <ExportOptionsDialog
-        open={exportOpen}
-        onOpenChange={setExportOpen}
-        onConfirm={doExport}
-        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
-        defaultFormat="pdf"
+      <RecentPanel
+        tool="competitor-analysis"
+        onSelect={(item) => {
+          setInput(item.input)
+          setResult({ markdown: item.output, json: null, analysisId: 'history' })
+          setError(null)
+        }}
       />
 
-      {/* Error Message */}
-      {(error || streamError) && (
-        <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-medium">Analysis Failed</p>
-            <p>{error || streamError}</p>
+  {(error || genError) && (
+        <Card className="p-4 border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
+          <div className="flex items-center space-x-2 text-red-600 dark:text-red-400">
+            <AlertCircle className="w-4 h-4" />
+    <span className="text-sm">{error || genError}</span>
           </div>
-        </div>
+        </Card>
+      )}
+  <UpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} plan={planName} />
+      <PublishPlanDialog
+        open={showPublish}
+        onOpenChange={setShowPublish}
+        analysisId={result?.analysisId || null}
+        defaultTitle={result?.json?.summary?.slice(0,70) || 'Competitor Analysis'}
+        onPublished={(slug,url)=>{ setPublishedUrl(url); setShowPublish(false) }}
+      />
+      {publishedUrl && (
+        <div className="text-xs text-green-500 text-center">Published: <a href={publishedUrl} className="underline" target="_blank" rel="noreferrer">{publishedUrl}</a></div>
       )}
     </div>
   )

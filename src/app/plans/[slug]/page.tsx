@@ -1,189 +1,83 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { supabase } from '@/lib/supabase'
+import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { Calendar } from 'lucide-react'
 
-interface PublicPlanPageProps {
-  params: Promise<{
-    slug: string
-  }>
+interface Params { slug: string }
+
+async function getPlan(slug: string) {
+  const { data, error } = await supabase
+    .from('public_plan')
+    .select('*')
+    .eq('public_url', slug)
+    .single()
+  if (error || !data) return null
+  return data as { plan_id: string; title: string; category: string; summary: string; markdown_output: string; created_at: string; created_by: string; tags?: string[]; public_url: string }
 }
 
-export default async function PublicPlanPage({ params }: PublicPlanPageProps) {
-  // Fetch the plan data
-  let plan: any = null
-  
-  try {
-    const { slug } = await params
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${slug}`, {
-      next: { revalidate: 3600 } // Revalidate every hour
-    })
-    
-    if (response.ok) {
-      const data = await response.json()
-      plan = data.plan
-    }
-  } catch (error) {
-    console.error('Error fetching plan:', error)
-  }
-
-  if (!plan) {
-    notFound()
-  }
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-GB', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
-
+export default async function PlanDetailPage({ params }: { params: Promise<Params> }) {
+  const { slug } = await params
+  const plan = await getPlan(slug)
+  if (!plan) notFound()
+  const ideaPrefill = encodeURIComponent(plan.summary.slice(0, 260))
   return (
     <main className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 lg:px-8 py-12">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-4">
+      <div className="container mx-auto px-4 lg:px-8 py-12 space-y-10">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 flex-wrap">
               <Badge variant="secondary">{plan.category}</Badge>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                <Calendar size={16} />
-                <span>{formatDate(plan.created_at)}</span>
-              </div>
+              {plan.tags?.map(t => <Badge key={t} variant="outline" className="text-xs">{t}</Badge>)}
             </div>
-            
-            <h1 className="text-4xl font-bold text-foreground mb-4">
-              {plan.title}
-            </h1>
-            
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              {plan.summary}
-            </p>
-          </div>
-
-          {/* Plan Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-3">
-              <Card className="p-8">
-                <div 
-                  className="prose prose-lg max-w-none"
-                  dangerouslySetInnerHTML={{ 
-                    __html: plan.markdown_output.replace(/\n/g, '<br/>') 
-                  }}
-                />
-              </Card>
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Share Options */}
-              <Card className="p-6">
-                <h3 className="font-semibold mb-4">Share This Plan</h3>
-                <div className="space-y-3">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => {
-                      navigator.clipboard.writeText(window.location.href)
-                      alert('Link copied to clipboard!')
-                    }}
-                  >
-                    Copy Link
-                  </Button>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => {
-                      const text = `Check out this business plan: ${plan.title}`
-                      const url = encodeURIComponent(window.location.href)
-                      window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank')
-                    }}
-                  >
-                    Share on Twitter
-                  </Button>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => {
-                      const url = encodeURIComponent(window.location.href)
-                      window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank')
-                    }}
-                  >
-                    Share on LinkedIn
-                  </Button>
-                </div>
-              </Card>
-
-              {/* Create Your Own */}
-              <Card className="p-6">
-                <h3 className="font-semibold mb-2">Create Your Own</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Get started with Valnix AI and create your own business plan.
-                </p>
-                <div className="space-y-2">
-                  <Button asChild className="w-full">
-                    <Link href="/dashboard">Start Building</Link>
-                  </Button>
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/plan-gallery">Browse More Plans</Link>
-                  </Button>
-                </div>
-              </Card>
-
-              {/* Disclaimer */}
-              <Card className="p-6 bg-yellow-50 border-yellow-200">
-                <h3 className="font-semibold mb-2 text-yellow-800">Disclaimer</h3>
-                <p className="text-xs text-yellow-700">
-                  This business plan was generated using AI assistance. 
-                  While comprehensive, it should be used as a starting point 
-                  and reviewed by qualified professionals before implementation.
-                </p>
-              </Card>
+            <h1 className="text-4xl font-bold tracking-tight leading-tight max-w-3xl">{plan.title}</h1>
+            <p className="text-muted-foreground max-w-2xl">{plan.summary}</p>
+            <p className="text-xs text-muted-foreground">Published {new Date(plan.created_at).toLocaleDateString()} · Template ID {plan.plan_id.slice(0,8)}</p>
+            <div className="flex gap-3 flex-wrap pt-2">
+              <Button asChild size="sm" className="bg-gradient-to-r from-brand to-brand-light">
+                <Link href={`/tools/competitor-analysis?idea=${ideaPrefill}`}>Use this template</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/plans">Back to Gallery</Link>
+              </Button>
             </div>
           </div>
         </div>
-      </main>
+        <Card className="p-8">
+          <MarkdownRenderer content={plan.markdown_output} />
+        </Card>
+      </div>
+    </main>
   )
 }
 
-// Generate metadata for SEO
-export async function generateMetadata({ params }: PublicPlanPageProps) {
-  try {
-    const { slug } = await params
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/plans/${slug}`)
-    
-    if (response.ok) {
-      const data = await response.json()
-      const plan = data.plan
-      
-      return {
-        title: `${plan.title} | Valnix Business Plan Gallery`,
-        description: plan.summary,
-        openGraph: {
-          title: plan.title,
-          description: plan.summary,
-          type: 'article',
-          publishedTime: plan.created_at,
-          tags: [plan.category],
-        },
-        twitter: {
-          card: 'summary_large_image',
-          title: plan.title,
-          description: plan.summary,
-        }
-      }
-    }
-  } catch (error) {
-    console.error('Error generating metadata:', error)
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { slug } = await params
+  const plan = await getPlan(slug)
+  if (!plan) {
+    return { title: 'Plan Not Found | Valnix' }
   }
-
+  const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const url = `${base}/plans/${slug}`
   return {
-    title: 'Business Plan | Valnix',
-    description: 'View this business plan created with Valnix AI'
+    title: `${plan.title} | Valnix Plan`,
+    description: plan.summary,
+    openGraph: {
+      title: plan.title,
+      description: plan.summary,
+      url,
+      type: 'article',
+      tags: plan.tags,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: plan.title,
+      description: plan.summary
+    }
   }
 }
+
+export async function generateStaticParams() { return [] }

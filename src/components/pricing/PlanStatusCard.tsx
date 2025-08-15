@@ -46,7 +46,7 @@ export function PlanStatusCard({ showUpgradeButton = true, compact = false, clas
 
   const getPlanIcon = (plan: string) => {
     switch (plan.toLowerCase()) {
-      case 'plus': return <Crown className="w-4 h-4 text-yellow-500" />
+  case 'pro': return <Crown className="w-4 h-4 text-yellow-500" />
       case 'pro': return <Zap className="w-4 h-4 text-purple-500" />
       default: return <Sparkles className="w-4 h-4 text-blue-500" />
     }
@@ -54,7 +54,7 @@ export function PlanStatusCard({ showUpgradeButton = true, compact = false, clas
 
   const getPlanColor = (plan: string) => {
     switch (plan.toLowerCase()) {
-      case 'plus': return 'from-yellow-500/20 to-orange-500/20 border-yellow-500/30'
+  case 'pro': return 'from-yellow-500/20 to-orange-500/20 border-yellow-500/30'
       case 'pro': return 'from-purple-500/20 to-pink-500/20 border-purple-500/30'
       default: return 'from-blue-500/20 to-cyan-500/20 border-blue-500/30'
     }

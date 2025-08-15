@@ -53,7 +53,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
     (plan.allowedTools as readonly ToolId[]).includes(toolId)
   )
 
-  const [requiredPlanKey, requiredPlanDetails] = requiredPlan || ['plus', PLAN_LIMITS.plus]
+  const [requiredPlanKey, requiredPlanDetails] = requiredPlan || ['starter', PLAN_LIMITS.starter]
 
   if (!showUpgradePrompt) {
     return null
@@ -85,7 +85,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
             </Badge>
             <p className="font-medium">{currentPlan.name}</p>
             <p className="text-xs text-muted-foreground">
-              {currentPlan.toolsAccess} tools available
+              Daily limit: {currentPlan.dailyLimit}
             </p>
           </div>
           
@@ -97,7 +97,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
             </Badge>
             <p className="font-medium">{requiredPlanDetails.name}</p>
             <p className="text-xs text-muted-foreground">
-              {requiredPlanDetails.toolsAccess} tools available
+              Daily limit: {requiredPlanDetails.dailyLimit}
             </p>
           </div>
         </div>

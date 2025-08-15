@@ -1,0 +1,2 @@
+import { PromptMessages } from '../getAIResponse'
+export function marketValidationPrompt(input: { concept: string; target: string }): PromptMessages { return { system: 'You evaluate market opportunities. Output JSON then Markdown.', user: `Validate market for concept. Provide score 0-100. Inputs:\nConcept:${input.concept}\nTarget Market:${input.target}\nReturn JSON then Markdown. JSON schema:{"score":0,"opportunity":"string","risks":[],"questions":[]}` } }

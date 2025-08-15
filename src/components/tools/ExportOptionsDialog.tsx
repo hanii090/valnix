@@ -42,7 +42,7 @@ export function ExportOptionsDialog({
               className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
               value={filename}
               onChange={(e) => setFilename(e.target.value)}
-              placeholder="business-plan"
+              placeholder="analysis-report"
             />
           </div>
 

@@ -4,25 +4,30 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 const isPublicRoute = createRouteMatcher([
   '/',
   '/pricing',
-  '/plan-gallery',
   '/plans(.*)',
-  '/auth(.*)',         // canonical auth namespace (sign-in, sign-up, callbacks)
-  // Legacy fallback: remove /sign-in & /sign-up duplicates (now redirected under /auth/*)
-  '/api/auth(.*)',
-  // Marketing/content
-  '/about',
   '/blog(.*)',
-  '/docs',
-  '/support',
+  '/legal(.*)',
+  '/auth(.*)',
+  '/api/auth(.*)',
+  '/about',
   '/contact',
-  '/terms',
+  '/support',
   '/privacy',
+  '/terms',
   '/templates(.*)'
+])
+
+const isPrivateRoute = createRouteMatcher([
+  '/dashboard(.*)',
+  '/tools(.*)',
+  '/account(.*)'
 ])
 
 export default clerkMiddleware(async (auth, req) => {
   if (isPublicRoute(req)) return
-  await auth.protect()
+  if (isPrivateRoute(req)) {
+    await auth.protect()
+  }
 })
 
 export const config = {

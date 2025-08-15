@@ -12,31 +12,32 @@ export const BRAND_COLORS = {
 // Canonical plan limits (server + client). Use dailyLimit consistently (was dailyGenerations).
 // Updated plan tiers: free, pro, plus (replaces legacy: free, starter, pro)
 // Backward compatibility: Anywhere persisting legacy 'Starter' will be normalized to 'Pro'.
+// Spec tiers: Free (3), Starter (50), Pro (200). All tools available; gating via daily limit.
 export const PLAN_LIMITS = {
   free: {
     name: 'Free',
     price: 0,
     dailyLimit: 3,
-    toolsAccess: 2,
-    features: ['3 AI generations/day', 'Access to 2 basic tools', 'Community support'],
-    allowedTools: ['competitor-analysis', 'idea-refiner']
+    toolsAccess: 6,
+    features: ['3 AI generations/day', 'Access to all tools (usage limited)', 'Community support'],
+    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
   },
-  pro: {
-    name: 'Pro', // mid-tier (was previously "Starter")
+  starter: {
+    name: 'Starter',
     price: 9.99,
-    dailyLimit: 15,
-    toolsAccess: 4,
-    features: ['15 AI generations/day', 'Access to 4 business tools', 'Email support', 'PDF export'],
-    allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'market-validation']
-  },
-  plus: {
-    name: 'Plus', // top-tier (was previously "Pro")
-    price: 17.99,
     dailyLimit: 50,
     toolsAccess: 6,
-    features: ['50 AI generations/day', 'All 6 business tools', 'Priority support', 'Advanced analytics', 'Unlimited PDF exports'],
-    allowedTools: ['competitor-analysis', 'idea-refiner', 'pitch-generator', 'pitch-deck-builder', 'market-validation', 'plan-comparator']
+    features: ['50 AI generations/day', 'All tools', 'PDF export', 'Priority queue'],
+    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
   },
+  pro: {
+    name: 'Pro',
+    price: 17.99,
+    dailyLimit: 200,
+    toolsAccess: 6,
+    features: ['200 AI generations/day', 'All tools', 'Advanced exports', 'Priority support'],
+    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
+  }
 } as const;
 
 export const TOOLS = [

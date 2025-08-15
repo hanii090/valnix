@@ -48,7 +48,7 @@ export function PlanBadge({ showDropdown = true, compact = false, className = ''
   
   const getPlanIcon = () => {
     switch (planName.toLowerCase()) {
-      case 'plus': return <Crown className="w-3 h-3" />
+  case 'pro': return <Crown className="w-3 h-3" />
       case 'pro': return <Zap className="w-3 h-3" />
       default: return <Sparkles className="w-3 h-3" />
     }
@@ -56,7 +56,7 @@ export function PlanBadge({ showDropdown = true, compact = false, className = ''
 
   const getPlanColor = () => {
     switch (planName.toLowerCase()) {
-      case 'plus': return 'bg-gradient-to-r from-yellow-500 to-orange-500 text-black'
+  case 'pro': return 'bg-gradient-to-r from-yellow-500 to-orange-500 text-black'
       case 'pro': return 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
       default: return 'bg-muted text-muted-foreground'
     }

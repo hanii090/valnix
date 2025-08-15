@@ -1,0 +1,2 @@
+import { PromptMessages } from '../getAIResponse'
+export function ideaRefinerPrompt(input: { idea: string; persona?: string; constraints?: string }): PromptMessages { return { system: 'You are a startup validation expert. Output JSON then Markdown.', user: `Refine the idea below. Provide structured insights. Return FIRST fenced JSON then Markdown.\nIdea: ${input.idea}\nPersona: ${input.persona || 'n/a'}\nConstraints: ${input.constraints || 'n/a'}\nJSON schema:{"problem":"string","solution":"string","personas":[],"monetization":"string","gtm":[],"names":[]}` } }

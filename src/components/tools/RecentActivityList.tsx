@@ -16,7 +16,6 @@ type Item = {
 }
 
 const TOOL_META: Record<string, { label: string; icon: React.ElementType; href: (id: string) => string }> = {
-  'business-plan': { label: 'Business Plan', icon: FileText, href: (id) => `/tools/business-plan?open=${id}` },
   'competitor-analysis': { label: 'Competitor Analysis', icon: Users, href: (id) => `/tools/competitor-analysis?open=${id}` },
   'market-validation': { label: 'Market Validation', icon: Search, href: (id) => `/tools/market-validation?open=${id}` },
   'pitch-generator': { label: 'Pitch Generator', icon: Presentation, href: (id) => `/tools/pitch-generator?open=${id}` },

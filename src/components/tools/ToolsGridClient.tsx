@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Lock } from 'lucide-react'
 import { PLAN_LIMITS } from '@/lib/constants'
 import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
-import { BarChart3, FileText, Presentation, Lightbulb, Search, Scale } from 'lucide-react'
+import { BarChart3, Presentation, Lightbulb, Search, Scale } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -18,19 +18,17 @@ const TOOLS_META = [
   { href: '/tools/pitch-generator', id: 'pitch-generator', title: 'Pitch Generator', desc: 'Auto-generate a clear investor pitch.', icon: Presentation },
   { href: '/tools/pitch-deck-builder', id: 'pitch-deck-builder', title: 'Pitch Deck Builder', desc: 'Draft slides for your startup deck.', icon: Presentation },
   { href: '/tools/plan-comparator', id: 'plan-comparator', title: 'Plan Comparator', desc: 'Compare multiple plans or strategies.', icon: Scale },
-  { href: '/tools/business-plan', id: 'business-plan', title: 'Business Plan', desc: 'Generate a full business plan in minutes.', icon: FileText },
 ] as const
 
 type PlanKey = keyof typeof PLAN_LIMITS
-const PLAN_KEYS: PlanKey[] = ['free','pro','plus']
+const PLAN_KEYS: PlanKey[] = ['free','starter','pro']
 const TOOL_MIN_PLAN: Record<string, PlanKey> = {
   'competitor-analysis': 'free',
   'idea-refiner': 'free',
   'market-validation': 'pro',
   'pitch-generator': 'pro',
-  'pitch-deck-builder': 'plus',
-  'plan-comparator': 'plus',
-  'business-plan': 'pro',
+  'pitch-deck-builder': 'starter',
+  'plan-comparator': 'starter',
 }
 const ORDER: PlanKey[] = PLAN_KEYS
 
@@ -66,7 +64,7 @@ function ToolCard({ tool, onRequestUpgrade, track }: { tool: (typeof TOOLS_META)
       }
     } catch {/* ignore */}
   }, [])
-  const badge = locked ? (variant === 'unlock' ? 'Unlock' : (minPlan === 'pro' ? 'Pro' : minPlan === 'plus' ? 'Plus' : 'Pro')) : null
+  const badge = locked ? (variant === 'unlock' ? 'Unlock' : (minPlan === 'starter' ? 'Starter' : 'Pro')) : null
   return (
     <div className="group relative">
       {locked ? (

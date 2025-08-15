@@ -39,6 +39,10 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
+  const [q, setQ] = useState('')
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [allTags, setAllTags] = useState<string[]>([])
+  const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null)
 
   // Combine featured templates with user plans for display
   const displayPlans = [
@@ -76,21 +80,27 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
         limit: '12'
       })
 
-      if (selectedCategory !== 'all') {
-        params.append('category', selectedCategory)
-      }
+  if (selectedCategory !== 'all') params.append('category', selectedCategory)
+  if (q.trim()) params.append('q', q.trim())
+  if (selectedTags.length > 0) params.append('tags', selectedTags.join(','))
 
       const response = await fetch(`/api/plans?${params}`)
       
       if (response.ok) {
         const data = await response.json()
         
+        const newPlans = data.plans
         if (reset) {
-          setPlans(data.plans)
+          setPlans(newPlans)
         } else {
-          setPlans(prev => [...prev, ...data.plans])
+          setPlans(prev => [...prev, ...newPlans])
         }
-        
+        // collect tags
+        const tagSet = new Set<string>()
+        for (const p of newPlans) {
+          if (Array.isArray(p.tags)) for (const t of p.tags) tagSet.add(t)
+        }
+        setAllTags(prev => Array.from(new Set([...prev, ...Array.from(tagSet)])))
         setHasMore(data.pagination.hasMore)
         setPage(pageNum)
       }
@@ -99,7 +109,7 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
     } finally {
       setLoading(false)
     }
-  }, [selectedCategory])
+  }, [selectedCategory, q, selectedTags])
 
   useEffect(() => {
     if (initialPlans.length === 0) {
@@ -111,6 +121,23 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
     setSelectedCategory(category)
     setPage(1)
     fetchPlans(1, true)
+  }
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags(prev => {
+      const exists = prev.includes(tag)
+      const next = exists ? prev.filter(t => t !== tag) : [...prev, tag]
+      // fetch with new tags
+      fetchPlans(1, true)
+      return next
+    })
+  }
+
+  const onSearchChange = (value: string) => {
+    setQ(value)
+    if (debounceTimer) clearTimeout(debounceTimer)
+    const t = setTimeout(() => { fetchPlans(1, true) }, 400)
+    setDebounceTimer(t)
   }
 
   const loadMore = () => {
@@ -128,18 +155,44 @@ export function PlanGallery({ initialPlans = [], showFilters = true }: PlanGalle
   return (
     <div className="space-y-6">
       {showFilters && (
-        <div className="flex flex-wrap gap-2 sm:justify-start justify-center">
-          {categories.map((category) => (
-            <Button
-              key={category}
-              variant={selectedCategory === category ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => handleCategoryChange(category)}
-              className="capitalize"
-            >
-              {category}
-            </Button>
-          ))}
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2 sm:justify-start justify-center">
+            {categories.map((category) => (
+              <Button
+                key={category}
+                variant={selectedCategory === category ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => handleCategoryChange(category)}
+                className="capitalize"
+              >
+                {category}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 items-center">
+            <input
+              value={q}
+              onChange={e => onSearchChange(e.target.value)}
+              placeholder="Search plans..."
+              className="px-3 py-2 rounded-md border bg-background text-sm flex-1 min-w-[200px]"
+            />
+            {selectedTags.length > 0 && (
+              <Button variant="ghost" size="sm" onClick={()=>{ setSelectedTags([]); fetchPlans(1,true) }}>Clear Tags</Button>
+            )}
+          </div>
+          {allTags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {allTags.slice(0, 24).map(tag => (
+                <button
+                  key={tag}
+                  onClick={()=>toggleTag(tag)}
+                  className={`text-xs px-2 py-1 rounded-full border transition ${selectedTags.includes(tag) ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted/40 hover:bg-muted border-border'}`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

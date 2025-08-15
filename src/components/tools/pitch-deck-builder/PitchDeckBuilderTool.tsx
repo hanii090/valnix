@@ -1,233 +1,185 @@
-'use client'
+"use client"
 
 import { useEffect, useState } from 'react'
-import { useAIStream } from '@/hooks/useAIStream'
-import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Brain,
-  Loader2,
-  CheckCircle,
-  Copy,
-  Download,
-  Presentation,
-  AlertCircle
-} from 'lucide-react'
+import { useAIGeneration } from '@/hooks/useAIGeneration'
+import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
+import { Brain, Loader2, Presentation, AlertCircle, RefreshCcw, Save, Download, Globe2, Image as ImageIcon } from 'lucide-react'
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer'
-// import { LoadingSteps } from '@/components/tools/LoadingSteps'
-import { ChatStreamingUI } from '@/components/tools/ChatStreamingUI'
-import { useScrollAnimation } from '@/lib/gsap/animations'
-import { ExportOptionsDialog, type ExportFormat } from '@/components/tools/ExportOptionsDialog'
-import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
-import { exportToWord, downloadWordFile } from '@/lib/word-export'
-import { ShareButton } from '@/components/tools/ShareButton'
-import { getExportOptionsForPlan, normalizePlanTier } from '@/lib/export-branding'
-import { useUser } from '@clerk/nextjs'
-import { MarkdownSkeleton } from '@/components/tools/MarkdownSkeleton'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import { useSearchParams } from 'next/navigation'
 import { RecentPanel } from '@/components/tools/RecentPanel'
+import { UpgradeModal } from '@/components/tools/UpgradeModal'
+import { PublishPlanDialog } from '@/components/tools/PublishPlanDialog'
+import { exportToPDF, downloadPDF } from '@/lib/pdf-export'
+import { ShareButton } from '@/components/tools/ShareButton'
+import { FollowUpBox } from '@/components/tools/FollowUpBox'
+import { useFollowUp } from '@/hooks/useFollowUp'
+
+interface Slide { title: string; bullets: string[]; image_suggestion: string }
+interface PitchDeckJSON { slides: Slide[]; note: string }
+interface PitchDeckInput extends Record<string, unknown> { problem: string; market: string; solution: string; traction?: string; model?: string }
 
 export function PitchDeckBuilderTool() {
-  const [input, setInput] = useState('')
-  const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
-  const [result, setResult] = useState<{ markdown: string } | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const inputAnimRef = useScrollAnimation('fadeIn')
-  const resultAnimRef = useScrollAnimation('slideUp')
-  const { user } = useUser()
-  const [exportOpen, setExportOpen] = useState(false)
-
+  const [problem, setProblem] = useState('')
+  const [market, setMarket] = useState('')
+  const [solution, setSolution] = useState('')
+  const [traction, setTraction] = useState('')
+  const [model, setModel] = useState('')
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage, remainingUses } = useUsageLimitsContext()
+  const { generate, loading, error, result, setResult } = useAIGeneration<PitchDeckInput, PitchDeckJSON>('pitch-deck-builder')
   const { save, getById } = useToolHistory('pitch-deck-builder')
-  const search = useSearchParams()
+  const searchParams = useSearchParams()
+  const [showUpgrade, setShowUpgrade] = useState(false)
+  const [showPublish, setShowPublish] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
+  const { ask: askFollowUp } = useFollowUp<PitchDeckInput>('pitch-deck-builder','problem')
 
+  // Prefill from query param (idea -> problem placeholder)
   useEffect(() => {
-    const openId = search.get('open')
-    if (!openId) return
-    const item = getById(openId)
-    if (item) {
-      setInput(item.input)
-      setResult({ markdown: item.output })
+    const idea = searchParams.get('idea')
+    if (idea && idea.length > 3) setProblem(idea)
+    const openId = searchParams.get('open')
+    if (openId) {
+      const item = getById(openId)
+      if (item) setResult({ markdown: item.output, json: null, analysisId: openId })
     }
-  }, [search, getById])
+  }, [searchParams, getById, setResult])
 
-  const handleBuild = async () => {
-    if (canUse === false) {
-      setError('Daily limit reached. Please upgrade to continue.')
-      return
-    }
-    if (!input.trim()) return
-    setError(null)
-    setResult({ markdown: '' })
-
-    let buffer = ''
-    const res = await start('pitch-deck-builder', input, {
-      quality: 'comprehensive',
-      onChunk: (chunk) => {
-        buffer += chunk
-        setResult({ markdown: buffer })
-      },
-      onComplete: async () => { await refreshUsage().catch(()=>{}) }
-    })
-    if (!res.ok) {
-      setError(streamError || 'Failed to build pitch deck. Please try again.')
-    } else {
-      const title = (input.split('\n')[0] || 'Pitch Deck').slice(0, 80)
-      save({ title, input, output: buffer })
+  const handleGenerate = async () => {
+    if (!problem.trim() || !market.trim() || !solution.trim()) return
+    if (canUse === false) { setShowUpgrade(true); return }
+    const payload: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim() || undefined, model: model.trim() || undefined }
+    const res = await generate(payload, { quality: 'comprehensive' })
+    await refreshUsage().catch(()=>{})
+    if (res.ok) {
+      const title = (problem.split('\n')[0] || 'Pitch Deck').slice(0,80)
+      save({ title, input: JSON.stringify(payload), output: res.data.markdown })
     }
   }
 
-  const handleCopy = () => {
-    if (result?.markdown) {
-      navigator.clipboard.writeText(result.markdown)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
-  const doExport = async ({ filename, company, format }: { filename: string; company?: string; format: ExportFormat }) => {
+  const handleExportPDF = async () => {
     if (!result?.markdown) return
-    const planTier = normalizePlanTier(user?.publicMetadata?.plan)
-    const branding = getExportOptionsForPlan(planTier)
-    const title = 'Pitch Deck'
-    if (format === 'pdf') {
-      const bytes = await exportToPDF({
-        title,
-        content: result.markdown,
-        subject: 'Pitch Deck',
-        companyName: company,
-        includeBranding: branding.pdf.includeBranding,
-        watermark: branding.pdf.watermark,
-        watermarkText: branding.pdf.watermarkText,
-      })
-      downloadPDF(bytes, filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
-    } else {
-      const blob = await exportToWord({
-        title,
-        content: result.markdown,
-        subject: 'Pitch Deck',
-        includeBranding: branding.word.includeBranding,
-      })
-      downloadWordFile(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`)
-    }
-    setExportOpen(false)
+    const bytes = await exportToPDF({ title: 'Pitch Deck', content: result.markdown, subject: 'Pitch Deck', includeBranding: true, includeHeader: true })
+    downloadPDF(bytes, 'pitch-deck.pdf')
+  }
+
+  const handleSaveHistory = () => {
+    if (!result?.markdown) return
+    setSaving(true)
+    try {
+      const title = (problem.split('\n')[0] || 'Pitch Deck').slice(0,80)
+      save({ title, input: JSON.stringify({ problem, market, solution, traction, model }), output: result.markdown })
+    } finally { setSaving(false) }
   }
 
   return (
     <div className="space-y-6">
-  <Card ref={inputAnimRef} className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300 will-change-transform">
+      <Card className="p-8 bg-gradient-to-br from-background to-muted/10 border-2 border-dashed border-muted-foreground/20 hover:border-brand/50 transition-all duration-300">
         <div className="space-y-6">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center gap-3">
             <Presentation className="w-6 h-6 text-brand" />
-            <h2 className="text-xl font-semibold">Describe Your Startup</h2>
+            <h2 className="text-xl font-semibold">Build Your Pitch Deck</h2>
           </div>
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Add key details for the deck generation (problem, solution, traction, ask)..."
-            className="min-h-[160px]"
-            disabled={isStreaming}
-          />
-          <Button
-            onClick={handleBuild}
-            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
-            className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
-          >
-            {isStreaming ? (
-              <>
-                <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                {stage === 'generating' ? 'Generating...' : 'Building Deck...'}
-              </>
-            ) : (
-              <>
-                <Brain className="w-5 h-5 mr-3" />
-                {canUse === false ? 'Limit Reached' : 'Build Deck'}
-              </>
-            )}
-          </Button>
-          {canUse === false && (
-            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
-          )}
-          {isStreaming && (
-            <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
-          )}
+          <Textarea value={problem} onChange={(e)=>setProblem(e.target.value)} placeholder="Problem statement..." className="min-h-[80px]" disabled={loading} />
+          <Textarea value={market} onChange={(e)=>setMarket(e.target.value)} placeholder="Market description..." className="min-h-[60px]" disabled={loading} />
+          <Textarea value={solution} onChange={(e)=>setSolution(e.target.value)} placeholder="Solution overview..." className="min-h-[60px]" disabled={loading} />
+          <div className="grid md:grid-cols-2 gap-4">
+            <Textarea value={traction} onChange={(e)=>setTraction(e.target.value)} placeholder="Traction (metrics, growth)..." className="min-h-[60px]" disabled={loading} />
+            <Textarea value={model} onChange={(e)=>setModel(e.target.value)} placeholder="Business model (revenue streams)..." className="min-h-[60px]" disabled={loading} />
+          </div>
+          <div className="flex flex-col gap-3">
+            <Button onClick={handleGenerate} disabled={loading || !problem.trim() || !market.trim() || !solution.trim() || usageLoading} className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand">
+              {loading ? (<><Loader2 className="w-5 h-5 mr-3 animate-spin" />Building...</>) : (<><Brain className="w-5 h-5 mr-3" />{canUse === false ? 'Limit Reached' : 'Generate Deck'}</>)}
+            </Button>
+            {canUse === false && (<div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <button onClick={()=>setShowUpgrade(true)} className="underline">Upgrade</button></div>)}
+            {remainingUses != null && (<div className="text-[11px] text-muted-foreground text-center">Remaining today: {remainingUses}</div>)}
+          </div>
         </div>
       </Card>
 
-  {isStreaming && (
-    <ChatStreamingUI generating={isStreaming} onSend={async ()=>{}} placeholder="Building pitch deck..." />
-  )}
-
-
-  {result && (
-  <Card ref={resultAnimRef} className="p-8 shadow-xl border-0 bg-gradient-to-br from-background to-muted/5 will-change-transform">
-          <Tabs defaultValue="slides" className="w-full">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0">
-              <div className="flex items-center space-x-3">
-                <CheckCircle className="w-6 h-6 text-green-500" />
-                <h3 className="text-xl font-semibold">Deck Ready</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={handleCopy} className="flex items-center space-x-2">
-                  {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </Button>
-                <Button variant="outline" size="sm" disabled={isStreaming} onClick={() => setExportOpen(true)} className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed">
-                  <Download className="w-4 h-4" />
-                  <span>Export</span>
-                </Button>
-                {result?.markdown && (
-                  <ShareButton title="Pitch Deck" text={result.markdown.slice(0, 500)} />
-                )}
-              </div>
+      {result && (
+        <Card className="p-8 space-y-6 bg-gradient-to-br from-background to-muted/5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h3 className="text-lg font-semibold flex items-center gap-2">Result {loading && <Loader2 className="w-4 h-4 animate-spin" />}</h3>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={handleGenerate} disabled={loading}><RefreshCcw className="w-4 h-4 mr-1" />Regenerate</Button>
+              <Button size="sm" variant="outline" onClick={handleSaveHistory} disabled={saving}><Save className="w-4 h-4 mr-1" />Save</Button>
+              <Button size="sm" variant="outline" onClick={handleExportPDF} disabled={!result.markdown}><Download className="w-4 h-4 mr-1" />PDF</Button>
+              <Button size="sm" variant="outline" disabled={!result.analysisId} onClick={()=>setShowPublish(true)}><Globe2 className="w-4 h-4 mr-1" />Publish</Button>
+              {result.markdown && <ShareButton title="Pitch Deck" text={result.markdown.slice(0,500)} />}
             </div>
-            <TabsList>
-              <TabsTrigger value="slides">Slides</TabsTrigger>
-            </TabsList>
-            <TabsContent value="slides" className="mt-6">
-              <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
-                {isStreaming && !result.markdown ? (
-                  <MarkdownSkeleton lines={18} />
-                ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
-                    <MarkdownRenderer content={result.markdown} />
+          </div>
+          {result.json && result.json.slides && (
+            <div className="grid gap-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {result.json.slides.map((s, i) => (
+                  <div key={i} className="border rounded-xl p-4 bg-card/50 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold"><ImageIcon className="w-4 h-4" />{i+1}. {s.title}</div>
+                    <ul className="list-disc list-inside text-xs space-y-1">
+                      {s.bullets.map((b,bi)=>(<li key={bi}>{b}</li>))}
+                    </ul>
+                    {s.image_suggestion && <p className="text-[11px] text-muted-foreground">Image: {s.image_suggestion}</p>}
                   </div>
-                )}
+                ))}
               </div>
-            </TabsContent>
-          </Tabs>
+              <div className="prose dark:prose-invert max-w-none">
+                <MarkdownRenderer content={result.markdown} />
+              </div>
+              <FollowUpBox onAsk={async(q)=>{
+                if(!result?.markdown) throw new Error('Generate a result first')
+                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim()||undefined, model: model.trim()||undefined }
+                const appended = await askFollowUp(q, result.markdown, base)
+                setResult(r=> r? { ...r, markdown: appended.appended }: r)
+                return appended.followMarkdown
+              }} />
+            </div>
+          )}
+          {!result.json && (
+            <div className="prose dark:prose-invert max-w-none">
+              <MarkdownRenderer content={result.markdown} />
+              <div className="mt-6"><FollowUpBox onAsk={async(q)=>{
+                if(!result?.markdown) throw new Error('Generate a result first')
+                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim()||undefined, model: model.trim()||undefined }
+                const appended = await askFollowUp(q, result.markdown, base)
+                setResult(r=> r? { ...r, markdown: appended.appended }: r)
+                return appended.followMarkdown
+              }} /></div>
+            </div>
+          )}
         </Card>
       )}
 
-      <ExportOptionsDialog
-        open={exportOpen}
-        onOpenChange={setExportOpen}
-        onConfirm={doExport}
-        planTier={(user?.publicMetadata?.plan as 'Free' | 'Starter' | 'Pro') || 'Free'}
-        defaultFormat="pdf"
-      />
-
       <RecentPanel
         tool="pitch-deck-builder"
-        onSelect={(item) => setResult({ markdown: item.output })}
+        onSelect={(item) => {
+          setProblem(item.input)
+          setResult({ markdown: item.output, json: null, analysisId: 'history' })
+        }}
       />
 
-  {(error || streamError) && (
-        <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-medium">Deck Generation Failed</p>
-    <p>{error || streamError}</p>
+      {error && (
+        <Card className="p-4 border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
+          <div className="flex items-center space-x-2 text-red-600 dark:text-red-400">
+            <AlertCircle className="w-4 h-4" />
+            <span className="text-sm">{error}</span>
           </div>
-        </div>
+        </Card>
+      )}
+      <UpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} plan={planName} />
+      <PublishPlanDialog
+        open={showPublish}
+        onOpenChange={setShowPublish}
+        analysisId={result?.analysisId || null}
+        defaultTitle={result?.json?.slides?.[0]?.title?.slice(0,70) || 'Pitch Deck'}
+        onPublished={(slug,url)=>{ setPublishedUrl(url); setShowPublish(false) }}
+      />
+      {publishedUrl && (
+        <div className="text-xs text-green-500 text-center">Published: <a href={publishedUrl} className="underline" target="_blank" rel="noreferrer">{publishedUrl}</a></div>
       )}
     </div>
   )
 }
-
-export default PitchDeckBuilderTool

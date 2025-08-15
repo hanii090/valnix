@@ -216,7 +216,7 @@ export function DashboardClient() {
               <SheetTitle>Quick Actions</SheetTitle>
             </SheetHeader>
             <div className="p-4 space-y-3">
-              <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
+              {/* <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction> */}
               <QuickAction href="/pricing?upgrade=1&redirect_url=%2Fdashboard" icon={<Zap className="w-4 h-4" />}>Upgrade Plan</QuickAction>
               <QuickAction href="/account" icon={<Users className="w-4 h-4" />}>Account Settings</QuickAction>
             </div>
