@@ -78,14 +78,28 @@ function ToolCard({ tool, onRequestUpgrade, track }: { tool: (typeof TOOLS_META)
           }}
           className="block w-full text-left"
         >
-          <Card className={`p-5 h-full transition-colors opacity-60 hover:opacity-80 cursor-pointer`}>
+          <Card className="p-5 h-full relative overflow-hidden border-white/10 bg-white/5 backdrop-blur-sm transition-all duration-300 ring-1 ring-transparent hover:ring-brand/40 cursor-pointer">
+            {/* Ribbon */}
+            <div className="absolute -right-10 top-4 rotate-45 bg-brand text-background text-[10px] font-semibold tracking-wide px-10 py-1 shadow-md">
+              Locked
+            </div>
+            {/* Frosted overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-background/40 via-background/30 to-background/10 backdrop-blur-[2px] opacity-80 group-hover:opacity-60 transition-opacity" />
+            {/* Focus glow on hover */}
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-[radial-gradient(circle_at_30%_20%,rgba(247,164,0,0.15),transparent_70%)] transition-opacity" />
             <ToolCardInner tool={tool} locked badge={badge} minPlan={minPlan} />
+            <div className="mt-4 relative z-10">
+              <span className="inline-flex items-center gap-1 text-[11px] text-brand font-medium bg-brand/10 px-2 py-1 rounded-full animate-[pulse_3s_ease-in-out_infinite]">
+                <Lock className="w-3 h-3" /> Upgrade to {PLAN_LIMITS[minPlan].name}
+              </span>
+            </div>
           </Card>
         </button>
       ) : (
         <Link href={tool.href} className={'block'} prefetch>
-          <Card className={`p-5 h-full transition-colors hover:border-brand/50`}>
+          <Card className="p-5 h-full relative overflow-hidden border-white/10 bg-white/5 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:border-brand/40">
             <ToolCardInner tool={tool} badge={badge} />
+            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-transparent via-brand/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           </Card>
         </Link>
       )}
@@ -98,8 +112,9 @@ function ToolCardInner({ tool, locked, badge, minPlan }: { tool: (typeof TOOLS_M
   return (
     <>
       <div className="flex items-start gap-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${locked ? 'bg-muted text-muted-foreground' : 'bg-brand/10 text-brand'}`}>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center relative ${locked ? 'bg-muted text-muted-foreground grayscale' : 'bg-brand/10 text-brand'} transition-colors`}>
           {locked ? <Lock className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+          {locked && <span className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />}
         </div>
         <div className="min-w-0">
           <h3 className="font-medium truncate group-hover:text-foreground flex items-center gap-2">
@@ -112,8 +127,9 @@ function ToolCardInner({ tool, locked, badge, minPlan }: { tool: (typeof TOOLS_M
         </div>
       </div>
       {locked && (
-        <div className="mt-4 text-xs text-muted-foreground">
-          Requires {minPlan && PLAN_LIMITS[minPlan].name} plan – click to upgrade.
+        <div className="mt-3 text-[11px] leading-snug text-muted-foreground relative pr-2">
+          <span className="inline-block">Requires {minPlan && PLAN_LIMITS[minPlan].name} plan.</span>{' '}
+          <span className="text-brand/80 font-medium">Click to upgrade →</span>
         </div>
       )}
     </>
