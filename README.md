@@ -177,7 +177,7 @@ src/
 - `POST /api/export/pdf` - Export analysis to PDF
 
 ### Billing
-Billing is handled by Clerk's built-in components.
+Billing is handled entirely by Clerk Billing's hosted components and the user profile billing tab. No Stripe code is present in this repository.
 
 ### Plan Gallery
 - `GET /api/plans` - List public plans

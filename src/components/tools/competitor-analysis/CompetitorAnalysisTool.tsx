@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
+import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -38,6 +39,7 @@ interface Competitor {
 export function CompetitorAnalysisTool() {
   const [input, setInput] = useState('')
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
+  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
   const [result, setResult] = useState<{ 
     markdown: string
     competitors: Competitor[]
@@ -76,6 +78,10 @@ export function CompetitorAnalysisTool() {
   }
 
   const handleAnalyze = async () => {
+    if (canUse === false) {
+      setError('Daily limit reached. Please upgrade to continue.')
+      return
+    }
     if (!input.trim()) return
     setError(null)
     setResult({
@@ -158,7 +164,7 @@ export function CompetitorAnalysisTool() {
 
           <Button
             onClick={handleAnalyze}
-            disabled={isStreaming || !input.trim()}
+            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
             {isStreaming ? (
@@ -169,10 +175,13 @@ export function CompetitorAnalysisTool() {
             ) : (
               <>
                 <Brain className="w-5 h-5 mr-3" />
-                Generate Analysis
+                {canUse === false ? 'Limit Reached' : 'Generate Analysis'}
               </>
             )}
           </Button>
+          {canUse === false && (
+            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+          )}
           {isStreaming && (
             <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
           )}
@@ -247,25 +256,30 @@ export function CompetitorAnalysisTool() {
 
             <TabsContent value="competitors" className="mt-6">
               <div className="grid gap-4">
+                {result.competitors.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Structured competitor data will appear here when available.</p>
+                )}
                 {result.competitors.map((competitor, index) => (
-                  <Card key={index} className="p-6">
-                    <h4 className="text-lg font-semibold mb-2">{competitor.name}</h4>
-                    <p className="text-muted-foreground mb-4">{competitor.description}</p>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card key={index} className="p-6 space-y-4">
+                    <div>
+                      <h4 className="text-lg font-semibold mb-2">{competitor.name}</h4>
+                      {competitor.description && <p className="text-muted-foreground mb-2">{competitor.description}</p>}
+                      {competitor.pricing && <p className="text-xs text-muted-foreground">Pricing: {competitor.pricing}</p>}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <h5 className="font-medium mb-2">Strengths</h5>
                         <ul className="list-disc list-inside space-y-1">
-                          {competitor.strengths.map((strength, i) => (
-                            <li key={i} className="text-sm text-muted-foreground">{strength}</li>
+                          {competitor.strengths.map((s, i) => (
+                            <li key={i} className="text-sm text-muted-foreground">{s}</li>
                           ))}
                         </ul>
                       </div>
                       <div>
                         <h5 className="font-medium mb-2">Weaknesses</h5>
                         <ul className="list-disc list-inside space-y-1">
-                          {competitor.weaknesses.map((weakness, i) => (
-                            <li key={i} className="text-sm text-muted-foreground">{weakness}</li>
+                          {competitor.weaknesses.map((w, i) => (
+                            <li key={i} className="text-sm text-muted-foreground">{w}</li>
                           ))}
                         </ul>
                       </div>
@@ -276,6 +290,9 @@ export function CompetitorAnalysisTool() {
             </TabsContent>
 
             <TabsContent value="recommendations" className="mt-6">
+              {canUse === false && (
+                <div className="text-xs text-center text-red-500 font-medium mb-2">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+              )}
               <Card className="p-6">
                 <h4 className="text-lg font-semibold mb-4">Strategic Recommendations</h4>
                 <ul className="space-y-4">
@@ -320,12 +337,12 @@ export function CompetitorAnalysisTool() {
       />
 
       {/* Error Message */}
-  {(error || streamError) && (
+      {(error || streamError) && (
         <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-start space-x-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-medium">Analysis Failed</p>
-    <p>{error || streamError}</p>
+            <p>{error || streamError}</p>
           </div>
         </div>
       )}

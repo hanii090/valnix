@@ -51,7 +51,7 @@ async function handleGenerate(request: NextRequest) {
   }
 
   // Check usage limits
-  const { canUse } = await checkUsageLimit(user.id)
+  const { canUse, remainingUses, dailyLimit, planName } = await checkUsageLimit(user.id)
   if (!canUse) {
     throw new RateLimitError(
       'Usage limit exceeded. Please upgrade your plan to continue.',
@@ -179,7 +179,9 @@ async function handleGenerate(request: NextRequest) {
       title: `${toolName.replace('-', ' ')} Analysis`,
       analysisId,
       quality,
-      wordCount: responseContent.split(' ').length
+      wordCount: responseContent.split(' ').length,
+      remainingUses: dailyLimit === Infinity ? Infinity : Math.max(0, remainingUses - 1),
+      planName
     }
   })
 }

@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { checkUsageLimit, incrementUsage } from '@/lib/usage'
+import { checkUsageLimit, incrementUsage, checkToolAccess } from '@/lib/usage'
+import { type ToolId } from '@/lib/constants'
 import { supabase } from '@/lib/supabase'
 import { AI_TOOLS } from '@/lib/openrouter'
 
@@ -20,15 +21,43 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check usage limits
-    const { canUse, remainingUses } = await checkUsageLimit(user.id)
+    // Check tool access (was missing here, allowed bypass before)
+    try {
+      const access = await checkToolAccess(user.id, toolName as ToolId)
+      if (!access.canAccess) {
+        return new Response(
+          JSON.stringify({ 
+            error: 'This tool is not available on your current plan. Please upgrade to access it.'
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+    } catch {
+      return new Response(
+        JSON.stringify({ error: 'Failed to verify tool access.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
+
+    // Check usage limits (before starting upstream call) and EARLY CONSUME one generation to prevent abort exploit
+  const { canUse, remainingUses, dailyLimit, planName } = await checkUsageLimit(user.id)
     if (!canUse) {
       return new Response(
         JSON.stringify({ 
           error: 'Usage limit exceeded. Please upgrade your plan to continue.',
-          remaining: remainingUses 
+          remaining: 0
         }),
         { status: 429, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
+    // Pre-increment usage so user cannot cancel stream before persistence to bypass limits
+    try {
+      await incrementUsage(user.id)
+    } catch (err) {
+      console.error('Early usage increment failed', err)
+      return new Response(
+        JSON.stringify({ error: 'Failed to record usage. Please try again.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
       )
     }
 
@@ -50,11 +79,19 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder()
-        const write = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n'))
+  const write = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n'))
         let fullContent = ''
 
-        // initial progress
-        write({ type: 'progress', stage: 'analyzing', message: 'Analyzing your input...' })
+        // initial progress (include updated remaining uses after early increment)
+        const remainingAfter = dailyLimit === Infinity ? Infinity : Math.max(0, (remainingUses - 1))
+        write({ 
+          type: 'progress', 
+          stage: 'analyzing', 
+          message: 'Analyzing your input...',
+          remaining: remainingAfter,
+          planName,
+          dailyLimit
+        })
 
         try {
           const tool = AI_TOOLS[toolName]
@@ -155,7 +192,8 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          await incrementUsage(user.id)
+          // Increment already performed early; no-op here (left for clarity)
+          // No additional increment needed; already consumed one at start.
 
           await supabase
             .from('analytics_events')
@@ -195,11 +233,15 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    const remainingHeader = dailyLimit === Infinity ? '-1' : String(Math.max(0, remainingUses - 1))
     return new Response(stream, {
       headers: {
         'Content-Type': 'application/x-ndjson; charset=utf-8',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
+        'X-RateLimit-Limit': dailyLimit === Infinity ? '-1' : String(dailyLimit),
+        'X-RateLimit-Remaining': remainingHeader,
+        'X-Plan-Name': planName
       }
     })
 

@@ -7,8 +7,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PRICING_PLANS } from '@/lib/plans'
 import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
-// Removed experimental CheckoutButton (was causing runtime issues). Use link-based upgrade for now.
-import Link from 'next/link'
+import { ClerkUpgradeButton } from '@/components/pricing/ClerkUpgradeButton'
+
 
 type Currency = 'USD' | 'EUR' | 'GBP'
 
@@ -28,6 +28,7 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
   })
   const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(PRICING_PLANS)
   const [pricingLoading, setPricingLoading] = useState(false)
+  // Toast no longer needed directly here after ClerkUpgradeButton introduction
 
   // Persist currency selection
   useEffect(() => {
@@ -109,12 +110,6 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'pro' || key === 'plus'
-          type PaidPlan = typeof PRICING_PLANS.pro | typeof PRICING_PLANS.plus
-          const hasClerkId = (p: typeof plan): p is PaidPlan => {
-            if (!('clerkPlanId' in (p as object))) return false
-            const val = (p as Record<string, unknown>)['clerkPlanId']
-            return typeof val === 'string' && val.length > 0
-          }
           const price = isPaid
             ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'pro' | 'plus'].price)
             : (plans || PRICING_PLANS).free.price
@@ -180,9 +175,17 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
                   <Button className="w-full" variant="outline">Get Started</Button>
                 )}
                 {!isCurrentPlan && isPaid && (
-                  <Button asChild className="w-full" variant={key === 'plus' ? 'default' : 'outline'}>
-                    <Link href={`/pricing?upgrade=1&plan=${key}`}>Upgrade</Link>
-                  </Button>
+                  // Hide upgrade if clerkPlanId missing (plan misconfiguration)
+                  (plan as { clerkPlanId?: string }).clerkPlanId ? (
+                    <ClerkUpgradeButton
+                      clerkPlanId={(plan as { clerkPlanId?: string }).clerkPlanId}
+                      targetLabel="Upgrade"
+                      variant={key === 'plus' ? 'default' : 'outline'}
+                      className="w-full"
+                    />
+                  ) : (
+                    <Button className="w-full" variant="outline" disabled title="Plan not configured">Unavailable</Button>
+                  )
                 )}
 
                 {isCurrentPlan && currentPlan !== 'free' && (

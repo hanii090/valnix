@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { FC } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
+import { useUsageLimits } from '@/hooks/useUsageLimits'
 import {
   Brain,
   Loader2,
@@ -75,6 +76,7 @@ export const BusinessPlanTool: FC = () => {
   const [copied, setCopied] = useState(false)
   const [wrap, setWrap] = useState(true)
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
+  const { canUse, loading: usageLoading, planName } = useUsageLimits()
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
   const { save, getById } = useToolHistory('business-plan')
@@ -120,6 +122,10 @@ export const BusinessPlanTool: FC = () => {
   }
 
   const handleGenerate = async () => {
+    if (canUse === false) {
+      setError('Daily limit reached. Please upgrade to continue.')
+      return
+    }
     if (!input.trim()) return
     setError(null)
 
@@ -261,7 +267,7 @@ export const BusinessPlanTool: FC = () => {
 
           <Button
             onClick={handleGenerate}
-            disabled={isStreaming || !input.trim()}
+            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
             {isStreaming ? (
@@ -272,10 +278,13 @@ export const BusinessPlanTool: FC = () => {
             ) : (
               <>
                 <Brain className="w-5 h-5 mr-3" />
-                Generate Business Plan
+                {canUse === false ? 'Limit Reached' : 'Generate Business Plan'}
               </>
             )}
           </Button>
+          {canUse === false && (
+            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+          )}
           {isStreaming && (
             <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
           )}

@@ -17,7 +17,7 @@ NEXT_PUBLIC_CLERK_PRO_PLAN_ID=cplan_31GLXbhXTJol5E5UJ9wqf6qF2Ql
 NEXT_PUBLIC_CLERK_PLUS_PLAN_ID=cplan_31GMab3kADXPRNMbUQxlSe4SSKU
 ```
 
-(Other env vars: Supabase, Stripe, OpenRouter etc – see `src/lib/env.ts`).
+(Other env vars: Supabase, OpenRouter etc – see `src/lib/env.ts`).
 
 ## 2. Create Plans in Clerk Dashboard
 1. Go to Clerk Dashboard → Billing (or Beta Billing section).

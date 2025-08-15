@@ -55,7 +55,7 @@ src/
 │   │   └── prompts/    # AI prompt templates
 │   ├── analytics/       # Analytics services
 │   ├── auth/           # Auth services
-│   ├── billing/        # Billing/Stripe services
+│   ├── billing/        # Billing (Clerk Billing integration)
 │   └── storage/        # Storage services
 │
 ├── hooks/              # Custom React hooks

@@ -89,7 +89,7 @@ export default function PrivacyPage() {
                     <h3 className="text-lg font-semibold text-foreground mb-2">Payment Information</h3>
                     <p className="text-muted-foreground">
                       For paid subscriptions, we collect billing information through our payment 
-                      processor (Stripe). We do not store your payment card details on our servers.
+                      processor. We do not store your payment card details on our servers.
                     </p>
                   </div>
                 </div>

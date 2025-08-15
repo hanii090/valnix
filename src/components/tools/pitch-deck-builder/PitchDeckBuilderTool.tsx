@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
+import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -33,6 +34,7 @@ import { RecentPanel } from '@/components/tools/RecentPanel'
 export function PitchDeckBuilderTool() {
   const [input, setInput] = useState('')
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
+  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
   const [result, setResult] = useState<{ markdown: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -55,6 +57,10 @@ export function PitchDeckBuilderTool() {
   }, [search, getById])
 
   const handleBuild = async () => {
+    if (canUse === false) {
+      setError('Daily limit reached. Please upgrade to continue.')
+      return
+    }
     if (!input.trim()) return
     setError(null)
     setResult({ markdown: '' })
@@ -128,7 +134,7 @@ export function PitchDeckBuilderTool() {
           />
           <Button
             onClick={handleBuild}
-            disabled={isStreaming || !input.trim()}
+            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
             {isStreaming ? (
@@ -139,10 +145,13 @@ export function PitchDeckBuilderTool() {
             ) : (
               <>
                 <Brain className="w-5 h-5 mr-3" />
-                Build Deck
+                {canUse === false ? 'Limit Reached' : 'Build Deck'}
               </>
             )}
           </Button>
+          {canUse === false && (
+            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+          )}
           {isStreaming && (
             <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
           )}

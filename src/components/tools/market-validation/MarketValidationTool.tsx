@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
+import { useUsageLimitsContext } from '@/components/providers/UsageLimitsProvider'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -68,6 +69,7 @@ export function MarketValidationTool() {
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
     const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
+  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
   const [copied, setCopied] = useState(false)
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
@@ -102,6 +104,10 @@ export function MarketValidationTool() {
   }
 
   const handleValidate = async () => {
+    if (canUse === false) {
+      setError('Daily limit reached. Please upgrade to continue.')
+      return
+    }
     if (!input.trim()) return
     setError(null)
 
@@ -204,7 +210,7 @@ export function MarketValidationTool() {
 
           <Button
             onClick={handleValidate}
-            disabled={isStreaming || !input.trim()}
+            disabled={isStreaming || !input.trim() || canUse === false || usageLoading}
             className="w-full h-12 text-base font-medium bg-gradient-to-r from-brand to-brand-light hover:from-brand-light hover:to-brand transition-all duration-300"
           >
             {isStreaming ? (
@@ -215,10 +221,13 @@ export function MarketValidationTool() {
             ) : (
               <>
                 <Brain className="w-5 h-5 mr-3" />
-                Validate Market
+                {canUse === false ? 'Limit Reached' : 'Validate Market'}
               </>
             )}
           </Button>
+          {canUse === false && (
+            <div className="text-xs text-center text-red-500 font-medium">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+          )}
           {isStreaming && (
             <Button variant="ghost" onClick={cancel} className="w-full mt-2">Cancel</Button>
           )}
@@ -308,22 +317,22 @@ export function MarketValidationTool() {
 
             <TabsContent value="segments" className="mt-6">
               <div className="grid gap-4">
+                {result.analysis.targetMarket.segments.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Structured segment breakdowns will appear here when available.</p>
+                )}
                 {result.analysis.targetMarket.segments.map((segment, index) => (
-                  <Card key={index} className="p-6">
-                    <h4 className="text-lg font-semibold mb-4">{segment.name}</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <p className="text-sm text-muted-foreground mb-2">Market Size</p>
-                        <p className="text-xl font-semibold text-green-500">{formatCurrency(segment.size)}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground mb-2">Key Characteristics</p>
-                        <ul className="list-disc list-inside space-y-1">
-                          {segment.characteristics.map((char, i) => (
-                            <li key={i} className="text-sm">{char}</li>
-                          ))}
-                        </ul>
-                      </div>
+                  <Card key={index} className="p-6 space-y-4">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <h4 className="text-lg font-semibold">{segment.name}</h4>
+                      <div className="text-sm text-muted-foreground">Size: <span className="font-medium text-green-500">{formatCurrency(segment.size)}</span></div>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-2">Key Characteristics</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        {segment.characteristics.map((char, i) => (
+                          <li key={i} className="text-sm text-muted-foreground">{char}</li>
+                        ))}
+                      </ul>
                     </div>
                   </Card>
                 ))}
@@ -331,19 +340,28 @@ export function MarketValidationTool() {
             </TabsContent>
 
             <TabsContent value="problems" className="mt-6">
+              {canUse === false && (
+                <div className="text-xs text-center text-red-500 font-medium mb-2">Daily limit reached on {planName}. <a href="/pricing" className="underline">Upgrade</a></div>
+              )}
               <div className="grid gap-4">
+                {result.analysis.problemValidation.problems.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Detailed problem validation items will appear here when available.</p>
+                )}
                 {result.analysis.problemValidation.problems.map((problem, index) => (
-                  <Card key={index} className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <h4 className="text-lg font-semibold">{problem.description}</h4>
+                  <Card key={index} className="p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h4 className="text-base font-semibold mb-1">Problem #{index + 1}</h4>
+                        <p className="text-sm text-muted-foreground">{problem.description}</p>
+                      </div>
                       <Badge variant={
                         problem.severity === 'high' ? 'destructive' :
-                        problem.severity === 'medium' ? 'default' :
-                        'secondary'
-                      }>
+                        problem.severity === 'medium' ? 'default' : 'secondary'
+                      } className="capitalize">
                         {problem.severity} severity
                       </Badge>
                     </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <p className="text-sm font-medium mb-2">Frequency</p>
                         <p className="text-sm text-muted-foreground">{problem.frequency}</p>
@@ -355,7 +373,8 @@ export function MarketValidationTool() {
                             <li key={i} className="text-sm text-muted-foreground">{solution}</li>
                           ))}
                         </ul>
-                          </div>
+                      </div>
+                    </div>
                   </Card>
                 ))}
               </div>

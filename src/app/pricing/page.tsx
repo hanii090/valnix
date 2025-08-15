@@ -3,6 +3,7 @@ import { currentUser } from '@clerk/nextjs/server'
 import { SignedOut, SignInButton } from '@clerk/nextjs'
 import { PricingCards } from '@/components/pricing/PricingCards'
 import { PricingUpgradeBanner } from '@/components/pricing/PricingUpgradeBanner'
+import { PricingStatusToaster } from '@/components/pricing/PricingStatusToaster'
 import { supabase } from '@/lib/supabase'
 
 export default async function PricingPage() {
@@ -33,6 +34,7 @@ export default async function PricingPage() {
   <main className="min-h-screen bg-background">
         <div className="container mx-auto px-4 lg:px-8 py-12">
           <PricingUpgradeBanner />
+          <PricingStatusToaster />
           {/* Header */}
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold text-foreground mb-4">
@@ -102,8 +104,7 @@ export default async function PricingPage() {
                   What payment methods do you accept?
                 </h3>
                 <p className="text-muted-foreground">
-                  We accept all major credit cards (Visa, Mastercard, American Express) through Stripe. 
-                  Annual plans can also be paid via bank transfer for enterprise customers.
+                  We accept major payment methods securely via our billing provider. Annual plans qualify for a discount.
                 </p>
               </div>
 

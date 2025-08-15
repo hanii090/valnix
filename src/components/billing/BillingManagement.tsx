@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useToast } from '@/components/ui/toast'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +24,7 @@ interface BillingData {
 export function BillingManagement() {
   const [data, setData] = useState<BillingData | null>(null)
   const [loading, setLoading] = useState(true)
+  const { push } = useToast()
 
   useEffect(() => {
     fetchBillingData()
@@ -96,7 +98,11 @@ export function BillingManagement() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.location.href = '/pricing?manage=1'}
+                onClick={() => {
+                  // For Clerk Billing open user profile or dedicated billing path
+                  push({ title: 'Opening billing', description: 'Loading Clerk billing portal…' })
+                  window.location.href = '/account' // assumes account page exposes Clerk portal
+                }}
               >
                 Manage Billing
               </Button>
