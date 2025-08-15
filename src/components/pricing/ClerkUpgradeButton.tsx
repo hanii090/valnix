@@ -45,10 +45,7 @@ export function ClerkUpgradeButton({
         setLoading(true)
         try {
           push({ title: 'Opening billing', description: 'Loading your billing portal…', variant: 'success' })
-          openUserProfile({
-            // @ts-ignore experimental or future API shape
-            initialScreen: 'billing',
-          })
+          openUserProfile()  // Remove problematic options
           if (clerkPlanId) {
             try { localStorage.setItem('desired_clerk_plan', clerkPlanId) } catch {}
           }

@@ -9,6 +9,7 @@ import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { isAdminClient } from '@/lib/admin-client';
 import { useEffect, useState } from 'react';
+import { PlanBadge } from '@/components/pricing/PlanBadge';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
@@ -114,17 +115,21 @@ export function Navbar() {
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center space-x-4">
             {isSignedIn ? (
-              <div className="relative">
-                <button 
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
-                  <User className="w-4 h-4" />
-                  <span className="max-w-32 truncate">
-                    {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User'}
-                  </span>
-                  <ChevronDown className="w-3 h-3" />
-                </button>
+              <>
+                {/* Plan Badge */}
+                <PlanBadge />
+                
+                <div className="relative">
+                  <button 
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <User className="w-4 h-4" />
+                    <span className="max-w-32 truncate">
+                      {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 'User'}
+                    </span>
+                    <ChevronDown className="w-3 h-3" />
+                  </button>
                 
                 {showUserMenu && (
                   <>
@@ -169,7 +174,8 @@ export function Navbar() {
                     </div>
                   </>
                 )}
-              </div>
+                </div>
+              </>
             ) : (
               <>
                 <Button variant="ghost" asChild>

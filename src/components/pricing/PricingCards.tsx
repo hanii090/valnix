@@ -14,9 +14,11 @@ type Currency = 'USD' | 'EUR' | 'GBP'
 
 interface PricingCardsProps {
   currentPlan?: string
+  highlightPlan?: string
+  isUpgradeFlow?: boolean
 }
 
-export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
+export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlow = false }: PricingCardsProps) {
   const [interval, setInterval] = useState<'month' | 'year'>('month')
   const [error, setError] = useState<string | null>(null)
   const [currency, setCurrency] = useState<Currency>(() => {
@@ -110,6 +112,9 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
         {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'pro' || key === 'plus'
+          const isHighlighted = highlightPlan === key || (!highlightPlan && key === 'pro')
+          const isRecommended = isUpgradeFlow ? isHighlighted : key === 'pro'
+          
           const price = isPaid
             ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'pro' | 'plus'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'pro' | 'plus'].price)
             : (plans || PRICING_PLANS).free.price
@@ -121,12 +126,18 @@ export function PricingCards({ currentPlan = 'free' }: PricingCardsProps) {
           return (
             <Card 
               key={key} 
-              className={`p-6 relative transition-transform hover:-translate-y-0.5 ${key === 'pro' ? 'ring-2 ring-[color:var(--color-brand)]/60' : ''} ${isCurrentPlan ? 'bg-[color:var(--color-brand)]/5 border-[color:var(--color-brand)]/30' : ''}`}
+              className={`p-6 relative transition-all hover:-translate-y-0.5 duration-200 ${
+                isRecommended ? 'ring-2 ring-[color:var(--color-brand)]/60 scale-105' : ''
+              } ${
+                isCurrentPlan ? 'bg-[color:var(--color-brand)]/10 border-[color:var(--color-brand)]/40' : ''
+              } ${
+                isHighlighted && !isCurrentPlan ? 'border-[color:var(--color-brand)]/50 bg-[color:var(--color-brand)]/5' : ''
+              }`}
             >
-              {key === 'pro' && (
+              {isRecommended && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <span className="bg-[color:var(--color-brand)] text-black px-3 py-1 rounded-full text-xs font-medium">
-                    Most Popular
+                    {isUpgradeFlow && highlightPlan === key ? 'Recommended' : 'Most Popular'}
                   </span>
                 </div>
               )}

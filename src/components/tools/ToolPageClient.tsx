@@ -5,18 +5,20 @@ import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { AlertCircle } from 'lucide-react'
+import { PlanGateGuard } from '@/components/pricing/PlanGateGuard'
+import { UsageLimitWarning } from '@/components/pricing/UsageLimitWarning'
+import { ToolId } from '@/lib/constants'
 import React from 'react'
 
 import { CompetitorAnalysisTool } from '@/components/tools/competitor-analysis/CompetitorAnalysisTool'
 import { MarketValidationTool } from '@/components/tools/market-validation/MarketValidationTool'
-import { BusinessPlanTool } from '@/components/tools/business-plan/BusinessPlanTool'
 import { IdeaRefinerTool } from '@/components/tools/idea-refiner/IdeaRefinerTool'
 import { PitchGeneratorTool } from '@/components/tools/pitch-generator/PitchGeneratorTool'
 import { PitchDeckBuilderTool } from '@/components/tools/pitch-deck-builder/PitchDeckBuilderTool'
 import { PlanComparatorTool } from '@/components/tools/plan-comparator/PlanComparatorTool'
 
 type Props = {
-  toolName: string
+  toolName: ToolId
 }
 
 export function ToolPageClient({ toolName }: Props) {
@@ -34,8 +36,6 @@ export function ToolPageClient({ toolName }: Props) {
         return <CompetitorAnalysisTool />
       case 'market-validation':
         return <MarketValidationTool />
-      case 'business-plan':
-        return <BusinessPlanTool />
       case 'idea-refiner':
         return <IdeaRefinerTool />
       case 'pitch-generator':
@@ -62,21 +62,29 @@ export function ToolPageClient({ toolName }: Props) {
 
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
-  <Suspense fallback={
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-2xl space-y-3">
-        <div className="h-28 rounded-2xl bg-muted/10 animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
-          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
-          <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
-        </div>
-        <div className="h-40 rounded-2xl bg-muted/10 animate-pulse" />
+      {/* Usage Warning */}
+      <div className="mb-6">
+        <UsageLimitWarning toolId={toolName} />
       </div>
-    </div>
-  }>
-        {content}
-      </Suspense>
+
+      {/* Plan Gating */}
+      <PlanGateGuard toolId={toolName}>
+        <Suspense fallback={
+          <div className="min-h-[60vh] flex items-center justify-center px-4">
+            <div className="w-full max-w-2xl space-y-3">
+              <div className="h-28 rounded-2xl bg-muted/10 animate-pulse" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+                <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+                <div className="h-24 rounded-2xl bg-muted/10 animate-pulse" />
+              </div>
+              <div className="h-40 rounded-2xl bg-muted/10 animate-pulse" />
+            </div>
+          </div>
+        }>
+          {content}
+        </Suspense>
+      </PlanGateGuard>
     </div>
   )
 }

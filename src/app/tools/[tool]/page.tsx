@@ -14,8 +14,7 @@ const validTools = [
   'pitch-generator',
   'pitch-deck-builder',
   'market-validation',
-  'plan-comparator',
-  'business-plan'
+  'plan-comparator'
 ]
 
 export default async function ToolPage({ params }: { params: Promise<Params> }) {
@@ -43,6 +42,9 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
     console.error(`Tool not found: ${tool}`)
     notFound()
   }
+
+  // Type assert as ToolId since we've validated it exists in validTools
+  const toolId = tool as ToolId
   
   // Check if tool exists in TOOLS constant first, as it's more reliable
   const toolInfo = TOOLS.find(t => t.id === tool)
@@ -63,8 +65,8 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
   try {
     // Dynamic import of constants to avoid server/client mismatch
     const { AI_TOOLS } = await import('@/lib/openrouter')
-    if (!AI_TOOLS[tool]) {
-      console.warn(`Tool AI configuration missing: ${tool} - using fallbacks`)
+    if (!AI_TOOLS[toolId]) {
+      console.warn(`Tool AI configuration missing: ${toolId} - using fallbacks`)
     }
   } catch (error) {
     console.warn('Non-critical error checking AI tool config:', error)
@@ -72,7 +74,7 @@ export default async function ToolPage({ params }: { params: Promise<Params> }) 
 
   return (
     <main className="min-h-screen bg-background">
-      <ToolPageClient toolName={tool} />
+      <ToolPageClient toolName={toolId} />
     </main>
   )
 }

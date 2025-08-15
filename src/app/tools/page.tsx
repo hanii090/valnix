@@ -1,6 +1,3 @@
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { History } from 'lucide-react'
 import UsageHeaderClient from '../../components/tools/UsageHeaderClient'
 import ToolsGridClient from '../../components/tools/ToolsGridClient'
 

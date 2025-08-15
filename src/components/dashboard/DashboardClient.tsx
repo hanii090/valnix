@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from 'react'
 import * as Sentry from '@sentry/nextjs'
 import { useUser } from '@clerk/nextjs'
 import { UsageTracker } from '@/components/dashboard/UsageTracker'
+import { PlanStatusCard } from '@/components/pricing/PlanStatusCard'
+import { UsageLimitWarning } from '@/components/pricing/UsageLimitWarning'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -173,6 +175,26 @@ export function DashboardClient() {
 
   return (
     <div className="container mx-auto px-4 lg:px-8 py-12">
+      {/* Header with Greeting and Plan Status */}
+      <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div>
+          <h1 className="text-4xl font-bold text-foreground mb-2">
+            {getGreeting()}, {user?.firstName || 'there'}! 👋
+          </h1>
+          <p className="text-muted-foreground text-lg">
+            What would you like to work on today?
+          </p>
+        </div>
+        
+        <div className="flex flex-col justify-center">
+          <PlanStatusCard compact={true} />
+        </div>
+      </div>
+
+      {/* Usage Warning */}
+      <div className="mb-6">
+        <UsageLimitWarning />
+      </div>
       {/* Mobile Quick Actions Drawer Trigger */}
       <div className="lg:hidden">
         <Sheet>
