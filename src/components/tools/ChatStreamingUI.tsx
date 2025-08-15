@@ -30,13 +30,12 @@ export function ChatStreamingUI({ initialPrompt = '', onSend, placeholder = 'Ask
   const [isStreaming, setIsStreaming] = useState(false)
   const [abortController, setAbortController] = useState<AbortController | null>(null)
   const streamRef = useRef<HTMLDivElement | null>(null)
+  const bottomRef = useRef<HTMLDivElement | null>(null)
 
   // Auto-scroll to bottom on new message
   useEffect(() => {
-    if (streamRef.current) {
-      streamRef.current.scrollTop = streamRef.current.scrollHeight
-    }
-  }, [messages])
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isStreaming])
 
   const startStreaming = async (prompt: string) => {
     if (!prompt.trim() || isStreaming) return
@@ -109,6 +108,7 @@ export function ChatStreamingUI({ initialPrompt = '', onSend, placeholder = 'Ask
             Start a conversation to generate tailored insights.
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
 
       <form onSubmit={handleSubmit} className="border-t p-3 space-y-3">
