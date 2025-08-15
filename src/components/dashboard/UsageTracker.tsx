@@ -1,45 +1,30 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, Zap } from 'lucide-react'
-
-interface UsageStats {
-  today: number
-  weekTotal: number
-  dailyLimit: number
-  planName: string
-  remainingToday: number
-  toolsAccess: number
-  allowedTools: string[]
-}
+import { usePlan } from '@/hooks/usePlan'
 
 interface UsageTrackerProps {
   onUpgradeClick?: () => void
 }
 
 export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
-  const [stats, setStats] = useState<UsageStats | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    fetchUsageStats()
-  }, [])
-
-  const fetchUsageStats = async () => {
-    try {
-      const response = await fetch('/api/usage?type=stats')
-      if (response.ok) {
-        const data = await response.json()
-        setStats(data.stats)
-      }
-    } catch (error) {
-      console.error('Error fetching usage stats:', error)
-    } finally {
-      setLoading(false)
+  const plan = usePlan()
+  const loading = plan.loading
+  const stats = useMemo(() => {
+    if (loading) return null
+    return {
+      today: plan.today || 0,
+      weekTotal: plan.weekTotal || 0,
+      dailyLimit: plan.dailyLimit || 0,
+      planName: plan.planName.charAt(0).toUpperCase() + plan.planName.slice(1),
+      remainingToday: plan.remaining ?? 0,
+      toolsAccess: plan.toolsAccess || (plan.allowedTools?.length ?? 0),
+      allowedTools: plan.allowedTools
     }
-  }
+  }, [loading, plan])
 
   if (loading) {
     return (

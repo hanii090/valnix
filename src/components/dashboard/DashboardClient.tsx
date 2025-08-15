@@ -23,6 +23,7 @@ import {
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import Link from 'next/link'
 import gsap from 'gsap'
+import { usePlan } from '@/hooks/usePlan'
 import { useGSAPAnimation } from '@/lib/gsap/animations'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { QuickAction } from '@/components/ui/QuickAction'
@@ -74,7 +75,6 @@ export function DashboardClient() {
   const [recentAnalyses, setRecentAnalyses] = useState<RecentAnalysis[]>([])
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [allowedTools, setAllowedTools] = useState<string[] | null>(null)
   const weeklyCount = (analyticsData?.weeklyActivity || []).reduce((sum, d) => sum + d.count, 0)
   // Local history fallback (aggregate across known tool IDs)
   const competitorHistory = useToolHistory('competitor-analysis').items
@@ -97,10 +97,10 @@ export function DashboardClient() {
   .slice(0, 5)
   .map(h => ({ id: h.id, toolName: h.tool.replace('-', ' '), createdAt: new Date(h.createdAt).toISOString(), title: h.title }))
 
+  const { loading: planLoading, isToolAllowed } = usePlan()
+
   useEffect(() => {
-    // Fetch analytics + usage (plan) data in parallel
     fetchAnalyticsData()
-    fetchPlanGating()
   }, [])
 
   const fetchAnalyticsData = async () => {
@@ -119,16 +119,7 @@ export function DashboardClient() {
     }
   }
 
-  const fetchPlanGating = async () => {
-    try {
-      const res = await fetch('/api/usage?type=stats')
-      if (!res.ok) return
-      const data = await res.json()
-  if (data?.stats) setAllowedTools(data.stats.allowedTools || [])
-    } catch (e) {
-      console.error('Failed to fetch plan gating:', e)
-    }
-  }
+  // plan gating now via context (usePlan)
 
   const handleUpgradeClick = () => {
     const redirect = '/dashboard'
@@ -284,7 +275,7 @@ export function DashboardClient() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {dashboardTools.map((tool) => {
-                const isAllowed = !allowedTools || allowedTools.includes(tool.id)
+                const isAllowed = isToolAllowed(tool.id)
                 return (
                   <Card
                     key={tool.id}
@@ -294,6 +285,13 @@ export function DashboardClient() {
                       <div className="absolute top-4 right-4">
             <Badge variant="default" className="bg-gradient-to-r from-brand to-brand-light text-background shadow-md">
                           Popular
+                        </Badge>
+                      </div>
+                    )}
+                    {!isAllowed && !planLoading && (
+                      <div className="absolute top-4 left-4 z-20">
+                        <Badge variant="secondary" className="bg-white/10 backdrop-blur border border-white/20 text-xs flex items-center gap-1">
+                          <Lock className="w-3 h-3" /> Locked
                         </Badge>
                       </div>
                     )}

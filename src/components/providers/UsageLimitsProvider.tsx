@@ -3,13 +3,22 @@ import React, { createContext, useContext, useEffect, useState, ReactNode, useCa
 import { useToast } from '@/components/ui/toast'
 
 interface UsageData {
+  // Core gating
   canUse: boolean | null
   remainingUses: number | null
   dailyLimit: number | null
   planName: string | null
+  // Extended stats
+  today: number | null
+  weekTotal: number | null
+  allowedTools: string[] | null
+  toolsAccess: number | null
+  // Status
   loading: boolean
   error: string | null
+  // Actions
   refresh: () => Promise<void>
+  // Telemetry
   previousRemaining?: number | null
   lastDelta?: number | null
 }
@@ -22,6 +31,10 @@ export function UsageLimitsProvider({ children }: { children: ReactNode }) {
     remainingUses: null,
     dailyLimit: null,
     planName: null,
+    today: null,
+    weekTotal: null,
+    allowedTools: null,
+    toolsAccess: null,
     loading: true,
     error: null,
   })
@@ -32,26 +45,36 @@ export function UsageLimitsProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     setState(s => ({ ...s, loading: true }))
     try {
-      const res = await fetch('/api/usage/check', { cache: 'no-store' })
+      // Use stats endpoint for richer unified payload
+      const res = await fetch('/api/usage?type=stats', { cache: 'no-store' })
       if (!res.ok) throw new Error(String(res.status))
       const json = await res.json()
-      const d = json.data || json
-      const newRemaining = d.remainingUses as number | null
+      const stats = json.stats || json.data || {}
+      const newRemaining = (stats.remainingToday ?? stats.remainingUses) as number | null
       const prevRemaining = prevRemainingRef.current
       if (typeof prevRemaining === 'number' && typeof newRemaining === 'number' && newRemaining < prevRemaining) {
         lastDeltaRef.current = newRemaining - prevRemaining
         push({
           title: 'Usage Updated',
-          description: `${newRemaining} / ${d.dailyLimit === Infinity ? '∞' : d.dailyLimit} generations remaining today`,
+          description: `${newRemaining} / ${stats.dailyLimit === Infinity ? '∞' : stats.dailyLimit} generations remaining today`,
           variant: newRemaining === 0 ? 'error' : 'default'
         })
       }
       prevRemainingRef.current = newRemaining
+      // Derive fallback values for backward compat
+      const dailyLimit = stats.dailyLimit ?? stats.daily_limit ?? null
+      const planName = stats.planName || stats.plan_name || null
+      const remaining = newRemaining
+      const canUse = remaining == null || dailyLimit == null ? null : (dailyLimit === Infinity || remaining > 0)
       setState({
-        canUse: d.canUse,
-        remainingUses: d.remainingUses,
-        dailyLimit: d.dailyLimit,
-        planName: d.planName,
+        canUse,
+        remainingUses: remaining,
+        dailyLimit,
+        planName,
+        today: stats.today ?? null,
+        weekTotal: stats.weekTotal ?? null,
+        allowedTools: stats.allowedTools ?? null,
+        toolsAccess: stats.toolsAccess ?? null,
         loading: false,
         error: null,
       })
