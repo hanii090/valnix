@@ -6,12 +6,8 @@ const isPublicRoute = createRouteMatcher([
   '/pricing',
   '/plan-gallery',
   '/plans(.*)',
-  '/auth(.*)',
-  // Clerk OAuth/SSO callbacks and internal catch-alls
-  '/auth/sign-in/sso-callback(.*)',
-  '/auth/sign-up/sso-callback(.*)',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
+  '/auth(.*)',         // canonical auth namespace (sign-in, sign-up, callbacks)
+  // Legacy fallback: remove /sign-in & /sign-up duplicates (now redirected under /auth/*)
   '/api/auth(.*)',
   // Marketing/content
   '/about',
