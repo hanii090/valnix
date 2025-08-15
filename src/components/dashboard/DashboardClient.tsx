@@ -17,7 +17,8 @@ import {
   ArrowRight,
   Star,
   Zap,
-  Menu
+  Menu,
+  Lock
 } from 'lucide-react'
 import { useToolHistory } from '@/lib/hooks/useHistory'
 import Link from 'next/link'
@@ -73,6 +74,7 @@ export function DashboardClient() {
   const [recentAnalyses, setRecentAnalyses] = useState<RecentAnalysis[]>([])
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [allowedTools, setAllowedTools] = useState<string[] | null>(null)
   const weeklyCount = (analyticsData?.weeklyActivity || []).reduce((sum, d) => sum + d.count, 0)
   // Local history fallback (aggregate across known tool IDs)
   const competitorHistory = useToolHistory('competitor-analysis').items
@@ -96,8 +98,9 @@ export function DashboardClient() {
   .map(h => ({ id: h.id, toolName: h.tool.replace('-', ' '), createdAt: new Date(h.createdAt).toISOString(), title: h.title }))
 
   useEffect(() => {
-    // Fetch analytics data
+    // Fetch analytics + usage (plan) data in parallel
     fetchAnalyticsData()
+    fetchPlanGating()
   }, [])
 
   const fetchAnalyticsData = async () => {
@@ -113,6 +116,17 @@ export function DashboardClient() {
       setAnalyticsData(null)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const fetchPlanGating = async () => {
+    try {
+      const res = await fetch('/api/usage?type=stats')
+      if (!res.ok) return
+      const data = await res.json()
+  if (data?.stats) setAllowedTools(data.stats.allowedTools || [])
+    } catch (e) {
+      console.error('Failed to fetch plan gating:', e)
     }
   }
 
@@ -270,16 +284,29 @@ export function DashboardClient() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {dashboardTools.map((tool) => {
+                const isAllowed = !allowedTools || allowedTools.includes(tool.id)
                 return (
-                  <Card 
-                    key={tool.id} 
-          className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/5 before:pointer-events-none"
+                  <Card
+                    key={tool.id}
+                    className={`group relative overflow-hidden hover:shadow-xl transition-all duration-300 border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/5 before:pointer-events-none ${!isAllowed ? 'opacity-60' : ''}`}
                   >
                     {tool.popular && (
                       <div className="absolute top-4 right-4">
             <Badge variant="default" className="bg-gradient-to-r from-brand to-brand-light text-background shadow-md">
                           Popular
                         </Badge>
+                      </div>
+                    )}
+                    {!isAllowed && (
+                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center backdrop-blur-[2px] bg-background/70 p-4 text-center">
+                        <Lock className="w-6 h-6 text-brand mb-2" />
+                        <p className="text-sm font-medium mb-3">Upgrade to access this tool</p>
+                        <Button size="sm" onClick={() => {
+                          const redirect = `/tools/${tool.id}`
+                          window.location.href = `/pricing?upgrade=1&redirect_url=${encodeURIComponent(redirect)}`
+                        }} className="bg-gradient-to-r from-brand to-brand-light text-background hover:from-brand-light hover:to-brand">
+                          Upgrade
+                        </Button>
                       </div>
                     )}
                     
@@ -295,15 +322,24 @@ export function DashboardClient() {
                           <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
                             {tool.description}
                           </p>
-                          <Link href={tool.href}>
-                            <Button 
-                              size="sm" 
-                className="group-hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-brand to-brand-light text-background hover:from-brand-light hover:to-brand focus:ring-brand/40"
-                            >
-                              Start Analysis
-                              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                            </Button>
-                          </Link>
+                          {isAllowed ? (
+                            <Link href={tool.href}>
+                              <Button
+                                size="sm"
+                                className="group-hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-brand to-brand-light text-background hover:from-brand-light hover:to-brand focus:ring-brand/40"
+                              >
+                                Start Analysis
+                                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                              </Button>
+                            </Link>
+                          ) : (
+                            <Button
+                              disabled
+                              size="sm"
+                              variant="outline"
+                              className="border-dashed"
+                            >Locked</Button>
+                          )}
                         </div>
                       </div>
                     </div>

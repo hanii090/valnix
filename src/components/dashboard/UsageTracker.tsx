@@ -59,6 +59,7 @@ export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
 
   const isNearLimit = stats.remainingToday <= 2 && stats.dailyLimit !== Infinity
   const isAtLimit = stats.remainingToday === 0 && stats.dailyLimit !== Infinity
+  const isUpgradable = stats.planName.toLowerCase() !== 'plus'
 
   const percent = stats.dailyLimit === Infinity ? 0 : Math.min((stats.today / stats.dailyLimit) * 100, 100)
   return (
@@ -116,7 +117,7 @@ export function UsageTracker({ onUpgradeClick }: UsageTrackerProps) {
         {isNearLimit && !isAtLimit && (
           <div className="flex items-center gap-2 text-xs text-yellow-500 bg-yellow-500/10 border border-yellow-500/30 px-2 py-1 rounded-md"><AlertTriangle className="w-3 h-3" /> Near daily limit</div>
         )}
-        {isAtLimit && onUpgradeClick && (
+  {isAtLimit && isUpgradable && onUpgradeClick && (
           <Button onClick={onUpgradeClick} size="sm" className="w-full mt-1 flex items-center gap-1" variant="default">
             <Zap className="w-3 h-3" /> Upgrade Plan
           </Button>
