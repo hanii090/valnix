@@ -60,7 +60,7 @@ export function AccountClient() {
 
   return (
     <div className="space-y-6">
-      <Card className="p-6">
+  <Card className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-lg font-semibold mb-1">Profile</h3>
@@ -85,7 +85,7 @@ export function AccountClient() {
         </div>
       </Card>
 
-      <Card className="p-6">
+  <Card className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
         <h3 className="text-lg font-semibold mb-2">Security</h3>
         <p className="text-sm text-muted-foreground mb-4">Manage password and active sessions</p>
         <div className="flex flex-wrap gap-3">
@@ -96,7 +96,7 @@ export function AccountClient() {
         </div>
       </Card>
 
-      <Card className="p-6">
+  <Card className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
         <div className="flex items-start justify-between mb-2">
           <h3 className="text-lg font-semibold">Published Plans</h3>
           <Badge variant="secondary">Public</Badge>

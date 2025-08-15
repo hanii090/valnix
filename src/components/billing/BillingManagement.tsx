@@ -46,12 +46,12 @@ export function BillingManagement() {
     return (
       <div className="space-y-6">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="p-6">
+          <Card key={i} className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
             <div className="animate-pulse">
-              <div className="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
+              <div className="h-4 bg-muted/40 rounded w-1/4 mb-4"></div>
               <div className="space-y-2">
-                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                <div className="h-3 bg-muted/30 rounded w-3/4"></div>
+                <div className="h-3 bg-muted/30 rounded w-1/2"></div>
               </div>
             </div>
           </Card>
@@ -70,7 +70,7 @@ export function BillingManagement() {
   return (
     <div className="space-y-6">
       {/* Current Plan */}
-      <Card className="p-6">
+  <Card className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
         <div className="flex justify-between items-start">
           <div>
             <h3 className="text-lg font-semibold mb-2">Current Plan</h3>
@@ -115,37 +115,37 @@ export function BillingManagement() {
       </Card>
 
       {/* Usage Stats */}
-      <Card className="p-6">
+  <Card className="p-6 border-white/10 bg-white/5 backdrop-blur-lg">
         <h3 className="text-lg font-semibold mb-4">Usage Statistics</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="text-center p-4 bg-gray-50 rounded-lg">
-            <div className="text-2xl font-bold text-blue-600">{stats.today}</div>
-            <div className="text-sm text-gray-600">Today</div>
+          <div className="text-center p-4 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
+            <div className="text-2xl font-bold text-blue-400">{stats.today}</div>
+            <div className="text-sm text-muted-foreground">Today</div>
           </div>
           
-          <div className="text-center p-4 bg-gray-50 rounded-lg">
-            <div className="text-2xl font-bold text-green-600">{stats.weekTotal}</div>
-            <div className="text-sm text-gray-600">This Week</div>
+          <div className="text-center p-4 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
+            <div className="text-2xl font-bold text-green-400">{stats.weekTotal}</div>
+            <div className="text-sm text-muted-foreground">This Week</div>
           </div>
           
-          <div className="text-center p-4 bg-gray-50 rounded-lg">
-            <div className="text-2xl font-bold text-purple-600">
+          <div className="text-center p-4 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
+            <div className="text-2xl font-bold text-purple-400">
               {stats.dailyLimit === Infinity ? '∞' : stats.remainingToday}
             </div>
-            <div className="text-sm text-gray-600">Remaining Today</div>
+            <div className="text-sm text-muted-foreground">Remaining Today</div>
           </div>
         </div>
 
         {stats.dailyLimit !== Infinity && (
           <div className="mt-4">
-            <div className="flex justify-between text-sm text-gray-600 mb-1">
+      <div className="flex justify-between text-sm text-muted-foreground mb-1">
               <span>Daily Usage</span>
               <span>{stats.today} / {stats.dailyLimit}</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+      <div className="w-full bg-muted/30 rounded-full h-2">
               <div
-                className="bg-blue-500 h-2 rounded-full transition-all"
+        className="bg-gradient-to-r from-brand to-brand-light h-2 rounded-full transition-all"
                 style={{
                   width: `${Math.min((stats.today / stats.dailyLimit) * 100, 100)}%`
                 }}

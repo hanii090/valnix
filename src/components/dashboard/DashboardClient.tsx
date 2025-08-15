@@ -120,7 +120,7 @@ export function DashboardClient() {
   }
 
   // Setup GSAP animations
-  const { elementRef: statsRef, staggerAnimation } = useGSAPAnimation();
+  const { staggerAnimation } = useGSAPAnimation();
   const totalAnalysesRef = useRef<HTMLParagraphElement>(null);
   const weeklyActivityRef = useRef<HTMLParagraphElement>(null);
   
@@ -203,65 +203,43 @@ export function DashboardClient() {
           </div>
         </div>
 
-        {/* Quick Stats */}
-        <div ref={statsRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {isLoading && (
-            <>
-              {[0,1,2].map(i => (
-                <Card key={i} className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg overflow-hidden animate-pulse">
-                  <div className="flex items-center justify-between h-full">
-                    <div className="space-y-3 w-full">
-                      <div className="h-3 w-24 bg-white/10 rounded" />
-                      <div className="h-8 w-16 bg-white/10 rounded" />
-                    </div>
+        {/* Welcome helper / condensed stats */}
+        <Card className="mb-10 border-white/10 bg-white/5 backdrop-blur-lg">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <h2 className="text-lg font-semibold mb-1">Quick Overview</h2>
+              <p className="text-sm text-muted-foreground max-w-prose">Jump straight into a tool below or browse recent activity. Your usage summary is always in the sidebar.</p>
+            </div>
+            {!isLoading && analyticsData && (
+              <div className="flex gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-brand" />
+                  <span className="text-muted-foreground">Analyses:</span>
+                  <span ref={totalAnalysesRef} className="font-medium">0</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-brand" />
+                  <span className="text-muted-foreground">This week:</span>
+                  <span ref={weeklyActivityRef} className="font-medium">0</span>
+                </div>
+                {analyticsData.favoriteTool && (
+                  <div className="flex items-center gap-2">
+                    <Star className="w-4 h-4 text-brand" />
+                    <span className="text-muted-foreground">Fav:</span>
+                    <span className="font-medium">{dashboardTools.find(t => t.id === analyticsData.favoriteTool)?.name?.split(' ')[0]}</span>
                   </div>
-                </Card>
-              ))}
-            </>
-          )}
-          {!isLoading && (
-          <Card className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Analyses</p>
-                <p ref={totalAnalysesRef} className="text-3xl font-bold text-blue-700 dark:text-blue-300">
-                  0
-                </p>
+                )}
               </div>
-              <Activity className="w-8 h-8 text-blue-500" />
-            </div>
-          </Card>
-          )}
-          {!isLoading && (
-          <Card className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-green-600 dark:text-green-400">This Week</p>
-                <p ref={weeklyActivityRef} className="text-3xl font-bold text-green-700 dark:text-green-300">
-                  0
-                </p>
+            )}
+            {isLoading && (
+              <div className="flex gap-4 animate-pulse text-sm text-muted-foreground">
+                <div className="h-4 w-16 bg-muted/30 rounded" />
+                <div className="h-4 w-20 bg-muted/30 rounded" />
+                <div className="h-4 w-14 bg-muted/30 rounded" />
               </div>
-              <Clock className="w-8 h-8 text-green-500" />
-            </div>
-          </Card>
-          )}
-          {!isLoading && (
-          <Card className="p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Favorite Tool</p>
-                <p className="text-lg font-bold text-purple-700 dark:text-purple-300">
-                  {analyticsData?.favoriteTool ? 
-                    dashboardTools.find(t => t.id === analyticsData.favoriteTool)?.name?.split(' ')[0] || 'Unknown'
-                    : 'Get Started!'
-                  }
-                </p>
-              </div>
-              <Star className="w-8 h-8 text-purple-500" />
-            </div>
-          </Card>
-          )}
-        </div>
+            )}
+          </div>
+        </Card>
       </div>
 
   <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
