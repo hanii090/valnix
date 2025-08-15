@@ -34,7 +34,7 @@ import { RecentPanel } from '@/components/tools/RecentPanel'
 export function PitchGeneratorTool() {
   const [input, setInput] = useState('')
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, loading: usageLoading, planName } = useUsageLimits()
+  const { canUse, loading: usageLoading, planName, refresh: refreshUsage } = useUsageLimits()
   const [result, setResult] = useState<{ markdown: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -71,6 +71,9 @@ export function PitchGeneratorTool() {
       onChunk: (chunk) => {
         buffer += chunk
         setResult({ markdown: buffer })
+      },
+      onComplete: async () => {
+        await refreshUsage().catch(()=>{})
       }
     })
     if (!res.ok) {
@@ -176,7 +179,7 @@ export function PitchGeneratorTool() {
                   {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? 'Copied!' : 'Copy'}</span>
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} className="flex items-center space-x-2">
+                <Button variant="outline" size="sm" disabled={isStreaming} onClick={() => setExportOpen(true)} className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed">
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
@@ -189,11 +192,11 @@ export function PitchGeneratorTool() {
               <TabsTrigger value="pitch">Pitch</TabsTrigger>
             </TabsList>
             <TabsContent value="pitch" className="mt-6">
-              <div className="rounded-xl border border-border bg-card/50 p-6">
+        <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={16} />
                 ) : (
-                  <div className="transition-opacity duration-300 opacity-100">
+          <div className="transition-opacity duration-300 opacity-100 whitespace-pre-wrap">
                     <MarkdownRenderer content={result.markdown} />
                   </div>
                 )}

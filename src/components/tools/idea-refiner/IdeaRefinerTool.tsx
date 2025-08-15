@@ -38,7 +38,7 @@ export function IdeaRefinerTool() {
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
   const inputAnimRef = useScrollAnimation('fadeIn')
   const resultAnimRef = useScrollAnimation('slideUp')
   const { user } = useUser()
@@ -71,8 +71,9 @@ export function IdeaRefinerTool() {
       quality: 'standard',
       onChunk: (chunk) => {
         buffer += chunk
-  setResult({ markdown: buffer, complete: false })
-      }
+        setResult({ markdown: buffer, complete: false })
+      },
+      onComplete: async () => { await refreshUsage().catch(()=>{}); setResult(r => r ? { ...r, complete: true } : r) }
     })
 
     if (!res.ok) {
@@ -80,7 +81,7 @@ export function IdeaRefinerTool() {
     } else {
   const title = (input.split('\n')[0] || 'Idea Refinement').slice(0, 80)
   save({ title, input, output: buffer })
-  setResult(r => r ? { ...r, complete: true } : r)
+  // completion moved to onComplete callback
     }
   }
 
@@ -202,7 +203,7 @@ export function IdeaRefinerTool() {
                   {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? 'Copied!' : 'Copy'}</span>
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} className="flex items-center space-x-2">
+                <Button variant="outline" size="sm" disabled={isStreaming && !result.complete} onClick={() => setExportOpen(true)} className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed">
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
@@ -215,7 +216,7 @@ export function IdeaRefinerTool() {
               <TabsTrigger value="refined">Refined Concept</TabsTrigger>
             </TabsList>
             <TabsContent value="refined" className="mt-6">
-              <div className="rounded-xl border border-border bg-card/50 p-6">
+              <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                 {isStreaming && !result.complete ? (
                   <MarkdownSkeleton lines={14} />
                 ) : (

@@ -39,7 +39,7 @@ interface Competitor {
 export function CompetitorAnalysisTool() {
   const [input, setInput] = useState('')
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
   const [result, setResult] = useState<{ 
     markdown: string
     competitors: Competitor[]
@@ -97,7 +97,8 @@ export function CompetitorAnalysisTool() {
       onChunk: (chunk) => {
         buffer += chunk
         setResult((prev) => prev ? { ...prev, markdown: buffer } : null)
-      }
+      },
+      onComplete: async () => { await refreshUsage().catch(()=>{}) }
     })
 
     if (!res.ok) {
@@ -221,8 +222,9 @@ export function CompetitorAnalysisTool() {
                 <Button
                   variant="outline"
                   size="sm"
+                  disabled={isStreaming}
                   onClick={() => setExportOpen(true)}
-                  className="flex items-center space-x-2"
+                  className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4" />
                   <span>Export</span>
@@ -242,7 +244,7 @@ export function CompetitorAnalysisTool() {
             <TabsContent value="analysis" className="mt-6">
               <div className="space-y-3">
                 <DocumentToolbar title="Competitor Analysis" content={result.markdown} onWrapToggle={setWrap} />
-                <div className="rounded-xl border border-border bg-card/50 p-6">
+                <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={16} />
                 ) : (

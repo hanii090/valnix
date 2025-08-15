@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAIStream } from '@/hooks/useAIStream'
+import { useUsageLimits } from '@/hooks/useUsageLimits'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -33,6 +34,7 @@ import { RecentPanel } from '@/components/tools/RecentPanel'
 export function PlanComparatorTool() {
   const [input, setInput] = useState('')
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
+  const { refresh: refreshUsage } = useUsageLimits()
   const [result, setResult] = useState<{ markdown: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -65,7 +67,8 @@ export function PlanComparatorTool() {
       onChunk: (chunk) => {
         buffer += chunk
         setResult({ markdown: buffer })
-      }
+      },
+      onComplete: async () => { await refreshUsage().catch(()=>{}) }
     })
     if (!res.ok) {
       setError(streamError || 'Failed to compare plans. Please try again.')
@@ -167,7 +170,7 @@ export function PlanComparatorTool() {
                   {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? 'Copied!' : 'Copy'}</span>
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setExportOpen(true)} className="flex items-center space-x-2">
+                <Button variant="outline" size="sm" disabled={isStreaming} onClick={() => setExportOpen(true)} className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed">
                   <Download className="w-4 h-4" />
                   <span>Export</span>
                 </Button>
@@ -180,7 +183,7 @@ export function PlanComparatorTool() {
               <TabsTrigger value="comparison">Comparison</TabsTrigger>
             </TabsList>
             <TabsContent value="comparison" className="mt-6">
-              <div className="rounded-xl border border-border bg-card/50 p-6">
+              <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={16} />
                 ) : (

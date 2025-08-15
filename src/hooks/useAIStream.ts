@@ -10,21 +10,29 @@ export type StreamEvent =
   | { type: 'complete'; analysisId: string; metadata?: Record<string, unknown> }
   | { type: 'error'; message: string }
 
+interface StreamMeta {
+  rateLimitRemaining?: number | null
+  rateLimitLimit?: number | null
+  planName?: string | null
+}
+
 export function useAIStream() {
   const controllerRef = useRef<AbortController | null>(null)
   const [isStreaming, setIsStreaming] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [stage, setStage] = useState<string>('idle')
+  const [meta, setMeta] = useState<StreamMeta>({})
 
   const start = useCallback(
     async (
       toolName: string,
       userInput: string,
-      options?: { quality?: Quality; onChunk?: (chunk: string) => void }
+      options?: { quality?: Quality; onChunk?: (chunk: string) => void; onComplete?: (info: { analysisId: string | null; meta: StreamMeta }) => void }
     ) => {
       setIsStreaming(true)
       setError(null)
       setStage('starting')
+  setMeta({})
 
       const abort = new AbortController()
       controllerRef.current = abort
@@ -47,6 +55,16 @@ export function useAIStream() {
           setIsStreaming(false)
           return { ok: false as const, error: msg }
         }
+
+        // Capture rate limit headers if present
+        const limitHeader = res.headers.get('X-RateLimit-Limit')
+        const remainingHeader = res.headers.get('X-RateLimit-Remaining')
+        const planHeader = res.headers.get('X-Plan-Name')
+        setMeta({
+          rateLimitLimit: limitHeader ? (limitHeader === '-1' ? null : Number(limitHeader)) : null,
+          rateLimitRemaining: remainingHeader ? (remainingHeader === '-1' ? null : Number(remainingHeader)) : null,
+          planName: planHeader || null
+        })
 
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
@@ -81,8 +99,14 @@ export function useAIStream() {
           }
         }
 
+        // Use latest headers captured in state
         setIsStreaming(false)
-        return { ok: true as const, complete: completeInfo }
+        options?.onComplete?.({ analysisId: completeInfo?.analysisId || null, meta: {
+          rateLimitLimit: limitHeader ? (limitHeader === '-1' ? null : Number(limitHeader)) : null,
+          rateLimitRemaining: remainingHeader ? (remainingHeader === '-1' ? null : Number(remainingHeader)) : null,
+          planName: planHeader || null
+        } })
+  return { ok: true as const, complete: completeInfo }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Stream failed'
         setError(msg)
@@ -98,5 +122,5 @@ export function useAIStream() {
     setIsStreaming(false)
   }, [])
 
-  return { start, cancel, isStreaming, error, stage }
+  return { start, cancel, isStreaming, error, stage, meta }
 }

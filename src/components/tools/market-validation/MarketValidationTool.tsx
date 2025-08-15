@@ -69,7 +69,7 @@ export function MarketValidationTool() {
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
     const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, planName, loading: usageLoading } = useUsageLimitsContext()
+  const { canUse, planName, loading: usageLoading, refresh: refreshUsage } = useUsageLimitsContext()
   const [copied, setCopied] = useState(false)
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
@@ -129,7 +129,8 @@ export function MarketValidationTool() {
         onChunk: (chunk) => {
           buffer += chunk
           setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
-        }
+        },
+        onComplete: async () => { await refreshUsage().catch(()=>{}) }
       })
 
       if (!res.ok) {
@@ -302,7 +303,7 @@ export function MarketValidationTool() {
 
                 <div className="space-y-3">
                   <DocumentToolbar title="Market Validation" content={result.markdown} onWrapToggle={setWrap} />
-                  <div className="rounded-xl border border-border bg-card/50 p-6">
+                  <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                   {isStreaming && !result.markdown ? (
                     <MarkdownSkeleton lines={18} />
                   ) : (

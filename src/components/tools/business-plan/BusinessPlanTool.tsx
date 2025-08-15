@@ -76,7 +76,7 @@ export const BusinessPlanTool: FC = () => {
   const [copied, setCopied] = useState(false)
   const [wrap, setWrap] = useState(true)
   const { start, isStreaming, error: streamError, stage, cancel } = useAIStream()
-  const { canUse, loading: usageLoading, planName } = useUsageLimits()
+  const { canUse, loading: usageLoading, planName, refresh: refreshUsage } = useUsageLimits()
   const { user } = useUser()
   const [exportOpen, setExportOpen] = useState(false)
   const { save, getById } = useToolHistory('business-plan')
@@ -171,7 +171,8 @@ export const BusinessPlanTool: FC = () => {
         onChunk: (chunk) => {
           buffer += chunk
           setResult((prev) => (prev ? { ...prev, markdown: buffer } : null))
-        }
+        },
+        onComplete: async () => { await refreshUsage().catch(()=>{}) }
       })
 
       if (!res.ok) {
@@ -329,8 +330,9 @@ export const BusinessPlanTool: FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
+                  disabled={isStreaming}
                   onClick={() => setExportOpen(true)}
-                  className="flex items-center space-x-2"
+                  className="flex items-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4" />
                   <span>Export</span>
@@ -350,7 +352,7 @@ export const BusinessPlanTool: FC = () => {
             <TabsContent value="plan" className="mt-6">
               <div className="space-y-3">
                 <DocumentToolbar title="Business Plan" content={result.markdown} onWrapToggle={setWrap} />
-                <div className="rounded-xl border border-border bg-card/50 p-6">
+                <div className="rounded-xl border border-border bg-card/50 p-6 max-h-[70vh] overflow-y-auto scrollbar-thin">
                 {isStreaming && !result.markdown ? (
                   <MarkdownSkeleton lines={20} />
                 ) : (
