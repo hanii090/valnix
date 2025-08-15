@@ -43,10 +43,10 @@ export function ToolCard({
   return (
     <Card
       ref={cardRef}
-      className="tool-card group relative overflow-hidden bg-card/50 backdrop-blur-sm border border-border hover:border-brand/50 transition-colors duration-300"
+      className="tool-card group relative overflow-hidden border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg hover:border-brand/60 transition-colors duration-300 before:absolute before:inset-0 before:rounded-xl before:pointer-events-none before:border before:border-white/5"
     >
       <CardHeader>
-        <div className="w-12 h-12 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-xl flex items-center justify-center text-2xl mb-4">
+        <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-light text-background rounded-xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-brand/20 ring-1 ring-white/20">
           {icon}
         </div>
         <div className="flex items-center justify-between mb-2">
@@ -54,7 +54,7 @@ export function ToolCard({
             {name}
           </CardTitle>
           {!isFree && (
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-xs bg-white/10 backdrop-blur-sm border-white/20">
               {requiredPlan}
             </Badge>
           )}

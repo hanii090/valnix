@@ -7,7 +7,9 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+  // Base card now uses a frosted glass effect (subtle) and will be further
+  // customized by caller via additional classes.
+  "relative flex flex-col gap-6 rounded-xl border py-6 shadow-sm bg-card/40 backdrop-blur-md supports-[backdrop-filter]:bg-card/30",
         className
       )}
       {...props}

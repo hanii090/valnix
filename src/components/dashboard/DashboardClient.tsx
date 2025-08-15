@@ -205,7 +205,22 @@ export function DashboardClient() {
 
         {/* Quick Stats */}
         <div ref={statsRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="stat-card p-6 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 border-blue-200 dark:border-blue-800">
+          {isLoading && (
+            <>
+              {[0,1,2].map(i => (
+                <Card key={i} className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg overflow-hidden animate-pulse">
+                  <div className="flex items-center justify-between h-full">
+                    <div className="space-y-3 w-full">
+                      <div className="h-3 w-24 bg-white/10 rounded" />
+                      <div className="h-8 w-16 bg-white/10 rounded" />
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </>
+          )}
+          {!isLoading && (
+          <Card className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Analyses</p>
@@ -216,8 +231,9 @@ export function DashboardClient() {
               <Activity className="w-8 h-8 text-blue-500" />
             </div>
           </Card>
-
-          <Card className="stat-card p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200 dark:border-green-800">
+          )}
+          {!isLoading && (
+          <Card className="stat-card p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600 dark:text-green-400">This Week</p>
@@ -228,8 +244,9 @@ export function DashboardClient() {
               <Clock className="w-8 h-8 text-green-500" />
             </div>
           </Card>
-
-          <Card className="p-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 border-purple-200 dark:border-purple-800">
+          )}
+          {!isLoading && (
+          <Card className="p-6 border-border/40 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/10 before:pointer-events-none overflow-hidden">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Favorite Tool</p>
@@ -243,6 +260,7 @@ export function DashboardClient() {
               <Star className="w-8 h-8 text-purple-500" />
             </div>
           </Card>
+          )}
         </div>
       </div>
 
@@ -259,16 +277,16 @@ export function DashboardClient() {
               </Badge>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {dashboardTools.map((tool) => {
                 return (
                   <Card 
                     key={tool.id} 
-                    className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-background to-muted/30"
+          className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg before:absolute before:inset-0 before:rounded-xl before:border before:border-white/5 before:pointer-events-none"
                   >
                     {tool.popular && (
                       <div className="absolute top-4 right-4">
-                        <Badge variant="default" className="bg-brand text-white">
+            <Badge variant="default" className="bg-gradient-to-r from-brand to-brand-light text-background shadow-md">
                           Popular
                         </Badge>
                       </div>
@@ -276,7 +294,7 @@ export function DashboardClient() {
                     
                     <div className="p-6">
                       <div className="flex items-start space-x-4">
-                        <div className={`p-3 rounded-xl bg-gradient-to-br ${tool.color} shadow-lg`}>
+            <div className={`p-3 rounded-xl bg-gradient-to-br ${tool.color} shadow-lg ring-1 ring-white/20`}> 
                           <span className="text-2xl">{tool.icon}</span>
                         </div>
                         <div className="flex-1">
@@ -289,7 +307,7 @@ export function DashboardClient() {
                           <Link href={tool.href}>
                             <Button 
                               size="sm" 
-                              className="group-hover:shadow-lg transition-all duration-300"
+                className="group-hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-brand to-brand-light text-background hover:from-brand-light hover:to-brand focus:ring-brand/40"
                             >
                               Start Analysis
                               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -305,7 +323,7 @@ export function DashboardClient() {
           </div>
 
           {/* Getting Started Tips */}
-          <Card className="p-6 bg-gradient-to-br from-brand/5 to-brand-light/5 border-brand/20">
+          <Card className="p-6 border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg">
             <h3 className="font-bold text-lg mb-4 flex items-center">
               <Brain className="w-5 h-5 mr-2 text-brand" />
               Pro Tips for Success
@@ -349,7 +367,7 @@ export function DashboardClient() {
           <UsageTracker onUpgradeClick={handleUpgradeClick} />
 
           {/* Recent Activity */}
-          <Card className="p-6 bg-gradient-to-br from-background to-muted/10 border border-muted/40">
+    <Card className="p-6 border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg">
             <h3 className="font-semibold text-lg mb-4 flex items-center">
               <Clock className="w-5 h-5 mr-2" />
               Recent Activity
@@ -357,7 +375,7 @@ export function DashboardClient() {
             {isLoading ? (
               <div className="space-y-4">
                 {[1,2,3,4].map(i => (
-                  <div key={i} className="relative overflow-hidden rounded-md border border-border/40 p-3">
+      <div key={i} className="relative overflow-hidden rounded-md border border-white/10 p-3 bg-white/5 animate-pulse">
                     <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/5 to-transparent" />
                     <div className="h-3 w-2/3 bg-muted/50 rounded mb-2" />
                     <div className="h-2 w-1/3 bg-muted/40 rounded" />
@@ -395,7 +413,7 @@ export function DashboardClient() {
           </Card>
 
           {/* Quick Actions - hide on mobile as drawer is available */}
-          <Card className="p-6 hidden lg:block bg-gradient-to-br from-background to-muted/10 border border-muted/40">
+          <Card className="p-6 hidden lg:block border border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-lg">
             <h3 className="font-semibold text-lg mb-4">Quick Actions</h3>
             <div className="space-y-3">
               <QuickAction href="/plan-gallery" icon={<Users className="w-4 h-4" />}>Browse Gallery</QuickAction>
