@@ -45,12 +45,15 @@ export function Navbar() {
     >
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-brand to-brand-light rounded-lg flex items-center justify-center">
+          {/* Logo with Beta tag */}
+          <Link href="/" className="flex items-center space-x-2 group">
+            <div className="w-8 h-8 bg-gradient-to-br from-brand to-brand-light rounded-lg flex items-center justify-center relative">
               <Sparkles className="w-5 h-5 text-brand-dark" />
             </div>
-            <span className="text-xl font-bold text-foreground font-display">Valnix</span>
+            <span className="text-xl font-bold text-foreground font-display flex items-center gap-2">
+              Valnix
+              <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-brand/15 text-brand border border-brand/30 shadow-sm group-hover:bg-brand/25 transition-colors">Beta</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}

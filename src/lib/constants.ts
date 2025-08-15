@@ -99,6 +99,9 @@ export const TOOLS = [
 
 export type ToolInfo = (typeof TOOLS)[number]
 
+// Derived list of tool IDs (single source of truth for validation & gating)
+export const TOOL_IDS = TOOLS.map(t => t.id) as readonly ToolId[]
+
 export const BUSINESS_CATEGORIES = [
   'All',
   'Technology',

@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkToolAccess } from '@/lib/usage'
+import { TOOL_IDS } from '@/lib/constants'
 import { 
   createErrorResponse, 
   createSuccessResponse,
@@ -23,17 +24,8 @@ async function handleCheckToolAccess(request: NextRequest) {
     throw new ValidationError('Tool ID is required')
   }
 
-  // Validate that this is a known tool ID
-  const validTools = [
-    'competitor-analysis',
-    'idea-refiner', 
-    'pitch-generator',
-    'pitch-deck-builder',
-    'market-validation',
-    'plan-comparator'
-  ]
-  
-  if (!validTools.includes(toolId)) {
+  // Validate that this is a known tool ID via centralized constants
+  if (!TOOL_IDS.includes(toolId)) {
     throw new ValidationError(`Invalid tool ID: ${toolId}`)
   }
 
