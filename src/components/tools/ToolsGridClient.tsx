@@ -21,7 +21,9 @@ const TOOLS_META = [
   { href: '/tools/business-plan', id: 'business-plan', title: 'Business Plan', desc: 'Generate a full business plan in minutes.', icon: FileText },
 ] as const
 
-const TOOL_MIN_PLAN: Record<string, keyof typeof PLAN_LIMITS> = {
+type PlanKey = keyof typeof PLAN_LIMITS
+const PLAN_KEYS: PlanKey[] = ['free','pro','plus']
+const TOOL_MIN_PLAN: Record<string, PlanKey> = {
   'competitor-analysis': 'free',
   'idea-refiner': 'free',
   'market-validation': 'pro',
@@ -30,8 +32,7 @@ const TOOL_MIN_PLAN: Record<string, keyof typeof PLAN_LIMITS> = {
   'plan-comparator': 'plus',
   'business-plan': 'pro',
 }
-
-const ORDER: (keyof typeof PLAN_LIMITS)[] = ['free','pro','plus']
+const ORDER: PlanKey[] = PLAN_KEYS
 
 export default function ToolsGridClient() {
   const [upgradeTool, setUpgradeTool] = useState<{ id: string; minPlan: keyof typeof PLAN_LIMITS } | null>(null)
@@ -119,10 +120,10 @@ function ToolCardInner({ tool, locked, badge, minPlan }: { tool: (typeof TOOLS_M
   )
 }
 
-function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: keyof typeof PLAN_LIMITS } | null; onClose: () => void }) {
+function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: PlanKey } | null; onClose: () => void }) {
   const open = Boolean(state)
   const minPlan = state?.minPlan
-  const plans = ['free','pro','plus'] as const
+  const plans: readonly PlanKey[] = PLAN_KEYS
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent>
@@ -143,12 +144,12 @@ function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: keyof
               </tr>
             </thead>
             <tbody>
-              {collectFeatures().map(feat => (
+        {collectFeatures().map(feat => (
                 <tr key={feat} className="odd:bg-muted/30">
                   <td className="p-2 align-top w-1/2">{feat}</td>
                   {plans.map(p => (
                     <td key={p} className="p-2 text-center">
-                      {PLAN_LIMITS[p].features.includes(feat) ? '✔️' : ''}
+          {includesFeature(p, feat) ? '✔️' : ''}
                     </td>
                   ))}
                 </tr>
@@ -171,6 +172,12 @@ function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: keyof
 
 function collectFeatures(): string[] {
   const set = new Set<string>()
-  ;(['free','pro','plus'] as const).forEach(p => PLAN_LIMITS[p].features.forEach(f => set.add(f)))
+  PLAN_KEYS.forEach(p => {
+    PLAN_LIMITS[p].features.forEach((f: string) => set.add(f))
+  })
   return Array.from(set)
+}
+
+function includesFeature(plan: PlanKey, feat: string): boolean {
+  return (PLAN_LIMITS[plan].features as readonly string[]).some(f => f === feat)
 }
