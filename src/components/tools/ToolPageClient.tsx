@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useMemo } from 'react'
+import { Suspense, useMemo, useEffect } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
@@ -8,6 +8,7 @@ import { AlertCircle } from 'lucide-react'
 import { PlanGateGuard } from '@/components/pricing/PlanGateGuard'
 import { UsageLimitWarning } from '@/components/pricing/UsageLimitWarning'
 import { ToolId } from '@/lib/constants'
+import { useToast } from '@/components/ui/toast'
 import React from 'react'
 
 import { CompetitorAnalysisTool } from '@/components/tools/competitor-analysis/CompetitorAnalysisTool'
@@ -24,11 +25,21 @@ type Props = {
 export function ToolPageClient({ toolName }: Props) {
   const { isSignedIn } = useUser()
   const router = useRouter()
+  const { push } = useToast()
 
   // Client-side guard (server already redirects)
   if (!isSignedIn) {
     router.replace(`/auth/sign-in?redirect_url=${encodeURIComponent(`/tools/${toolName}`)}`)
   }
+  // Listen for global fetch errors tagged with ref id via custom event
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as { message: string }
+  push({ title: 'Generation Failed', description: detail.message, variant: 'error' })
+    }
+    window.addEventListener('valnix:ai-error', handler)
+    return () => window.removeEventListener('valnix:ai-error', handler)
+  }, [push])
 
   const content = useMemo(() => {
     switch (toolName) {
