@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import * as Sentry from '@sentry/nextjs'
 import { useUser } from '@clerk/nextjs'
 import { UsageTracker } from '@/components/dashboard/UsageTracker'
 import { Card } from '@/components/ui/card'
@@ -81,11 +82,18 @@ export function DashboardClient() {
   const deckHistory = useToolHistory('pitch-deck-builder').items
   const comparatorHistory = useToolHistory('plan-comparator').items
 
-  const localRecent = [...competitorHistory, ideaHistory[0], pitchHistory[0], marketHistory[0], deckHistory[0], comparatorHistory[0]]
-    .filter(Boolean)
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .slice(0, 5)
-    .map(h => ({ id: h.id, toolName: h.tool.replace('-', ' '), createdAt: new Date(h.createdAt).toISOString(), title: h.title }))
+  const localRecent = [
+    ...competitorHistory,
+    ...(ideaHistory.slice(0,1)),
+    ...(pitchHistory.slice(0,1)),
+    ...(marketHistory.slice(0,1)),
+    ...(deckHistory.slice(0,1)),
+    ...(comparatorHistory.slice(0,1))
+  ]
+  .filter((h) => Boolean(h))
+  .sort((a, b) => b.createdAt - a.createdAt)
+  .slice(0, 5)
+  .map(h => ({ id: h.id, toolName: h.tool.replace('-', ' '), createdAt: new Date(h.createdAt).toISOString(), title: h.title }))
 
   useEffect(() => {
     // Fetch analytics data
@@ -95,13 +103,14 @@ export function DashboardClient() {
   const fetchAnalyticsData = async () => {
     try {
       const response = await fetch('/api/analytics')
-      if (response.ok) {
-        const data = await response.json()
-        setAnalyticsData(data.data)
-        setRecentAnalyses(data.data.recentAnalyses)
-      }
+      if (!response.ok) throw new Error(`Analytics fetch ${response.status}`)
+      const data = await response.json()
+      setAnalyticsData(data.data)
+      setRecentAnalyses(data.data.recentAnalyses)
     } catch (error) {
       console.error('Failed to fetch analytics:', error)
+      Sentry.captureException(error)
+      setAnalyticsData(null)
     } finally {
       setIsLoading(false)
     }
@@ -204,7 +213,8 @@ export function DashboardClient() {
         </div>
 
         {/* Welcome helper / condensed stats */}
-        <Card className="mb-10 border-white/10 bg-white/5 backdrop-blur-lg">
+        <Card className="mb-10 border-white/10 bg-white/5 backdrop-blur-lg relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_80%_20%,var(--color-brand)_0%,transparent_60%)]" />
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
               <h2 className="text-lg font-semibold mb-1">Quick Overview</h2>
@@ -237,6 +247,9 @@ export function DashboardClient() {
                 <div className="h-4 w-20 bg-muted/30 rounded" />
                 <div className="h-4 w-14 bg-muted/30 rounded" />
               </div>
+            )}
+            {!isLoading && !analyticsData && (
+              <div className="text-xs text-red-500 font-medium">Analytics temporarily unavailable.</div>
             )}
           </div>
         </Card>

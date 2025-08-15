@@ -3,28 +3,45 @@
 import { SignUp } from '@clerk/nextjs'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import * as Sentry from '@sentry/nextjs'
+import { PLAN_LIMITS } from '@/lib/constants'
+import { AuthSidePanel } from '@/components/auth/AuthSidePanel'
+import ClerkLoader from '@/components/auth/ClerkLoader'
 
 export default function SignUpPage() {
 	const searchParams = useSearchParams()
 	const [redirectPath, setRedirectPath] = useState('/dashboard')
   
 	useEffect(() => {
-		const redirectUrl = searchParams.get('redirect_url')
-		if (redirectUrl) {
-			if (redirectUrl.startsWith('/') && !redirectUrl.startsWith('//')) {
-				setRedirectPath(redirectUrl)
+		try {
+			const redirectUrl = searchParams.get('redirect_url')
+			if (redirectUrl) {
+				if (redirectUrl.startsWith('/') && !redirectUrl.startsWith('//')) {
+					setRedirectPath(redirectUrl)
+				}
 			}
+		} catch (err) {
+			Sentry.captureException(err)
 		}
 	}, [searchParams])
 
+	const free = PLAN_LIMITS.free
+	const upgradeCopy = [
+		'Higher daily limits',
+		'Advanced pitch tools',
+		'Detailed competitor insights',
+		'Priority support'
+	]
+
 	return (
 		<main className="min-h-screen bg-background relative">
+			<ClerkLoader />
 			<div className="absolute inset-0 -z-10">
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(247,164,0,0.12),transparent_60%)]" />
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(255,204,112,0.08),transparent_65%)]" />
 			</div>
-			<div className="container mx-auto px-4 lg:px-8 py-16">
-				<div className="flex flex-col items-center justify-center">
+			<div className="container mx-auto px-4 lg:px-8 py-16 flex flex-col lg:flex-row lg:items-stretch gap-10">
+				<div className="flex flex-col items-center justify-center flex-1">
 					<div className="text-center mb-10">
 						<h1 className="text-4xl font-bold bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent mb-4">
 							Start Your Business Journey
@@ -63,8 +80,8 @@ export default function SignUpPage() {
 						<div className="p-5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-lg">
 							<h3 className="text-sm font-semibold mb-3">Free Includes</h3>
 							<ul className="space-y-2 text-muted-foreground text-sm">
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />5 AI generations / day</li>
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Access core planning tools</li>
+								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />{free.dailyLimit} AI generations / day</li>
+								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Access to {free.allowedTools.length} core tools</li>
 								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />PDF export capability</li>
 								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Community support</li>
 							</ul>
@@ -72,14 +89,14 @@ export default function SignUpPage() {
 						<div className="p-5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-lg">
 							<h3 className="text-sm font-semibold mb-3">Upgrade Later For</h3>
 							<ul className="space-y-2 text-muted-foreground text-sm">
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Higher daily limits</li>
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Advanced pitch tools</li>
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Detailed competitor insights</li>
-								<li className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />Priority support</li>
+								{upgradeCopy.map(item => (
+									<li key={item} className="flex items-start"><span className="w-2 h-2 bg-brand rounded-full mr-3 mt-1" />{item}</li>
+								))}
 							</ul>
 						</div>
 					</div>
 				</div>
+				<AuthSidePanel />
 			</div>
 		</main>
 	);
