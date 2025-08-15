@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { SubscriptionDetailsButton } from '@clerk/clerk-react/experimental'
+// Removed experimental SubscriptionDetailsButton to improve stability.
 
 interface BillingData {
   stats: {
@@ -93,14 +93,13 @@ export function BillingManagement() {
 
           <div className="flex gap-2">
             {stats.planName !== 'Free' && (
-              <SubscriptionDetailsButton>
-                <Button
-                  variant="outline"
-                  size="sm"
-                >
-                  Manage Billing
-                </Button>
-              </SubscriptionDetailsButton>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.location.href = '/pricing?manage=1'}
+              >
+                Manage Billing
+              </Button>
             )}
             
             <Button
