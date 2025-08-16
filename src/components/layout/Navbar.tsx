@@ -9,7 +9,6 @@ import { useNavbarAnimation } from '@/lib/gsap/animations';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { isAdminClient } from '@/lib/admin-client';
 import { useEffect, useState } from 'react';
-import { PlanBadge } from '@/components/pricing/PlanBadge';
 
 export function Navbar() {
   const navRef = useNavbarAnimation();
@@ -75,12 +74,6 @@ export function Navbar() {
                 </Link>
                 {/* Gallery disabled for now */}
                 <Link
-                  href="/billing"
-                  className={`text-sm transition-colors hover:text-foreground ${pathname === '/billing' ? 'text-foreground' : 'text-muted-foreground'}`}
-                >
-                  Billing
-                </Link>
-                <Link
                   href="/account"
                   className={`text-sm transition-colors hover:text-foreground ${pathname === '/account' ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
@@ -117,7 +110,6 @@ export function Navbar() {
             {isSignedIn ? (
               <>
                 {/* Plan Badge */}
-                <PlanBadge />
                 
                 <div className="relative">
                   <button 
@@ -145,13 +137,6 @@ export function Navbar() {
                           onClick={() => setShowUserMenu(false)}
                         >
                           Account Settings
-                        </Link>
-                        <Link 
-                          href="/billing" 
-                          className="block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent"
-                          onClick={() => setShowUserMenu(false)}
-                        >
-                          Billing
                         </Link>
                         {isAdminClient(user?.id) && (
                           <Link 

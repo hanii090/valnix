@@ -12,7 +12,6 @@ Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and busine
 - Modern, responsive UI with Tailwind CSS
 - Interactive hero section with GSAP animations
 - Tool showcase with 6 AI business planning tools
-- Pricing page with 4-tier subscription model
 - Plan gallery for community sharing
 - Dark/light theme support
 
@@ -20,7 +19,6 @@ Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and busine
 - **Authentication**: Clerk integration with user management
 - **Database**: Supabase with Row Level Security (RLS)
 - **AI Integration**: OpenRouter API for 6 business planning tools
- - **Payments**: Clerk Billing subscription management
 - **PDF Export**: Custom branded PDF generation
 - **Usage Tracking**: Plan-based daily limits
 - **Plan Gallery**: Public plan sharing and discovery
@@ -139,22 +137,15 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 src/
 ├── app/                    # Next.js App Router
 │   ├── api/               # API routes
-│   │   ├── ai/           # AI generation endpoints
-│   │   ├── billing/      # Billing management
+│   │   ├── generate/    # AI generation endpoint
 │   │   ├── export/       # PDF export
-│   │   ├── plans/        # Plan gallery
-│   │   ├── usage/        # Usage tracking
 │   │   └── webhooks/     # Clerk webhooks
 │   ├── auth/             # Authentication pages
-│   ├── billing/          # Billing management
 │   ├── dashboard/        # User dashboard
 │   ├── plans/            # Public plan pages
 │   ├── pricing/          # Pricing page
-│   └── tools/            # AI tool pages
+│   └── tools/            # Chat tools page
 ├── components/            # React components
-│   ├── billing/          # Billing components
-│   ├── dashboard/        # Dashboard components
-│   ├── gallery/          # Plan gallery
 │   ├── homepage/         # Landing page
 │   ├── layout/           # Layout components
 │   ├── pricing/          # Pricing components
@@ -177,7 +168,6 @@ src/
 - `POST /api/export/pdf` - Export analysis to PDF
 
 ### Billing
-Billing is handled entirely by Clerk Billing's hosted components and the user profile billing tab. No Stripe code is present in this repository.
 
 ### Plan Gallery
 - `GET /api/plans` - List public plans
@@ -208,7 +198,6 @@ Limits reset daily at midnight UTC via Supabase scheduled function.
 
 ## 🧾 Billing & Plan Gating (Clerk)
 
-Clerk session token carries minimal `{ plan, features }` claims (configured in Clerk Dashboard). Middleware (`src/middleware.ts`) redirects free users from `/tools/*` to pricing. `/billing/success` forces a token refresh after checkout so upgraded plans appear instantly. Server routes use `requirePlan` to enforce premium quality tiers (HTTP 402). See `docs/billing.md` for details.
 
 ## 🎨 Customization
 
