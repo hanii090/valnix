@@ -8,6 +8,7 @@ import { PlanStatusCard } from '@/components/pricing/PlanStatusCard'
 import { supabase } from '@/lib/supabase'
 import { ManageBillingButton } from '@/components/pricing/ManageBillingButton'
 import { Suspense } from 'react'
+import { UpgradeButtons } from '@/components/billing/UpgradeButtons'
 
 export const metadata: Metadata = {
   title: 'Pricing Plans | Valnix',
@@ -112,11 +113,15 @@ export default async function PricingPage({
         )}
 
         {/* Pricing Cards */}
-        <PricingCards 
-          currentPlan={currentPlan} 
+        <PricingCards
+          currentPlan={currentPlan}
           {...(suggestedPlan ? { highlightPlan: suggestedPlan } : {})}
           isUpgradeFlow={isUpgradeFlow}
         />
+
+        <div className="mt-8">
+          <UpgradeButtons />
+        </div>
 
         {/* Value Proposition for Upgrade Flow */}
         {isUpgradeFlow && (

@@ -146,13 +146,10 @@ export async function POST(req: NextRequest) {
           billingData.plan_id ||
           billingData.price?.plan_id
         const status: string | undefined = billingData.status
-        const proId = process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID
-        const plusId = process.env.NEXT_PUBLIC_CLERK_PLUS_PLAN_ID
-
-        let planName: 'Free' | 'Pro' | 'Plus' = 'Free'
-        if (planId) {
-          if (plusId && planId === plusId) planName = 'Plus'
-          else if (proId && planId === proId) planName = 'Pro'
+        let planName: 'Free' | 'Pro' | 'Business' = 'Free'
+        if (planId && typeof planId === 'string') {
+          if (planId.includes('business')) planName = 'Business'
+          else if (planId.includes('pro')) planName = 'Pro'
         }
         // If canceled / deleted set to Free
         if (eventType === 'billing.subscription.deleted' || status === 'canceled' || status === 'unpaid' || status === 'past_due') {
