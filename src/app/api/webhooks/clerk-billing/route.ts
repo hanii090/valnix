@@ -2,9 +2,18 @@ import { headers } from "next/headers";
 import { clerkClient } from "@clerk/nextjs/server";
 import { Webhook } from "svix";
 
+interface BillingWebhookData {
+  userId?: string;
+  priceId?: string;
+  subscription?: { priceId?: string };
+  lines?: { priceId?: string }[];
+  items?: { priceId?: string }[];
+  [key: string]: unknown;
+}
+
 interface WebhookEvent {
   type: string;
-  data: Record<string, unknown>;
+  data: BillingWebhookData;
 }
 
 export async function POST(req: Request) {
@@ -23,8 +32,8 @@ export async function POST(req: Request) {
     return new Response("Invalid", { status: 400 });
   }
 
-  const type = evt.type as string;
-  const userId = evt.data?.userId as string | undefined;
+  const type = evt.type;
+  const userId = evt.data.userId;
   const plan = mapPriceToPlan(evt);
 
   if (!userId) return new Response("Missing userId", { status: 400 });
@@ -42,12 +51,12 @@ export async function POST(req: Request) {
 }
 
 function mapPriceToPlan(evt: WebhookEvent): "free" | "pro" | "business" {
-  const d = evt.data as any;
+  const d = evt.data;
   const priceId =
-    d?.priceId ||
-    d?.subscription?.priceId ||
-    d?.lines?.[0]?.priceId ||
-    d?.items?.[0]?.priceId;
+    d.priceId ||
+    d.subscription?.priceId ||
+    d.lines?.[0]?.priceId ||
+    d.items?.[0]?.priceId;
 
   if (typeof priceId === "string") {
     if (priceId.includes("business")) return "business";

@@ -1,4 +1,5 @@
 import { currentUser, clerkClient } from "@clerk/nextjs/server";
+import type { ClerkClient } from "@clerk/backend";
 
 export async function POST(req: Request) {
   const user = await currentUser();
@@ -7,7 +8,17 @@ export async function POST(req: Request) {
   const { priceId } = await req.json().catch(() => ({ priceId: undefined }));
 
   const client = await clerkClient();
-  const { url } = await (client as any).billingPortal.sessions.create({
+  const { url } = await (client as ClerkClient & {
+    billingPortal: {
+      sessions: {
+        create(params: {
+          userId: string;
+          priceId?: string;
+          returnUrl: string;
+        }): Promise<{ url: string }>;
+      };
+    };
+  }).billingPortal.sessions.create({
     userId: user.id,
     // price targeting depends on Clerk API
     priceId,
