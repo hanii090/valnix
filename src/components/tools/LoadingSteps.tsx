@@ -185,7 +185,7 @@ export function LoadingSteps({ toolName, isVisible, currentStep = 0, totalSteps,
       return
     }
 
-    // 2) Drive from stage (from useAIStream) if provided
+  // 2) Drive from stage if provided
     const idxFromStage = stageToIndex(toolName, stage, steps.length)
     if (typeof idxFromStage === 'number' && idxFromStage >= 0) {
       setActiveStep(idxFromStage)

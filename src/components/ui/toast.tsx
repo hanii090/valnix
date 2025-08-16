@@ -28,12 +28,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ toasts, push, dismiss }}>
       {children}
       <div className="fixed z-50 top-4 right-4 space-y-2 w-72">
-        {toasts.map(t => (
-          <div key={t.id} className={`rounded-md border p-3 text-sm shadow bg-background/90 backdrop-blur ${t.variant === 'success' ? 'border-green-500 text-green-600' : t.variant === 'error' ? 'border-red-500 text-red-600' : 'border-border'}` }>
-            {t.title && <div className="font-medium mb-0.5">{t.title}</div>}
-            {t.description && <div className="opacity-90 leading-snug">{t.description}</div>}
-          </div>
-        ))}
+        {toasts.map(t => {
+          let desc = t.description
+          let ref: string | null = null
+          if (desc && desc.includes('[ref:')) {
+            const match = desc.match(/\[ref: (.+?)\]/)
+            if (match) {
+              ref = match[1]
+              desc = desc.replace(match[0], '').trim()
+            }
+          }
+          return (
+            <div key={t.id} className={`rounded-md border p-3 text-sm shadow bg-background/90 backdrop-blur ${t.variant === 'success' ? 'border-green-500 text-green-600' : t.variant === 'error' ? 'border-red-500 text-red-600' : 'border-border'}` }>
+              {t.title && <div className="font-medium mb-0.5">{t.title}</div>}
+              {desc && <div className="opacity-90 leading-snug whitespace-pre-wrap">{desc}</div>}
+              {ref && (
+                <div className="mt-1 text-[10px] tracking-wide font-mono opacity-70 flex justify-between items-center">
+                  <span>ref</span>
+                  <span className="select-all">{ref}</span>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </ToastContext.Provider>
   )
