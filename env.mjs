@@ -13,17 +13,10 @@ const serverSchema = z.object({
 
 const clientSchema = z.object({
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1),
-  NEXT_PUBLIC_CLERK_SIGN_IN_URL: z.string().min(1),
-  NEXT_PUBLIC_CLERK_SIGN_UP_URL: z.string().min(1),
-  NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL: z.string().min(1),
-  NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL: z.string().min(1),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   NEXT_PUBLIC_APP_URL: z.string().min(1),
   NEXT_PUBLIC_DEFAULT_CURRENCY: z.string().optional(),
-  NEXT_PUBLIC_CLERK_PRO_PLAN_ID: z.string().optional(),
-  NEXT_PUBLIC_CLERK_PLUS_PLAN_ID: z.string().optional(),
-  NEXT_PUBLIC_CLERK_STARTER_PLAN_ID: z.string().optional()
 })
 
 function safeParseAll(raw) {
