@@ -1,12 +1,10 @@
-import tailwindcss from '@tailwindcss/postcss'
-import autoprefixer from 'autoprefixer'
+// Use CommonJS style export to avoid shape mismatch with Next.js PostCSS loader
+// even though this file has .mjs extension; Next can handle default export object.
 
-// Next.js expects plugins either as an object map or array of functions. Some versions
-// mis-detect when provided an array containing instantiated plugin objects. Use object map.
 const config = {
   plugins: {
-    tailwindcss,
-    autoprefixer,
+    tailwindcss: {},
+    autoprefixer: {},
   },
 }
 
