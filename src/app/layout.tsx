@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Space_Grotesk } from "next/font/google";
-import { ClerkProvider } from '@clerk/nextjs';
+// Clerk provider moved to client wrapper to avoid passing functions during prerender
+import { ClerkAppProvider } from '@/components/providers/ClerkAppProvider'
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Navbar } from '@/components/layout/Navbar';
 import { ToastProvider } from '@/components/ui/toast';
@@ -54,54 +55,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Disable static prerendering so Clerk provider function props aren't serialized
+export const dynamic = 'force-dynamic'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-  <ClerkProvider
-  {...(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? { publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY } : {})}
-  routerPush={(to)=>{ if (typeof window !== 'undefined') window.location.assign(to) }}
-  routerReplace={(to)=>{ if (typeof window !== 'undefined') window.location.replace(to) }}
-      appearance={{
-        variables: {
-          colorPrimary: 'var(--color-brand)',
-          colorText: 'var(--foreground)',
-          colorBackground: 'var(--background)',
-          colorInputBackground: 'var(--background)',
-          colorInputText: 'var(--foreground)'
-        },
-        elements: {
-          card: 'bg-card border border-border shadow-lg',
-          headerTitle: 'text-foreground',
-          headerSubtitle: 'text-muted-foreground',
-          socialButtonsBlockButton: 'bg-background border border-border text-foreground hover:bg-accent',
-          formButtonPrimary: 'bg-brand hover:bg-brand/90 text-white',
-          formFieldInput: 'bg-background border border-border text-foreground',
-          formFieldLabel: 'text-foreground',
-          footerActionLink: 'text-brand hover:text-brand/80',
-        }
-      }}
-    >
-      <html lang="en" className="dark">
-        <body className={`${sora.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}>
+    <html lang="en" className="dark">
+      <body className={`${sora.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}>
+        <ClerkAppProvider>
           <ClerkLoader />
           <ErrorBoundary>
             <ToastProvider>
               <UsageLimitsProvider>
-              <Navbar />
-              <div className="min-h-screen pt-16 flex flex-col">
-                <main className="flex-1">
-                  {children}
-                </main>
-                <Footer />
-              </div>
+                <Navbar />
+                <div className="min-h-screen pt-16 flex flex-col">
+                  <main className="flex-1">{children}</main>
+                  <Footer />
+                </div>
               </UsageLimitsProvider>
             </ToastProvider>
           </ErrorBoundary>
-        </body>
-      </html>
-    </ClerkProvider>
-  );
+        </ClerkAppProvider>
+      </body>
+    </html>
+  )
 }

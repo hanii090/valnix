@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Users, Target, Zap, Award } from 'lucide-react'
