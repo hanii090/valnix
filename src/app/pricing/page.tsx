@@ -6,6 +6,7 @@ import { PricingUpgradeBanner } from '@/components/pricing/PricingUpgradeBanner'
 import { PricingStatusToaster } from '@/components/pricing/PricingStatusToaster'
 import { PlanStatusCard } from '@/components/pricing/PlanStatusCard'
 import { supabase } from '@/lib/supabase'
+import { ManageBillingButton } from '@/components/pricing/ManageBillingButton'
 import { Suspense } from 'react'
 
 export const metadata: Metadata = {
@@ -58,12 +59,15 @@ export default async function PricingPage({
 
         {/* Current Plan Status for authenticated users */}
         {user && (
-          <div className="mb-8">
+          <div className="mb-8 space-y-4">
             <Suspense fallback={
               <div className="h-32 bg-muted/10 rounded-xl animate-pulse"></div>
             }>
               <PlanStatusCard compact={false} showUpgradeButton={false} />
             </Suspense>
+            <div>
+              <ManageBillingButton />
+            </div>
           </div>
         )}
 

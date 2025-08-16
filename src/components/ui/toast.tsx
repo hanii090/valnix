@@ -29,23 +29,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="fixed z-50 top-4 right-4 space-y-2 w-72">
         {toasts.map(t => {
-          let desc = t.description
-          let ref: string | null = null
-          if (desc && desc.includes('[ref:')) {
-            const match = desc.match(/\[ref: (.+?)\]/)
+          let description = t.description
+          let requestId: string | null = null
+          if (description) {
+            const match = description.match(/\[ref: ([a-zA-Z0-9_-]+)\]/)
             if (match) {
-              ref = match[1]
-              desc = desc.replace(match[0], '').trim()
+              requestId = match[1]
+              description = description.replace(match[0], '').trim()
             }
           }
           return (
             <div key={t.id} className={`rounded-md border p-3 text-sm shadow bg-background/90 backdrop-blur ${t.variant === 'success' ? 'border-green-500 text-green-600' : t.variant === 'error' ? 'border-red-500 text-red-600' : 'border-border'}` }>
               {t.title && <div className="font-medium mb-0.5">{t.title}</div>}
-              {desc && <div className="opacity-90 leading-snug whitespace-pre-wrap">{desc}</div>}
-              {ref && (
-                <div className="mt-1 text-[10px] tracking-wide font-mono opacity-70 flex justify-between items-center">
-                  <span>ref</span>
-                  <span className="select-all">{ref}</span>
+              {description && <div className="opacity-90 leading-snug">{description}</div>}
+              {requestId && (
+                <div className="mt-1 text-xs font-mono opacity-60 border-t pt-1 truncate" title={`Request ID: ${requestId}`}>
+                  {requestId}
                 </div>
               )}
             </div>

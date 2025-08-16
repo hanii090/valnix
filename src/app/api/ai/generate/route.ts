@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkUsageLimit, incrementUsage, checkToolAccess } from '@/lib/usage'
+import { getPlanFromClaims } from '@/lib/auth/plan-claims'
+import { getDailyQuota, normalizePlan } from '@/lib/plan'
 import { getAIResponse } from '@/lib/getAIResponse'
 import { supabase } from '@/lib/supabase'
 import { type ToolId } from '@/lib/constants'
@@ -15,6 +17,7 @@ import {
   handleDatabaseError,
   withErrorHandling
 } from '@/lib/errors'
+import { requirePlan } from '@/lib/guards/requirePlan'
 
 interface GenerateRequest extends Record<string, unknown> {
   toolName: string
@@ -30,6 +33,10 @@ async function handleGenerate(request: NextRequest) {
   }
 
   const body: GenerateRequest = await request.json()
+
+  if (['high','premium','comprehensive'].includes(String(body.quality))) {
+    try { await requirePlan('starter') } catch { throw new ValidationError('Upgrade required for premium quality generations') }
+  }
   
   // Validate input
   validateRequiredFields(body, ['toolName', 'userInput'])
@@ -50,8 +57,18 @@ async function handleGenerate(request: NextRequest) {
     )
   }
 
-  // Check usage limits
-  const { canUse, remainingUses, dailyLimit, planName } = await checkUsageLimit(user.id)
+  // Determine plan from claims (fast, no DB) for primary quota gate
+  const claimPlan = normalizePlan(await getPlanFromClaims())
+  const dailyLimit = getDailyQuota(claimPlan)
+  const { canUse, remainingUses, dailyLimit: legacyDailyLimit, planName } = await checkUsageLimit(user.id)
+  // Prefer stricter of the two (should match); if drift detected, enforce lower remaining.
+  const effectiveDailyLimit = Math.min(dailyLimit, legacyDailyLimit)
+  const effectiveRemaining = remainingUses // already derived from legacy path; TODO: compute from claim-based once usage table stores unified count
+  if (!canUse) {
+    throw new RateLimitError(
+      'Usage limit exceeded. Please upgrade your plan to continue.',
+    )
+  }
   if (!canUse) {
     throw new RateLimitError(
       'Usage limit exceeded. Please upgrade your plan to continue.',
@@ -180,8 +197,8 @@ async function handleGenerate(request: NextRequest) {
       analysisId,
       quality,
       wordCount: responseContent.split(' ').length,
-      remainingUses: dailyLimit === Infinity ? Infinity : Math.max(0, remainingUses - 1),
-      planName
+  remainingUses: effectiveDailyLimit === Infinity ? Infinity : Math.max(0, effectiveRemaining - 1),
+  planName: planName || claimPlan
     }
   })
 }

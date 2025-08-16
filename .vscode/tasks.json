@@ -16,6 +16,69 @@
 			"label": "Install remark-gfm",
 			"type": "shell",
 			"command": "npm install remark-gfm"
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
+		},
+		{
+			"label": "Typecheck",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"args": [],
+			"isBackground": false
 		}
 	]
 }

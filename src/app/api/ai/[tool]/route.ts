@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { z } from 'zod'
 import { getAIResponse, qualitySettings } from '@/lib/ai/getAIResponse'
+import { requirePlan } from '@/lib/guards/requirePlan'
+import { getPlanFromClaims } from '@/lib/auth/plan-claims'
+import { getDailyQuota, normalizePlan } from '@/lib/plan'
 import { competitorAnalysisPrompt } from '@/lib/ai/tools/competitorAnalysis'
 import { ideaRefinerPrompt } from '@/lib/ai/tools/ideaRefiner'
 import { pitchGeneratorPrompt } from '@/lib/ai/tools/pitchGenerator'
@@ -51,8 +54,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ too
   const quality = (body.quality as 'quick' | 'standard' | 'comprehensive' | undefined) || 'standard'
   const parsed = TOOL_SCHEMAS[tool].safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: 'Validation error', details: parsed.error.flatten(), requestId }, { status: 422 })
+  if (['high','premium','comprehensive'].includes(quality)) {
+    try { await requirePlan('starter') } catch {
+      return NextResponse.json({ error: 'PAYWALL', message: 'Upgrade required for premium quality tiers', upgradeUrl: '/pricing', requestId }, { status: 402 })
+    }
+  }
+  const claimPlan = normalizePlan(await getPlanFromClaims())
   const usage = await getRemainingGenerations(user.id)
-  if (usage.remaining <= 0) return NextResponse.json({ error: 'Daily limit reached', plan: usage.plan, remaining: 0, requestId }, { status: 429 })
+  const dailyQuota = getDailyQuota(claimPlan)
+  if (usage.remaining <= 0) return NextResponse.json({ error: 'Daily limit reached', plan: usage.plan || claimPlan, remaining: 0, dailyQuota, requestId }, { status: 429 })
   // parsed.data already validated against corresponding schema; safe to cast via toolKey mapping
   const messages = (PROMPT_BUILDERS as Record<string, (i: unknown)=>{system:string;user:string}>)[toolKey](parsed.data)
   let ai

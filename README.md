@@ -206,6 +206,10 @@ The system tracks daily usage per user and enforces plan-based limits:
 
 Limits reset daily at midnight UTC via Supabase scheduled function.
 
+## 🧾 Billing & Plan Gating (Clerk)
+
+Clerk session token carries minimal `{ plan, features }` claims (configured in Clerk Dashboard). Middleware (`src/middleware.ts`) redirects free users from `/tools/*` to pricing. `/billing/success` forces a token refresh after checkout so upgraded plans appear instantly. Server routes use `requirePlan` to enforce premium quality tiers (HTTP 402). See `docs/billing.md` for details.
+
 ## 🎨 Customization
 
 ### Adding New AI Tools

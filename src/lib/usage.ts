@@ -1,5 +1,6 @@
 import { supabase, supabaseAdmin } from './supabase'
 import { getDailyLimit } from './plans'
+import { normalizePlan, getDailyQuota } from './plan'
 import { handleDatabaseError } from './errors'
 import { PLAN_LIMITS, type ToolId } from './constants'
 
@@ -42,10 +43,9 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
     if (subError) {
       console.error('Error fetching subscription:', subError)
       // Fallback to free plan if subscription not found
-  const planName = 'Free'
+      const planName = 'Free'
       const dailyLimit = getDailyLimit(planName)
-    const planInfo = PLAN_LIMITS.free
-      
+      const planInfo = PLAN_LIMITS.free
       return {
         canUse: true,
         currentUsage: 0,
@@ -57,11 +57,11 @@ export async function checkUsageLimit(userId: string): Promise<UsageResult> {
       }
     }
 
-  const planName = subscription?.plan_name || 'Free'
-    const dailyLimit = getDailyLimit(planName)
-    
+    const planName = subscription?.plan_name || 'Free'
+    // Legacy daily limit (UI) & canonical claim quota (PLANS) kept in sync; prefer PLANS for enforcement.
+    const dailyLimit = getDailyQuota(normalizePlan(planName))
     // Get plan info for tool access
-  const planInfo = getPlanInfoByName(planName)
+    const planInfo = getPlanInfoByName(planName)
 
     // Get today's usage
     const today = new Date().toISOString().split('T')[0]
@@ -263,11 +263,10 @@ export async function getUsageStats(userId: string) {
       .single()
 
   const planName = subscription?.plan_name || 'Free'
-    const dailyLimit = getDailyLimit(planName)
-    const todayCount = todayUsage?.count || 0
-    const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0
-    
-    // Get plan info for tools access
+  const dailyLimit = getDailyQuota(normalizePlan(planName))
+  const todayCount = todayUsage?.count || 0
+  const weekTotal = weekUsage?.reduce((sum, day) => sum + day.count, 0) || 0
+  // Get plan info for tools access
   const planInfo = getPlanInfoByName(planName)
 
     return {
