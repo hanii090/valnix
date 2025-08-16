@@ -1,27 +1,53 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-const isPublic = createRouteMatcher([
-  "/",
-  "/pricing",
+/**
+ * Public routes are accessible without auth and won't trigger protect().
+ * Auth pages are also public but signed-in users will be bounced to /dashboard.
+ */
+const isPublicRoute = createRouteMatcher([
+  "/",             // landing
+  "/pricing",      // pricing
   "/sign-in(.*)",
   "/sign-up(.*)",
-  "/api/webhooks(/.*)?",
+  "/api/webhooks(/.*)?", // webhooks must stay public
+  // Add other explicitly public marketing pages here
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
+  // DO NOT call currentUser() or anything async-heavy here. Edge only.
   const { userId } = await auth();
 
-  // Signed-in users shouldn't see sign-in/up
+  const pathname = req.nextUrl.pathname;
+
+  // If user is signed in and tries to access sign-in/up, send to dashboard (once)
   if (
     userId &&
-    (req.nextUrl.pathname.startsWith("/sign-in") ||
-      req.nextUrl.pathname.startsWith("/sign-up"))
+    (pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up"))
   ) {
-    return Response.redirect(new URL("/dashboard", req.url));
+    const url = new URL("/dashboard", req.url);
+    // Prevent redirect loops: only redirect if not already on /dashboard
+    if (pathname !== "/dashboard") {
+      return Response.redirect(url);
+    }
   }
 
-  // Protect everything else
-  if (!isPublic(req)) await auth.protect();
+  // Protect all non-public routes
+  if (!isPublicRoute(req)) {
+    await auth.protect(); // throws 401 → framework handles redirect by Clerk
+  }
+
+  // Otherwise, let the request through
 });
 
-export const config = { matcher: ["/((?!_next|.*\\..*).*)"] };
+// IMPORTANT: Narrow matcher to avoid static files and Next internals.
+// Avoid capturing all routes blindly.
+export const config = {
+  matcher: [
+    // Match all request paths except for the ones starting with:
+    // - _next (static files)
+    // - static files with extensions
+    // - favicon and images
+    "/((?!.+\\.(?:png|jpg|jpeg|gif|webp|ico|svg|css|js|map|txt)$|_next/|favicon.ico).*)",
+    "/", // include root explicitly
+  ],
+};
