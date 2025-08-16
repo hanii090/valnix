@@ -15,7 +15,7 @@ export default function DocsPage() {
         { title: 'Quick Start Guide', description: 'Get up and running in 5 minutes', time: '5 min' },
         { title: 'Creating Your First Business Plan', description: 'Step-by-step walkthrough', time: '10 min' },
         { title: 'Understanding AI Analysis', description: 'How our AI tools work', time: '8 min' },
-        { title: 'Account Setup & Billing', description: 'Manage your subscription', time: '3 min' }
+        { title: 'Account Setup & Payments', description: 'Manage your plan', time: '3 min' }
       ]
     },
     {

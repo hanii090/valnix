@@ -112,7 +112,7 @@ export default function TermsPage() {
                     <ul className="text-muted-foreground space-y-1 ml-4">
                       <li>• Create business plans for legitimate business purposes</li>
                       <li>• Use AI tools to generate business analyses and insights</li>
-                      <li>• Export and share your content as permitted by your subscription</li>
+                      <li>• Export and share your content as permitted by your plan</li>
                       <li>• Access customer support and documentation</li>
                     </ul>
                   </div>
@@ -124,7 +124,7 @@ export default function TermsPage() {
                       <li>• Attempt to reverse engineer or copy our AI models</li>
                       <li>• Use the service to compete with or create a similar service</li>
                       <li>• Share your account credentials with others</li>
-                      <li>• Circumvent usage limits or billing mechanisms</li>
+                      <li>• Circumvent usage limits or payment mechanisms</li>
                       <li>• Upload malicious code or attempt to hack the system</li>
                       <li>• Spam, harass, or abuse our support team</li>
                     </ul>
@@ -136,7 +136,7 @@ export default function TermsPage() {
                   <div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">Subscription Plans</h3>
                     <p className="text-muted-foreground">
-                      We offer various subscription plans with different features and usage limits. 
+                      We offer various plans with different features and usage limits.
                       Current pricing and features are available on our pricing page.
                     </p>
                   </div>
@@ -154,8 +154,8 @@ export default function TermsPage() {
                   <div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">Cancellation</h3>
                     <p className="text-muted-foreground">
-                      You may cancel your subscription at any time. Cancellation takes effect at the end 
-                      of your current billing period. You will retain access to paid features until then.
+                      You may cancel your plan at any time. Cancellation takes effect at the end
+                      of your current payment period. You will retain access to paid features until then.
                     </p>
                   </div>
                 </div>

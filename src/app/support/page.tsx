@@ -8,7 +8,7 @@ export default function SupportPage() {
   const supportChannels = [
     {
       title: 'Email Support',
-      description: 'Get help with technical issues, billing questions, or general inquiries',
+      description: 'Get help with technical issues, payment questions, or general inquiries',
       icon: Mail,
       contact: 'support@valnix.com',
       responseTime: '24 hours',
@@ -41,9 +41,9 @@ export default function SupportPage() {
       issues: [
         'How do I upgrade my plan?',
         'Payment failed or declined',
-        'Cancel my subscription',
+        'Cancel my plan',
         'Download invoice or receipt',
-        'Change billing information'
+        'Change payment information'
       ]
     },
     {

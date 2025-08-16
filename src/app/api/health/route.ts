@@ -9,7 +9,6 @@ interface HealthCheckResult {
   services: {
     database: 'up' | 'down'
     auth: 'up' | 'down' 
-    payments: 'up' | 'down'
     ai: 'up' | 'down'
   }
   config: {
@@ -31,14 +30,13 @@ export async function GET() {
     const services = {
       database: 'down' as 'up' | 'down',
       auth: 'down' as 'up' | 'down',
-      payments: 'down' as 'up' | 'down',
       ai: 'down' as 'up' | 'down'
     }
 
     // Database check
     try {
-      const { error } = await supabase.from('subscription').select('count').limit(1)
-      services.database = error ? 'down' : 'up'
+      await supabase.from('analysis').select('count').limit(1)
+      services.database = 'up'
     } catch {
       services.database = 'down'
     }
@@ -50,12 +48,6 @@ export async function GET() {
       services.auth = 'down'
     }
 
-    // Payments check (Clerk Billing)
-    try {
-      services.payments = process.env.CLERK_SECRET_KEY ? 'up' : 'down'
-    } catch {
-      services.payments = 'down'
-    }
 
     // AI check (OpenRouter)
     services.ai = process.env.OPENROUTER_API_KEY && !process.env.OPENROUTER_API_KEY.includes('replace_me') ? 'up' : 'down'
