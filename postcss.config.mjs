@@ -1,8 +1,13 @@
 import tailwindcss from '@tailwindcss/postcss'
+import autoprefixer from 'autoprefixer'
 
+// Next.js expects plugins either as an object map or array of functions. Some versions
+// mis-detect when provided an array containing instantiated plugin objects. Use object map.
 const config = {
-  // Use explicit imported plugin so PostCSS (via Vite/Vitest) gets a valid function object
-  plugins: [tailwindcss()],
-};
+  plugins: {
+    tailwindcss,
+    autoprefixer,
+  },
+}
 
-export default config;
+export default config
