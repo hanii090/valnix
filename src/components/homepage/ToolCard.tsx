@@ -11,14 +11,12 @@ import { PLAN_LIMITS, type ToolId } from '@/lib/constants';
 // interface removed: use the ToolId-typed version below
 
 // Determine the required plan for a tool
-function getRequiredPlan(toolId: ToolId): 'Free' | 'Pro' | 'Plus' {
-  if ((PLAN_LIMITS.free.allowedTools as readonly ToolId[]).includes(toolId)) {
-    return 'Free'
-  } else if ((PLAN_LIMITS.pro.allowedTools as readonly ToolId[]).includes(toolId)) {
-    return 'Pro'
-  } else {
-    return 'Plus'
-  }
+interface PlanLimitShape { allowedTools: readonly ToolId[] }
+function getRequiredPlan(toolId: ToolId): 'Free' | 'Starter' | 'Pro' {
+  const limits = PLAN_LIMITS as Record<string, PlanLimitShape>
+  if (limits.free && limits.free.allowedTools.includes(toolId)) return 'Free'
+  if (limits.starter && limits.starter.allowedTools.includes(toolId)) return 'Starter'
+  return 'Pro'
 }
 
 interface ToolCardProps {

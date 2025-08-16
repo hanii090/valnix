@@ -64,7 +64,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ too
   const dailyQuota = getDailyQuota(claimPlan)
   if (usage.remaining <= 0) return NextResponse.json({ error: 'Daily limit reached', plan: usage.plan || claimPlan, remaining: 0, dailyQuota, requestId }, { status: 429 })
   // parsed.data already validated against corresponding schema; safe to cast via toolKey mapping
-  const messages = (PROMPT_BUILDERS as Record<string, (i: unknown)=>{system:string;user:string}>)[toolKey](parsed.data)
+  const builder = (PROMPT_BUILDERS as Record<string, (i: unknown)=>{system:string;user:string}>)[toolKey]
+  if (!builder) return NextResponse.json({ error: 'Unknown builder', requestId }, { status: 400 })
+  const messages = builder(parsed.data)
   let ai
   try {
     ai = await getAIResponse(messages, qualitySettings(quality))

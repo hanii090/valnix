@@ -40,10 +40,10 @@ export function DocumentToolbar({ title, content, filename, onWrapToggle, classN
         title,
         content,
         subject: `${title} Report`,
-        companyName: company,
+        ...(company ? { companyName: company } : {}),
         includeBranding: branding.pdf.includeBranding,
         watermark: branding.pdf.watermark,
-        watermarkText: branding.pdf.watermarkText,
+        ...(branding.pdf.watermarkText ? { watermarkText: branding.pdf.watermarkText } : {}),
       })
       downloadPDF(bytes, safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`)
     } else {

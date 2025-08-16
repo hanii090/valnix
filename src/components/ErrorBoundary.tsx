@@ -13,8 +13,8 @@ interface Props {
 
 interface State {
   hasError: boolean
-  error?: Error
-  errorInfo?: ErrorInfo
+  error?: Error | undefined
+  errorInfo?: ErrorInfo | undefined
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -41,10 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
     }
     
     // Store additional details for debugging but don't expose in UI
-    this.setState({
-      error,
-      errorInfo
-    })
+  this.setState({ hasError: false, error: new Error(''), errorInfo: { componentStack: '' } as React.ErrorInfo })
 
     // Check for auth-related errors
     const isAuthError = 
@@ -81,7 +78,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   private handleReset = () => {
-    this.setState({ hasError: false, error: undefined, errorInfo: undefined })
+    this.setState({ hasError: false })
   }
 
   private handleReload = () => {

@@ -6,7 +6,7 @@ import { clerkClient } from '@clerk/nextjs/server'
 export async function POST(req: NextRequest) {
   const admin = await requireAdminAPI()
   if ('error' in admin) {
-    return NextResponse.json({ error: admin.error }, { status: admin.status })
+  return NextResponse.json({ error: admin.error }, { status: admin.status ?? 401 })
   }
 
   try {

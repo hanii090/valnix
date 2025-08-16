@@ -126,7 +126,7 @@ function ToolCardInner({ tool, locked, badge, minPlan }: { tool: (typeof TOOLS_M
       </div>
       {locked && (
         <div className="mt-3 text-[11px] leading-snug text-muted-foreground relative pr-2">
-          <span className="inline-block">Requires {minPlan && PLAN_LIMITS[minPlan].name} plan.</span>{' '}
+          {minPlan && <span className="inline-block">Requires {PLAN_LIMITS[minPlan].name} plan.</span>}{' '}
           <span className="text-brand/80 font-medium">Click to upgrade →</span>
         </div>
       )}
@@ -144,7 +144,9 @@ function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: PlanK
         <DialogHeader>
           <DialogTitle>Unlock {state?.id.replace(/-/g,' ')}</DialogTitle>
           <DialogDescription>
-            This tool requires the {minPlan && PLAN_LIMITS[minPlan].name} plan. Upgrade now to access advanced capabilities and higher daily limits.
+            {minPlan ? (
+              <>This tool requires the {PLAN_LIMITS[minPlan]?.name} plan. Upgrade now to access advanced capabilities and higher daily limits.</>
+            ) : 'Select a tool to view upgrade details.'}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 overflow-x-auto">
@@ -175,7 +177,7 @@ function UpgradeDialog({ state, onClose }: { state: { id: string; minPlan: PlanK
           <Button variant="outline" onClick={onClose}>Maybe Later</Button>
           {minPlan && (
             <Button asChild>
-              <Link href={`/pricing?upgrade=1&plan=${minPlan}&redirect_url=/tools/${state?.id}`}>Upgrade to {PLAN_LIMITS[minPlan].name}</Link>
+              <Link href={`/pricing?upgrade=1&plan=${minPlan}&redirect_url=/tools/${state?.id}`}>Upgrade to {PLAN_LIMITS[minPlan]?.name}</Link>
             </Button>
           )}
         </DialogFooter>

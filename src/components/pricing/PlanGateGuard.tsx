@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Lock, ArrowRight, Sparkles } from 'lucide-react'
 import { usePlan } from '@/hooks/usePlan'
 import { TOOLS, PLAN_LIMITS, ToolId } from '@/lib/constants'
+import { PLANS, normalizePlan, isToolAllowed as planIsToolAllowed } from '@/lib/plan'
 import Link from 'next/link'
 
 interface PlanGateGuardProps {
@@ -22,7 +23,8 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
   const [checking, setChecking] = useState(true)
 
   const tool = TOOLS.find(t => t.id === toolId)
-  const currentPlan = PLAN_LIMITS[planName as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.free
+  const currentPlanId = normalizePlan(planName)
+  const currentPlan = PLANS[currentPlanId]
 
   useEffect(() => {
     if (!loading) {
@@ -42,18 +44,15 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
   }
 
   // Check if tool is allowed for current plan
-  const hasAccess = isToolAllowed(toolId)
+  const hasAccess = isToolAllowed(toolId) || planIsToolAllowed(currentPlanId, toolId, PLAN_LIMITS[currentPlanId].allowedTools)
 
   if (hasAccess) {
     return <>{children}</>
   }
 
   // Find which plan includes this tool
-  const requiredPlan = Object.entries(PLAN_LIMITS).find(([, plan]) => 
-    (plan.allowedTools as readonly ToolId[]).includes(toolId)
-  )
-
-  const [requiredPlanKey, requiredPlanDetails] = requiredPlan || ['starter', PLAN_LIMITS.starter]
+  const requiredPlan = (['starter','pro'] as const).find(pid => (PLAN_LIMITS[pid].allowedTools as readonly ToolId[]).includes(toolId)) || 'starter'
+  const requiredPlanDetails = PLAN_LIMITS[requiredPlan]
 
   if (!showUpgradePrompt) {
     return null
@@ -84,9 +83,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
               Current Plan
             </Badge>
             <p className="font-medium">{currentPlan.name}</p>
-            <p className="text-xs text-muted-foreground">
-              Daily limit: {currentPlan.dailyLimit}
-            </p>
+            {/* Daily limit now derived server-side; UI keeps previous line removed */}
           </div>
           
           <ArrowRight className="w-5 h-5 text-muted-foreground" />
@@ -96,9 +93,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
               Required Plan
             </Badge>
             <p className="font-medium">{requiredPlanDetails.name}</p>
-            <p className="text-xs text-muted-foreground">
-              Daily limit: {requiredPlanDetails.dailyLimit}
-            </p>
+            {/* Daily limit display removed to avoid duplication */}
           </div>
         </div>
 
@@ -109,7 +104,7 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
             <span className="font-medium text-sm">Upgrade Benefits</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-            {requiredPlanDetails.features.slice(0, 4).map((feature, idx) => (
+            {(requiredPlanDetails?.features || []).slice(0, 4).map((feature, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-brand"></div>
                 <span className="text-muted-foreground">{feature}</span>
@@ -128,9 +123,9 @@ export function PlanGateGuard({ toolId, children, showUpgradePrompt = true }: Pl
             Go Back
           </Button>
           
-          <Link href={`/pricing?upgrade=1&plan=${requiredPlanKey}&redirect_url=${encodeURIComponent(`/tools/${toolId}`)}`} className="flex-1">
+          <Link href={`/pricing?upgrade=1&plan=${requiredPlan}&redirect_url=${encodeURIComponent(`/tools/${toolId}`)}`} className="flex-1">
             <Button className="w-full bg-gradient-to-r from-brand to-brand/80 text-black hover:from-brand/90 hover:to-brand/70">
-              Upgrade to {requiredPlanDetails.name}
+              Upgrade to {requiredPlanDetails?.name || 'Starter'}
             </Button>
           </Link>
         </div>

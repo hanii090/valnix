@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           let requestId: string | null = null
           if (description) {
             const match = description.match(/\[ref: ([a-zA-Z0-9_-]+)\]/)
-            if (match) {
+            if (match && match[1]) {
               requestId = match[1]
               description = description.replace(match[0], '').trim()
             }

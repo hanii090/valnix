@@ -9,36 +9,29 @@ export const BRAND_COLORS = {
   dark: '#0C0C0F',
 } as const;
 
-// Canonical plan limits (server + client). Use dailyLimit consistently (was dailyGenerations).
-// Updated plan tiers: free, pro, plus (replaces legacy: free, starter, pro)
-// Backward compatibility: Anywhere persisting legacy 'Starter' will be normalized to 'Pro'.
-// Spec tiers: Free (3), Starter (50), Pro (200). All tools available; gating via daily limit.
-export const PLAN_LIMITS = {
-  free: {
-    name: 'Free',
-    price: 0,
-    dailyLimit: 3,
-    toolsAccess: 6,
-    features: ['3 AI generations/day', 'Access to all tools (usage limited)', 'Community support'],
-    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
-  },
-  starter: {
-    name: 'Starter',
-    price: 9.99,
-    dailyLimit: 50,
-    toolsAccess: 6,
-    features: ['50 AI generations/day', 'All tools', 'PDF export', 'Priority queue'],
-    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
-  },
-  pro: {
-    name: 'Pro',
-    price: 17.99,
-    dailyLimit: 200,
-    toolsAccess: 6,
-    features: ['200 AI generations/day', 'All tools', 'Advanced exports', 'Priority support'],
-    allowedTools: ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator']
-  }
-} as const;
+// PLAN_LIMITS adapter derived from canonical PLANS (see plan.ts) to avoid duplication.
+// TODO: Migrate UI to consume PLANS helpers directly and remove this adapter.
+import { PLANS, type PlanId, normalizePlan } from './plan'
+export interface UiPlanLimit { name: string; price: number; dailyLimit: number; toolsAccess: number; features: string[]; allowedTools: readonly string[] }
+const ALLOWED_TOOLS_ALL = ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator'] as const
+type StrictPlanLimits = { free: UiPlanLimit; starter: UiPlanLimit; pro: UiPlanLimit }
+const derivePlan = (id: PlanId): UiPlanLimit => ({
+  name: PLANS[id].name,
+  price: PLANS[id].monthlyPrice,
+  dailyLimit: PLANS[id].quota.generationsPerDay,
+  toolsAccess: ALLOWED_TOOLS_ALL.length,
+  features: PLANS[id].features,
+  allowedTools: ALLOWED_TOOLS_ALL
+})
+export const PLAN_LIMITS: StrictPlanLimits = {
+  free: derivePlan('free'),
+  starter: derivePlan('starter'),
+  pro: derivePlan('pro')
+}
+
+export function getUiPlan(planName: string): UiPlanLimit {
+  return PLAN_LIMITS[normalizePlan(planName)]
+}
 
 export const TOOLS = [
   {

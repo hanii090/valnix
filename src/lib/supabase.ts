@@ -37,6 +37,7 @@ export interface Usage {
 export interface Subscription {
   user_id: string
   // Legacy values: 'Starter', 'Business' map to 'Pro' and 'Plus' respectively in UI logic
+  // Legacy values plus/business are normalized elsewhere; keep union but collapse in normalizePlan
   plan_name: 'Free' | 'Starter' | 'Pro' | 'Plus' | 'Business'
   renew_at?: string
   created_at: string

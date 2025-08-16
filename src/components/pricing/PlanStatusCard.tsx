@@ -13,7 +13,7 @@ import {
   Sparkles 
 } from 'lucide-react'
 import { usePlan } from '@/hooks/usePlan'
-import { PLAN_LIMITS } from '@/lib/constants'
+import { PLANS, normalizePlan } from '@/lib/plan'
 import Link from 'next/link'
 
 interface PlanStatusCardProps {
@@ -39,23 +39,26 @@ export function PlanStatusCard({ showUpgradeButton = true, compact = false, clas
     )
   }
 
-  const currentPlan = PLAN_LIMITS[planName as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.free
+  const planId = normalizePlan(planName)
+  const currentPlan = PLANS[planId]
   const usagePercentage = dailyLimit === Infinity || dailyLimit === null ? 0 : Math.round(((today || 0) / dailyLimit) * 100)
   const isLimitReached = remaining !== null && remaining <= 0 && dailyLimit !== Infinity && dailyLimit !== null
   const isLowUsage = remaining !== null && remaining <= 2 && dailyLimit !== Infinity && dailyLimit !== null
 
   const getPlanIcon = (plan: string) => {
-    switch (plan.toLowerCase()) {
-  case 'pro': return <Crown className="w-4 h-4 text-yellow-500" />
-      case 'pro': return <Zap className="w-4 h-4 text-purple-500" />
+    const id = normalizePlan(plan)
+    switch (id) {
+      case 'pro': return <Crown className="w-4 h-4 text-yellow-500" />
+      case 'starter': return <Zap className="w-4 h-4 text-purple-500" />
       default: return <Sparkles className="w-4 h-4 text-blue-500" />
     }
   }
 
   const getPlanColor = (plan: string) => {
-    switch (plan.toLowerCase()) {
-  case 'pro': return 'from-yellow-500/20 to-orange-500/20 border-yellow-500/30'
+    const id = normalizePlan(plan)
+    switch (id) {
       case 'pro': return 'from-purple-500/20 to-pink-500/20 border-purple-500/30'
+      case 'starter': return 'from-yellow-500/20 to-orange-500/20 border-yellow-500/30'
       default: return 'from-blue-500/20 to-cyan-500/20 border-blue-500/30'
     }
   }
@@ -98,7 +101,7 @@ export function PlanStatusCard({ showUpgradeButton = true, compact = false, clas
             <div>
               <h3 className="font-semibold text-lg">{currentPlan.name} Plan</h3>
               <p className="text-sm text-muted-foreground">
-                {currentPlan.toolsAccess} tools • {dailyLimit === Infinity ? 'Unlimited' : `${dailyLimit} daily`} generations
+                {dailyLimit === Infinity ? 'Unlimited' : `${dailyLimit} daily`} generations
               </p>
             </div>
           </div>

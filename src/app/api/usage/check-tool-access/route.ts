@@ -43,9 +43,9 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     return await handleCheckToolAccess(request)
   } catch (error) {
     const appError = error instanceof Error ? error : new Error(String(error))
-    return createErrorResponse(appError, {
-      url: request.url,
-      userAgent: request.headers.get('user-agent') || undefined,
-    })
+  const ctx: Record<string, unknown> = { url: request.url }
+  const ua = request.headers.get('user-agent')
+  if (ua) ctx.userAgent = ua
+  return createErrorResponse(appError, ctx)
   }
 })

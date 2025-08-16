@@ -1,54 +1,38 @@
-import { PLAN_LIMITS } from './constants'
+// DEPRECATED: Adapter layer over unified plan module in ./plan
+// TODO: Remove usages importing from '@/lib/plans' and switch to '@/lib/plan'
 
-// Raw plan metadata shared across client and server (single source of truth + clerk extras)
-const RAW_PLANS = {
-  free: {
-    name: PLAN_LIMITS.free.name,
-    price: PLAN_LIMITS.free.price,
-    interval: null,
-    dailyLimit: PLAN_LIMITS.free.dailyLimit,
-    featuresCount: PLAN_LIMITS.free.features.length,
-    features: PLAN_LIMITS.free.features,
-  },
-  starter: {
-    name: PLAN_LIMITS.starter.name,
-    price: PLAN_LIMITS.starter.price,
-    yearlyPrice: 99.90,
-    interval: 'month' as const,
-    dailyLimit: PLAN_LIMITS.starter.dailyLimit,
-    featuresCount: PLAN_LIMITS.starter.features.length,
-    features: PLAN_LIMITS.starter.features,
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_STARTER_PLAN_ID || ''
-  },
-  pro: {
-    name: PLAN_LIMITS.pro.name,
-    price: PLAN_LIMITS.pro.price,
-    yearlyPrice: 179.90,
-    interval: 'month' as const,
-    dailyLimit: PLAN_LIMITS.pro.dailyLimit,
-    featuresCount: PLAN_LIMITS.pro.features.length,
-    features: PLAN_LIMITS.pro.features,
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID || ''
-  }
-} as const
+import { PLANS, normalizePlan, getDailyQuota } from './plan'
 
-export type PlanName = keyof typeof RAW_PLANS
+export type PlanName = keyof typeof PLANS
 
-// Client-safe plans without Stripe price IDs
-export const PRICING_PLANS = RAW_PLANS
+type PricingPlanShape = {
+  name: string
+  price: number
+  yearlyPrice?: number
+  interval: 'month' | null
+  dailyLimit: number
+  featuresCount: number
+  features: string[]
+  clerkPlanId?: string | undefined
+}
+
+export const PRICING_PLANS: Record<PlanName, PricingPlanShape> = Object.fromEntries(
+  Object.values(PLANS).map(p => [p.id, {
+    name: p.name,
+    price: p.monthlyPrice,
+    yearlyPrice: p.yearlyPrice,
+    interval: p.id === 'free' ? null : 'month',
+    dailyLimit: p.quota.generationsPerDay,
+    featuresCount: p.features.length,
+    features: p.features,
+    clerkPlanId: p.clerkPlanId
+  }])
+) as Record<PlanName, PricingPlanShape>
 
 export function getPlanByName(planName: string) {
-  const normalized = planName.toLowerCase()
-  // Backward compatibility mapping
-  const legacyMap: Record<string, PlanName> = {
-    business: 'pro',
-    plus: 'pro'
-  }
-  const key = (legacyMap[normalized] || normalized) as PlanName
-  return PRICING_PLANS[key] || null
+  return PRICING_PLANS[normalizePlan(planName)] || null
 }
 
 export function getDailyLimit(planName: string): number {
-  const plan = getPlanByName(planName)
-  return plan?.dailyLimit ?? 1
+  return getDailyQuota(normalizePlan(planName))
 }

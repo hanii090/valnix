@@ -60,8 +60,8 @@ function buildTOC(markdown: string) {
   for (const line of lines) {
     const match = /^(#{1,4})\s+(.+)$/.exec(line.trim())
     if (match) {
-      const level = match[1].length
-      const text = match[2].replace(/[`*_]/g, '')
+  const level = match?.[1]?.length ?? 0
+  const text = match?.[2]?.replace(/[`*_]/g, '') ?? ''
       const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
       headings.push({ level, text, id })
     }
@@ -84,9 +84,9 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   .map((line: string) => {
       const h = /^(#{1,4})\s+(.+)$/.exec(line)
       if (h) {
-        const level = h[1].length
+  const level = h?.[1]?.length ?? 0
         const raw = h[2]
-        const id = raw.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+  const id = (raw ?? '').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
         return `<h${level} id="${id}" class="scroll-mt-24">${raw}</h${level}>`
       }
       if (line.trim() === '') return '<br />'

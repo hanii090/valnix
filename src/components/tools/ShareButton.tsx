@@ -5,11 +5,8 @@ import { Share2 } from 'lucide-react'
 
 export function ShareButton({ title, text }: { title: string; text: string }) {
   const onShare = async () => {
-    const shareData = {
-      title,
-      text,
-      url: typeof window !== 'undefined' ? window.location.href : undefined,
-    }
+  const url = typeof window !== 'undefined' ? window.location.href : ''
+  const shareData: ShareData = url ? { title, text, url } : { title, text }
     try {
       if (navigator.share) {
         await navigator.share(shareData)

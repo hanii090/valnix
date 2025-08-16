@@ -60,8 +60,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-      <ClerkProvider
-      publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+  <ClerkProvider
+  {...(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? { publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY } : {})}
+  routerPush={(to)=>{ if (typeof window !== 'undefined') window.location.assign(to) }}
+  routerReplace={(to)=>{ if (typeof window !== 'undefined') window.location.replace(to) }}
       appearance={{
         variables: {
           colorPrimary: 'var(--color-brand)',

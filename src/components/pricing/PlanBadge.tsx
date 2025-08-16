@@ -19,7 +19,7 @@ import {
   Sparkles 
 } from 'lucide-react'
 import { usePlan } from '@/hooks/usePlan'
-import { PLAN_LIMITS } from '@/lib/constants'
+import { PLANS, normalizePlan } from '@/lib/plan'
 import Link from 'next/link'
 
 interface PlanBadgeProps {
@@ -44,20 +44,21 @@ export function PlanBadge({ showDropdown = true, compact = false, className = ''
     )
   }
 
-  const currentPlan = PLAN_LIMITS[planName as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.free
+  const planId = normalizePlan(planName)
+  const currentPlan = PLANS[planId]
   
   const getPlanIcon = () => {
-    switch (planName.toLowerCase()) {
-  case 'pro': return <Crown className="w-3 h-3" />
-      case 'pro': return <Zap className="w-3 h-3" />
+    switch (planId) {
+      case 'pro': return <Crown className="w-3 h-3" />
+      case 'starter': return <Zap className="w-3 h-3" />
       default: return <Sparkles className="w-3 h-3" />
     }
   }
 
   const getPlanColor = () => {
-    switch (planName.toLowerCase()) {
-  case 'pro': return 'bg-gradient-to-r from-yellow-500 to-orange-500 text-black'
+    switch (planId) {
       case 'pro': return 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+      case 'starter': return 'bg-gradient-to-r from-yellow-500 to-orange-500 text-black'
       default: return 'bg-muted text-muted-foreground'
     }
   }
@@ -112,10 +113,7 @@ export function PlanBadge({ showDropdown = true, compact = false, className = ''
                 {remaining === null || dailyLimit === null ? '...' : `${dailyLimit - (remaining || 0)} / ${dailyLimit === Infinity ? '∞' : dailyLimit}`}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span>Tools access:</span>
-              <span>{currentPlan.toolsAccess} tools</span>
-            </div>
+            {/* Tools access removed: derive dynamically if needed */}
           </div>
 
           {/* Warning */}

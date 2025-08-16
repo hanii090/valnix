@@ -273,6 +273,7 @@ export function GuidedOnboarding({ isOpen, onClose, onComplete }: GuidedOnboardi
 
   if (!isOpen) return null
 
+  if (!currentStepData) return null
   const IconComponent = currentStepData.icon
 
   return (

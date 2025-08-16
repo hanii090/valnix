@@ -51,7 +51,7 @@ export function ExportOptionsDialog({
             <input
               className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
               value={company}
-              onChange={(e) => setCompany(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCompany(e.target.value)}
               placeholder="Acme Inc."
             />
           </div>
@@ -71,7 +71,7 @@ export function ExportOptionsDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={() => onConfirm({ filename, company: company || undefined, format })}>Export</Button>
+          <Button onClick={() => onConfirm({ filename, ...(company ? { company } : {}), format })}>Export</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

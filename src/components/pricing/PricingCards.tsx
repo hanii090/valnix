@@ -116,10 +116,14 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
           const isRecommended = isUpgradeFlow ? isHighlighted : key === 'pro'
           
           const price = isPaid
-            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
+            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice || (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price * 12) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
             : (plans || PRICING_PLANS).free.price
           const yearlyDiscount = isPaid && interval === 'year'
-            ? getYearlyDiscount((plans || PRICING_PLANS)[key as 'starter' | 'pro'].price, (plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice)
+            ? (() => {
+                const planDef = (plans || PRICING_PLANS)[key as 'starter' | 'pro']
+                if (!planDef.yearlyPrice) return 0
+                return getYearlyDiscount(planDef.price, planDef.yearlyPrice)
+              })()
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 

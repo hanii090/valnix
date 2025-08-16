@@ -114,7 +114,7 @@ export default async function PricingPage({
         {/* Pricing Cards */}
         <PricingCards 
           currentPlan={currentPlan} 
-          highlightPlan={suggestedPlan}
+          {...(suggestedPlan ? { highlightPlan: suggestedPlan } : {})}
           isUpgradeFlow={isUpgradeFlow}
         />
 

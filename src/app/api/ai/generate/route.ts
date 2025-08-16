@@ -238,14 +238,16 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     }
     
     // For development mode, we'll return a more detailed error
-    const additionalContext = {
+    const additionalContext: Record<string, unknown> = {
       url: request.url,
       method: request.method,
-      userAgent: request.headers.get('user-agent') || undefined,
-      ip: request.headers.get('x-forwarded-for') || undefined,
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'unknown'
     }
+    const ua = request.headers.get('user-agent')
+    if (ua) additionalContext.userAgent = ua
+    const ip = request.headers.get('x-forwarded-for')
+    if (ip) additionalContext.ip = ip
     
     return createErrorResponse(appError, additionalContext)
   }

@@ -62,7 +62,7 @@ async function getCmsPosts(): Promise<Post[]> {
     return (data as Row[]).map((p) => ({
       slug: p.slug,
       title: p.title,
-      description: p.description,
+      description: p.description ?? '',
       category: p.category || 'Article',
       date: p.published_at || p.created_at || new Date().toISOString(),
       author: p.author || 'Valnix Team'

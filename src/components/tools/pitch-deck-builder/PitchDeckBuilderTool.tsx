@@ -52,7 +52,9 @@ export function PitchDeckBuilderTool() {
   const handleGenerate = async () => {
     if (!problem.trim() || !market.trim() || !solution.trim()) return
     if (canUse === false) { setShowUpgrade(true); return }
-    const payload: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim() || undefined, model: model.trim() || undefined }
+  const tractionVal = traction.trim()
+  const modelVal = model.trim()
+  const payload: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), ...(tractionVal ? { traction: tractionVal } : {}), ...(modelVal ? { model: modelVal } : {}) }
     const res = await generate(payload, { quality: 'comprehensive' })
     await refreshUsage().catch(()=>{})
     if (res.ok) {
@@ -131,7 +133,8 @@ export function PitchDeckBuilderTool() {
               </div>
               <FollowUpBox onAsk={async(q)=>{
                 if(!result?.markdown) throw new Error('Generate a result first')
-                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim()||undefined, model: model.trim()||undefined }
+                const tVal = traction.trim(); const mVal = model.trim();
+                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), ...(tVal?{traction:tVal}:{}) , ...(mVal?{model:mVal}:{}) }
                 const appended = await askFollowUp(q, result.markdown, base)
                 setResult(r=> r? { ...r, markdown: appended.appended }: r)
                 return appended.followMarkdown
@@ -143,7 +146,8 @@ export function PitchDeckBuilderTool() {
               <MarkdownRenderer content={result.markdown} />
               <div className="mt-6"><FollowUpBox onAsk={async(q)=>{
                 if(!result?.markdown) throw new Error('Generate a result first')
-                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), traction: traction.trim()||undefined, model: model.trim()||undefined }
+                const tVal2 = traction.trim(); const mVal2 = model.trim();
+                const base: PitchDeckInput = { problem: problem.trim(), market: market.trim(), solution: solution.trim(), ...(tVal2?{traction:tVal2}:{}) , ...(mVal2?{model:mVal2}:{}) }
                 const appended = await askFollowUp(q, result.markdown, base)
                 setResult(r=> r? { ...r, markdown: appended.appended }: r)
                 return appended.followMarkdown
