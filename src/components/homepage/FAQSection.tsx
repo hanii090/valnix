@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     question: "Can I upgrade or downgrade my plan anytime?",
-    answer: "Yes, you can upgrade or downgrade your subscription at any time. Changes take effect immediately, and you'll be charged or credited on a pro-rated basis."
+    answer: "Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately, and you'll be charged or credited on a pro-rated basis."
   },
   {
     question: "How accurate are the AI-generated business plans?",
@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     question: "Do you offer refunds?",
-    answer: "We offer a 7-day money-back guarantee for all paid plans. If you're not satisfied with Valnix, contact our support team for a full refund within 7 days of your subscription."
+    answer: "We offer a 7-day money-back guarantee for all paid plans. If you're not satisfied with Valnix, contact our support team for a full refund within 7 days of your purchase."
   },
   {
     question: "Is my business data secure?",

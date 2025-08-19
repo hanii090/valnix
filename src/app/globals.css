@@ -3,6 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root { overscroll-behavior-y: contain; }
+button, input, textarea { touch-action: manipulation; }
+html, body { height: 100%; }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

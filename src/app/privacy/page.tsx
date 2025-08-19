@@ -88,7 +88,7 @@ export default function PrivacyPage() {
                   <div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">Payment Information</h3>
                     <p className="text-muted-foreground">
-                      For paid subscriptions, we collect billing information through our payment 
+                      For paid plans, we collect payment information through our payment
                       processor. We do not store your payment card details on our servers.
                     </p>
                   </div>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
                       <li>• Provide access to AI-powered business planning tools</li>
                       <li>• Generate personalized business analyses and recommendations</li>
                       <li>• Store and retrieve your business plans and content</li>
-                      <li>• Process payments and manage subscriptions</li>
+                      <li>• Process payments and manage plans</li>
                     </ul>
                   </div>
                   

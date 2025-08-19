@@ -1,28 +1,53 @@
-import { NextResponse } from 'next/server'
-import { auth, clerkMiddleware } from '@clerk/nextjs/server'
-import type { PlanId } from '@/lib/plan'
-import { isPublicPath, isPrivatePath } from '@/constants/routes'
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-interface SessionClaimsShape { plan?: string }
-interface AuthShape { userId?: string | null; sessionClaims?: SessionClaimsShape }
+/**
+ * Public routes are accessible without auth and won't trigger protect().
+ * Auth pages are also public but signed-in users will be bounced to /dashboard.
+ */
+const isPublicRoute = createRouteMatcher([
+  "/",             // landing
+  "/pricing",      // pricing
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/api/webhooks(/.*)?", // webhooks must stay public
+  // Add other explicitly public marketing pages here
+]);
 
-export default clerkMiddleware(async (_auth, req) => {
-  const pathname = req.nextUrl.pathname
-  if (isPublicPath(pathname)) return
-  if (isPrivatePath(pathname)) await _auth.protect()
+export default clerkMiddleware(async (auth, req) => {
+  // DO NOT call currentUser() or anything async-heavy here. Edge only.
+  const { userId } = await auth();
 
-  // Paywall example: gate all /tools routes for free users (they can still view limited daily generations inside tool UIs if you prefer finer control in UI)
-  if (pathname.startsWith('/tools')) {
-  const a = (await auth()) as unknown as AuthShape
-  const plan = (a.sessionClaims?.plan as PlanId) || 'free'
-    if (plan === 'free') {
-      const url = req.nextUrl.clone()
-      url.pathname = '/pricing'
-      url.searchParams.set('upgrade','1')
-      url.searchParams.set('redirect_url', pathname)
-      return NextResponse.redirect(url)
+  const pathname = req.nextUrl.pathname;
+
+  // If user is signed in and tries to access sign-in/up, send to dashboard (once)
+  if (
+    userId &&
+    (pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up"))
+  ) {
+    const url = new URL("/dashboard", req.url);
+    // Prevent redirect loops: only redirect if not already on /dashboard
+    if (pathname !== "/dashboard") {
+      return Response.redirect(url);
     }
   }
-})
 
-export const config = { matcher: ['/((?!.*\\..*|_next|_vercel|_static|_document).*)','/','/(api|trpc)(.*)'] }
+  // Protect all non-public routes
+  if (!isPublicRoute(req)) {
+    await auth.protect(); // throws 401 → framework handles redirect by Clerk
+  }
+
+  // Otherwise, let the request through
+});
+
+// IMPORTANT: Narrow matcher to avoid static files and Next internals.
+// Avoid capturing all routes blindly.
+export const config = {
+  matcher: [
+    // Match all request paths except for the ones starting with:
+    // - _next (static files)
+    // - static files with extensions
+    // - favicon and images
+    "/((?!.+\\.(?:png|jpg|jpeg|gif|webp|ico|svg|css|js|map|txt)$|_next/|favicon.ico).*)",
+    "/", // include root explicitly
+  ],
+};

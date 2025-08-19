@@ -4,6 +4,10 @@
 const config = {
   plugins: {
     '@tailwindcss/postcss': {},
+<<<<<<< HEAD
+=======
+    autoprefixer: {},
+>>>>>>> 31cc085d9eff7ea2f2c39fc9d5457332c16f8a70
   },
 }
 

@@ -8,7 +8,6 @@ interface UnifiedPlanDef {
   yearlyPrice?: number
   quota: { generationsPerDay: number }
   features: string[]
-  clerkPlanId?: string | undefined
 }
 
 const legacyMap: Record<string, PlanId> = {
@@ -33,8 +32,7 @@ export const PLANS: Record<PlanId, UnifiedPlanDef> = {
     monthlyPrice: 9.99,
     yearlyPrice: 99.9,
     quota: { generationsPerDay: 50 },
-    features: ['50 AI generations/day', 'All tools', 'PDF export', 'Priority queue'],
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_STARTER_PLAN_ID
+    features: ['50 AI generations/day', 'All tools', 'PDF export', 'Priority queue']
   },
   pro: {
     id: 'pro',
@@ -42,8 +40,7 @@ export const PLANS: Record<PlanId, UnifiedPlanDef> = {
     monthlyPrice: 17.99,
     yearlyPrice: 179.9,
     quota: { generationsPerDay: 200 },
-    features: ['200 AI generations/day', 'All tools', 'Advanced exports', 'Priority support'],
-    clerkPlanId: process.env.NEXT_PUBLIC_CLERK_PRO_PLAN_ID
+    features: ['200 AI generations/day', 'All tools', 'Advanced exports', 'Priority support']
   }
 }
 

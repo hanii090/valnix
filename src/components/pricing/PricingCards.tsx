@@ -4,10 +4,9 @@ import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PRICING_PLANS } from '@/lib/plans'
+import { PRICING_PLANS } from '@/lib/pricingPlans'
 import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
-import { ClerkUpgradeButton } from '@/components/pricing/ClerkUpgradeButton'
 
 
 type Currency = 'USD' | 'EUR' | 'GBP'
@@ -30,7 +29,7 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
   })
   const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(PRICING_PLANS)
   const [pricingLoading, setPricingLoading] = useState(false)
-  // Toast no longer needed directly here after ClerkUpgradeButton introduction
+  // Toast no longer needed after removing external upgrade actions
 
   // Persist currency selection
   useEffect(() => {
@@ -190,17 +189,9 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
                   <Button className="w-full" variant="outline">Get Started</Button>
                 )}
                 {!isCurrentPlan && isPaid && (
-                  // Hide upgrade if clerkPlanId missing (plan misconfiguration)
-                  (plan as { clerkPlanId?: string }).clerkPlanId ? (
-                    <ClerkUpgradeButton
-                      clerkPlanId={(plan as { clerkPlanId?: string }).clerkPlanId}
-                      targetLabel="Upgrade"
-                      variant={key === 'pro' ? 'default' : 'outline'}
-                      className="w-full"
-                    />
-                  ) : (
-                    <Button className="w-full" variant="outline" disabled title="Plan not configured">Unavailable</Button>
-                  )
+                  <Button className="w-full" variant={key === 'pro' ? 'default' : 'outline'} disabled>
+                    Upgrade
+                  </Button>
                 )}
 
                 {isCurrentPlan && currentPlan !== 'free' && (
@@ -216,7 +207,7 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
       )}
 
       <div className="text-center text-sm text-gray-600">
-        <p>No trials • Simple monthly or yearly billing • Cancel anytime</p>
+        <p>No trials • Simple monthly or yearly pricing • Cancel anytime</p>
       </div>
     </div>
   )

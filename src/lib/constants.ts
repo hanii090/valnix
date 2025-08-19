@@ -150,8 +150,8 @@ export const FAQ_ITEMS = [
     answer: 'Yes, Pro and Business plans include team collaboration features, allowing multiple team members to work on business plans together with version control and commenting.',
   },
   {
-    question: 'How does billing work?',
-    answer: 'We offer monthly and annual billing options. Annual plans come with a 20% discount. You can upgrade, downgrade, or cancel at any time.',
+    question: 'How does payment work?',
+    answer: 'We offer monthly and annual payment options. Annual plans come with a 20% discount. You can upgrade, downgrade, or cancel at any time.',
   },
 ] as const;
 

@@ -205,7 +205,7 @@ For each competitor, provide:
 
 ### 💰 Pricing Strategy Analysis
 - **Market Price Ranges**: Low ($X-Y), Mid ($Y-Z), Premium ($Z+)
-- **Common Pricing Models**: (subscription, one-time, freemium, etc.)
+- **Common Pricing Models**: (recurring, one-time, freemium, etc.)
 - **Pricing Gaps & Opportunities**: Where you could position differently
 
 ### 🎯 SWOT Analysis vs. Competition
