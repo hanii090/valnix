@@ -15,14 +15,16 @@ export function ClerkAppProvider({ children }: { children: React.ReactNode }) {
           colorInputText: 'var(--foreground)'
         },
         elements: {
-          card: 'bg-card border border-border shadow-lg',
-          headerTitle: 'text-foreground',
+          card: 'bg-white dark:bg-card border border-border shadow-xl rounded-xl p-6',
+          headerTitle: 'text-foreground font-bold',
           headerSubtitle: 'text-muted-foreground',
           socialButtonsBlockButton: 'bg-background border border-border text-foreground hover:bg-accent',
           formButtonPrimary: 'bg-brand hover:bg-brand/90 text-white',
           formFieldInput: 'bg-background border border-border text-foreground',
           formFieldLabel: 'text-foreground',
           footerActionLink: 'text-brand hover:text-brand/80',
+          // Add card section for extra visibility
+          cardBox: 'bg-card/80 backdrop-blur border border-border shadow-lg rounded-lg',
         }
       }}
     >
