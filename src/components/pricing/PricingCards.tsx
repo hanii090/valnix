@@ -1,23 +1,33 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PRICING_PLANS } from '@/lib/pricingPlans'
+import { listPlans } from '@/lib/plan'
 import { formatAmount } from '@/lib/currency'
 import { Check } from 'lucide-react'
 
 
 type Currency = 'USD' | 'EUR' | 'GBP'
 
+
 interface PricingCardsProps {
   currentPlan?: string
-  highlightPlan?: string
+  highlightPlan?: string | undefined
   isUpgradeFlow?: boolean
 }
 
 export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlow = false }: PricingCardsProps) {
+  return (
+    <ErrorBoundary fallback={<div className="text-red-500">An error occurred loading pricing. Please try again later.</div>}>
+      <PricingCardsInner {...{ currentPlan, highlightPlan, isUpgradeFlow }} />
+    </ErrorBoundary>
+  )
+}
+
+function PricingCardsInner({ currentPlan = 'free', highlightPlan, isUpgradeFlow = false }: PricingCardsProps) {
   const [interval, setInterval] = useState<'month' | 'year'>('month')
   const [error, setError] = useState<string | null>(null)
   const [currency, setCurrency] = useState<Currency>(() => {
@@ -27,11 +37,9 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
     }
     return 'GBP'
   })
-  const [plans, setPlans] = useState<typeof PRICING_PLANS | null>(PRICING_PLANS)
+  const [plans, setPlans] = useState<ReturnType<typeof listPlans> | null>(listPlans())
   const [pricingLoading, setPricingLoading] = useState(false)
-  // Toast no longer needed after removing external upgrade actions
 
-  // Persist currency selection
   useEffect(() => {
     if (typeof window === 'undefined') return
     try {
@@ -41,7 +49,6 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
     }
   }, [currency])
 
-  // Fetch pricing dynamically
   useEffect(() => {
     let active = true
     const fetchPricing = async () => {
@@ -50,7 +57,7 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
         const res = await fetch('/api/pricing')
         if (!res.ok) throw new Error('Failed to fetch pricing')
         const data = await res.json()
-        if (active && data?.plans) setPlans(data.plans)
+  if (active && data?.plans) setPlans(data.plans)
       } catch (err) {
         console.error('Pricing fetch error:', err)
         if (active) setError('Using fallback pricing; live pricing unavailable.')
@@ -108,27 +115,24 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
         <div className="text-center py-10 text-sm text-muted-foreground">Loading pricing...</div>
       ) : (
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        {Object.entries(plans || PRICING_PLANS).map(([key, plan]) => {
+        {plans?.map((plan) => {
+          const key = plan.id
           const isCurrentPlan = currentPlan.toLowerCase() === key
           const isPaid = key === 'starter' || key === 'pro'
           const isHighlighted = highlightPlan === key || (!highlightPlan && key === 'pro')
           const isRecommended = isUpgradeFlow ? isHighlighted : key === 'pro'
-          
+
           const price = isPaid
-            ? (interval === 'year' ? ((plans || PRICING_PLANS)[key as 'starter' | 'pro'].yearlyPrice || (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price * 12) : (plans || PRICING_PLANS)[key as 'starter' | 'pro'].price)
-            : (plans || PRICING_PLANS).free.price
-          const yearlyDiscount = isPaid && interval === 'year'
-            ? (() => {
-                const planDef = (plans || PRICING_PLANS)[key as 'starter' | 'pro']
-                if (!planDef.yearlyPrice) return 0
-                return getYearlyDiscount(planDef.price, planDef.yearlyPrice)
-              })()
+            ? (interval === 'year' ? (plan.yearlyPrice || plan.monthlyPrice * 12) : plan.monthlyPrice)
+            : 0
+          const yearlyDiscount = isPaid && interval === 'year' && plan.yearlyPrice
+            ? getYearlyDiscount(plan.monthlyPrice, plan.yearlyPrice)
             : 0
           const formatPriceLocal = (amount?: number) => formatAmount(amount || 0, currency)
 
           return (
-            <Card 
-              key={key} 
+            <Card
+              key={key}
               className={`p-6 relative transition-all hover:-translate-y-0.5 duration-200 ${
                 isRecommended ? 'ring-2 ring-[color:var(--color-brand)]/60 scale-105' : ''
               } ${
@@ -149,11 +153,11 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
                 <div>
                   <h3 className="text-lg font-semibold">{plan.name}</h3>
                   <div className="mt-2">
-          {price === 0 ? (
+                    {price === 0 ? (
                       <span className="text-2xl font-bold">Free</span>
                     ) : (
                       <div className="flex items-baseline">
-            <span className="text-2xl font-bold">{formatPriceLocal(price as number)}</span>
+                        <span className="text-2xl font-bold">{formatPriceLocal(price)}</span>
                         <span className="text-gray-500 ml-1">
                           /{interval === 'year' ? 'year' : 'month'}
                         </span>
@@ -169,12 +173,12 @@ export function PricingCards({ currentPlan = 'free', highlightPlan, isUpgradeFlo
 
                 <div className="space-y-2">
                   <div className="text-sm font-medium">
-                    {plan.dailyLimit === Infinity ? 'Unlimited' : plan.dailyLimit} analyses per day
+                    {plan.quota.generationsPerDay === Infinity ? 'Unlimited' : plan.quota.generationsPerDay} analyses per day
                   </div>
                 </div>
 
                 <ul className="space-y-2 text-sm">
-                  {plan.features.map((feature, index) => (
+                  {plan.features.map((feature: string, index: number) => (
                     <li key={index} className="flex items-start gap-2">
                       <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
                       <span>{feature}</span>
