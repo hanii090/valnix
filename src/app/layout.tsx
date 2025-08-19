@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Space_Grotesk } from "next/font/google";
+import { Sora, Inter } from "next/font/google";
 // Clerk provider moved to client wrapper to avoid passing functions during prerender
 import { ClerkAppProvider } from '@/components/providers/ClerkAppProvider'
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -19,7 +19,7 @@ const sora = Sora({
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--app-font-display",
   display: "swap",
@@ -61,7 +61,7 @@ export const dynamic = 'force-dynamic'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${sora.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}>
+  <body className={`${sora.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}>
         <ClerkAppProvider>
           <ClerkLoader />
           <ErrorBoundary>
