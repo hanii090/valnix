@@ -12,10 +12,7 @@
     "tsprune": "ts-prune",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "echo 'e2e placeholder'",
-    "test:smoke": "node --loader tsx ./test/smoke-ai-endpoints.ts",
-    "test:hook": "node --loader tsx ./test/useAIStream.smoke.ts",
-    "test:usage": "node --loader tsx ./test/usage-gating.smoke.ts"
+    "e2e": "echo 'e2e placeholder'"
   },
   "dependencies": {
     "@clerk/nextjs": "6.29.0",
