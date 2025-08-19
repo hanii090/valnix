@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, SpaceGrotesk } from "next/font/google";
+import { Sora, Space_Grotesk } from "next/font/google";
 // Clerk provider moved to client wrapper to avoid passing functions during prerender
 import { ClerkAppProvider } from '@/components/providers/ClerkAppProvider'
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -19,7 +19,7 @@ const sora = Sora({
   display: "swap",
 });
 
-const spaceGrotesk = SpaceGrotesk({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--app-font-display",
   display: "swap",
