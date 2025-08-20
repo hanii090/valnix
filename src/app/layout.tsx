@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Sora, Inter } from "next/font/google";
 import { ClerkAppProvider } from '@/components/providers/ClerkAppProvider'
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Navbar } from '@/components/layout/Navbar';
@@ -8,18 +7,6 @@ import { UsageLimitsProvider } from '@/components/providers/UsageLimitsProvider'
 import ClerkLoader from '@/components/auth/ClerkLoader';
 import { Footer } from '@/components/layout/Footer';
 import "./globals.css";
-
-const sora = Sora({
-  subsets: ["latin"],
-  variable: "--app-font-sans",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--app-font-display",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
@@ -56,7 +43,7 @@ export const dynamic = 'force-dynamic'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${sora.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}>
+      <body className="font-sans antialiased bg-background text-foreground">
         <ClerkAppProvider>
           <ClerkLoader />
           <ErrorBoundary>
