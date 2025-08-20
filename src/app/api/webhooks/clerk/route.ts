@@ -34,12 +34,9 @@ export async function POST(req: NextRequest) {
   const wh = new Webhook(webhookSecret)
 
   // Generic event envelope; shape of data may vary
-  interface WebhookEvent { type: string; data: Record<string, unknown> }
-  let evt: WebhookEvent
-
   // Verify the payload with the headers
   try {
-    evt = wh.verify(body, {
+    wh.verify(body, {
       'svix-id': svix_id,
       'svix-timestamp': svix_timestamp,
       'svix-signature': svix_signature,

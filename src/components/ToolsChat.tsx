@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -10,7 +10,6 @@ export default function ToolsChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [unseen, setUnseen] = useState(false);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const userScrolledUpRef = useRef(false);
 
