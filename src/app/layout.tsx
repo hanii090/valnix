@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   title: {
     default: 'Valnix - AI Business Planning for Founders',
-    template: '%s - Valnix',
+    template: 'Valnix',
   },
   description: 'Build winning business plans with AI. Get market analysis, financial projections, and strategic insights to validate and grow your startup.',
   icons: {
