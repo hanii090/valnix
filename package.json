@@ -12,7 +12,14 @@
     "tsprune": "ts-prune",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "echo 'e2e placeholder'"
+  "e2e": "echo 'e2e placeholder'",
+  "supabase:init": "supabase init",
+  "supabase:start": "supabase start",
+  "supabase:stop": "supabase stop",
+  "supabase:status": "supabase status",
+  "supabase:db:push": "supabase db push",
+  "supabase:db:new": "supabase migration new manual_migration",
+  "supabase:studio": "supabase studio"
   },
   "dependencies": {
     "@clerk/nextjs": "6.29.0",
