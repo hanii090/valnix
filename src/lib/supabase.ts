@@ -7,19 +7,48 @@ function requireEnv(name: string): string {
   return v
 }
 
+function safeRequireEnv(name: string): string | null {
+  try {
+    return requireEnv(name)
+  } catch {
+    return null
+  }
+}
+
 // Lazy singletons (created on first use) to avoid executing during import on the client
 let _publicClient: SupabaseClient | undefined
 export function getSupabasePublic(): SupabaseClient {
   if (!_publicClient) {
-    const url = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
-    const anon = requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+    const url = safeRequireEnv('NEXT_PUBLIC_SUPABASE_URL')
+    const anon = safeRequireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+    
+    // If environment variables are not available, return a placeholder client
+    if (!url || !anon) {
+      throw new Error('Supabase configuration is missing. Please ensure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables are set.')
+    }
+    
     _publicClient = createClient(url, anon)
   }
   return _publicClient
 }
 
 // Backwards-compatible named export expected by legacy code
-export const supabase = /** @deprecated use getSupabasePublic() */ getSupabasePublic()
+// Create a proxy object that delays initialization until first property access
+const createLazySupabaseProxy = (): SupabaseClient => {
+  let _realClient: SupabaseClient | undefined
+  
+  return new Proxy({} as SupabaseClient, {
+    get(target, prop) {
+      if (!_realClient) {
+        _realClient = getSupabasePublic()
+      }
+      const value = _realClient[prop as keyof SupabaseClient]
+      return typeof value === 'function' ? value.bind(_realClient) : value
+    }
+  })
+}
+
+export const supabase = /** @deprecated use getSupabasePublic() */ createLazySupabaseProxy()
 
 let _adminClient: SupabaseClient | undefined
 export function getSupabaseAdmin(): SupabaseClient {

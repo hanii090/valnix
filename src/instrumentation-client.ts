@@ -5,10 +5,24 @@ if (typeof window !== 'undefined') {
     if (process.env.NODE_ENV !== 'production') {
       console.error('[GlobalErrorListener]', e.error || e.message)
     }
+    // Check for Supabase configuration errors and provide helpful guidance
+    if (e.error?.message?.includes('supabaseKey is required') || 
+        e.error?.message?.includes('Supabase configuration is missing')) {
+      console.error('❌ Supabase Configuration Error: Please ensure your environment variables are properly set:')
+      console.error('  - NEXT_PUBLIC_SUPABASE_URL')
+      console.error('  - NEXT_PUBLIC_SUPABASE_ANON_KEY')
+    }
   })
   window.addEventListener('unhandledrejection', (e) => {
     if (process.env.NODE_ENV !== 'production') {
       console.error('[GlobalPromiseRejection]', e.reason)
+    }
+    // Check for Supabase configuration errors in promise rejections
+    if (e.reason?.message?.includes('supabaseKey is required') || 
+        e.reason?.message?.includes('Supabase configuration is missing')) {
+      console.error('❌ Supabase Configuration Error: Please ensure your environment variables are properly set:')
+      console.error('  - NEXT_PUBLIC_SUPABASE_URL')
+      console.error('  - NEXT_PUBLIC_SUPABASE_ANON_KEY')
     }
   })
 }
