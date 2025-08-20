@@ -1,11 +1,11 @@
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 import { normalizePlan } from '@/lib/plan'
 
 /**
  * Returns the number of generations used and the quota for the user for today.
  */
 export async function getUsageForUser(userId: string, planName?: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from('usage')
     .select('count, plan_tier')
     .eq('user_id', userId)
@@ -23,7 +23,7 @@ export async function getUsageForUser(userId: string, planName?: string) {
  */
 export async function incrementUsageForUser(userId: string, planName?: string) {
   const today = new Date().toISOString().slice(0, 10)
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from('usage')
     .upsert({
       user_id: userId,

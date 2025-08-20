@@ -1,28 +1,7 @@
 @import "tailwindcss";
 
+/* Default (now dark / charcoal) theme */
 :root {
-  --background: #ffffff;
-  --foreground: #0c0c0f;
-  --card: #ffffff;
-  --card-foreground: #0c0c0f;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #F7A400;
-  --primary-foreground: #0c0c0f;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #F7A400;
-  --radius: 0.5rem;
-}
-
-.dark {
   --background: #0C0C0F;
   --foreground: #F8FAFC;
   --card: #111114;
@@ -32,22 +11,17 @@
   --primary: #F7A400;
   --primary-foreground: #0C0C0F;
   --secondary: #151518;
-  --secondary-foreground: #f8fafc;
+  --secondary-foreground: #F8FAFC;
   --muted: #151518;
   --muted-foreground: #9BA3AE;
-  --accent: #16161a;
+  --accent: #16161A;
   --accent-foreground: #F8FAFC;
-  --destructive: #ef4444;
+  --destructive: #EF4444;
   --border: #2A2A2E;
   --input: #2A2A2E;
   --ring: #F7A400;
+  --radius: 0.5rem;
 }
 
-* {
-  border-color: hsl(var(--border));
-}
-
-body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-}
+* { border-color: var(--border); }
+body { background-color: var(--background); color: var(--foreground); }

@@ -1,5 +1,5 @@
 import Stripe from 'stripe'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 
 /**
  * Syncs Stripe subscription to the local DB subscription table.
@@ -33,6 +33,7 @@ export async function updateSubscriptionFromStripe(subscription: Stripe.Subscrip
     planName = 'Free'
   }
 
+  const supabaseAdmin = getSupabaseAdmin()
   const { error } = await supabaseAdmin
     .from('subscription')
     .upsert({

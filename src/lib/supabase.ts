@@ -1,20 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+function requireEnv(name: string): string {
+  const v = process.env[name]
+  if (!v) throw new Error(`Missing env var: ${name}`)
+  return v
+}
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
-
-// Server-side client with service role key
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
+// Lazy singletons (created on first use) to avoid executing during import on the client
+let _publicClient: SupabaseClient | undefined
+export function getSupabasePublic(): SupabaseClient {
+  if (!_publicClient) {
+    const url = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
+    const anon = requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+    _publicClient = createClient(url, anon)
   }
-})
+  return _publicClient
+}
+
+let _adminClient: SupabaseClient | undefined
+export function getSupabaseAdmin(): SupabaseClient {
+  if (typeof window !== 'undefined') {
+    throw new Error('Supabase admin client should not be used in the browser')
+  }
+  if (!_adminClient) {
+    const url = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
+    const service = requireEnv('SUPABASE_SERVICE_ROLE_KEY')
+    _adminClient = createClient(url, service, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    })
+  }
+  return _adminClient
+}
 
 // Database types
 export interface Analysis {
