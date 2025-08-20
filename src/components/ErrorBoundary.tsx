@@ -40,8 +40,9 @@ export class ErrorBoundary extends Component<Props, State> {
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
     }
     
-    // Store additional details for debugging but don't expose in UI
-  this.setState({ hasError: false, error: new Error(''), errorInfo: { componentStack: '' } as React.ErrorInfo })
+  // Preserve the error state so fallback renders; do NOT reset to non-error here.
+  // (Previous logic cleared the error immediately, preventing fallback UI and letting Next show a generic page.)
+  this.setState({ hasError: true, error, errorInfo })
 
     // Check for auth-related errors
     const isAuthError = 

@@ -7,6 +7,7 @@ import { UsageLimitsProvider } from '@/components/providers/UsageLimitsProvider'
 import ClerkLoader from '@/components/auth/ClerkLoader';
 import { Footer } from '@/components/layout/Footer';
 import "./globals.css";
+import '@/instrumentation-client';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),

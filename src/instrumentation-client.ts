@@ -1,3 +1,17 @@
+// Client-side global error listeners to help catch and log unexpected runtime issues
+// without triggering opaque "Application error" messages.
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (e) => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('[GlobalErrorListener]', e.error || e.message)
+    }
+  })
+  window.addEventListener('unhandledrejection', (e) => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('[GlobalPromiseRejection]', e.reason)
+    }
+  })
+}
 // This file configures the initialization of Sentry on the client.
 // The added config here will be used whenever a users loads a page in their browser.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
