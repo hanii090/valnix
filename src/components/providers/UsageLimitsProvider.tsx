@@ -32,8 +32,9 @@ export function UsageLimitsProvider({ children }: { children: ReactNode }) {
   const u = await getUsageForUser(userId, planClaim)
       setUsage(u)
     } catch (e: unknown) {
-  const msg = typeof e === 'object' && e && 'message' in e ? (e as { message?: string }).message : 'Failed to fetch usage'
-  setError(msg ?? null)
+      console.error('Error fetching usage:', e)
+      const msg = typeof e === 'object' && e && 'message' in e ? (e as { message?: string }).message : 'Failed to fetch usage'
+      setError(msg ?? null)
     } finally {
       setLoading(false)
     }
