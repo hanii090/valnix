@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
     const timeframe = searchParams.get('timeframe') || '7d' // 7d, 30d, 90d, all
 
     // Calculate date range
-    let query = supabase
+  const supabase = getSupabasePublic()
+  let query = supabase
       .from('analysis')
       .select('id, tool_name, created_at, inputs')
       .eq('user_id', user.id)

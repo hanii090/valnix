@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,7 +12,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'event_type required' }, { status: 400 })
     }
 
-    await supabase.from('analytics_events').insert({
+  const supabase = getSupabasePublic()
+  await supabase.from('analytics_events').insert({
       user_id: user?.id || null,
       event_type,
       tool_name: tool_id || null,

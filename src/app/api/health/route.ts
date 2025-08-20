@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 import { ConfigValidator } from '@/lib/config-validator'
 
 interface HealthCheckResult {
@@ -35,7 +35,8 @@ export async function GET() {
 
     // Database check
     try {
-      await supabase.from('analysis').select('count').limit(1)
+  const supabase = getSupabasePublic()
+  await supabase.from('analysis').select('count').limit(1)
       services.database = 'up'
     } catch {
       services.database = 'down'

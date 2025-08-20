@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 import { exportToPDF } from '@/lib/pdf-export'
 
 export async function POST(req: NextRequest) {
@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Fetch the analysis
-    const { data: analysis, error } = await supabase
+  const supabase = getSupabasePublic()
+  const { data: analysis, error } = await supabase
       .from('analysis')
       .select('*')
       .eq('id', analysisId)

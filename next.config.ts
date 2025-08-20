@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   },
   images: {
     domains: ['images.unsplash.com', 'assets.aceternity.com'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'upload.wikimedia.org' },
+      { protocol: 'https', hostname: 'logo.clearbit.com' },
+      { protocol: 'https', hostname: 'static.seekingalpha.com' },
+      { protocol: 'https', hostname: 'seeklogo.com' },
+    ],
   },
 }
 

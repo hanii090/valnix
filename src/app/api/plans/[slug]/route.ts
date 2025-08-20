@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 import { currentUser } from '@clerk/nextjs/server'
 
 export async function GET(
@@ -9,7 +9,8 @@ export async function GET(
   try {
     const { slug } = await params
 
-    const { data: plan, error } = await supabase
+  const supabase = getSupabasePublic()
+  const { data: plan, error } = await supabase
       .from('public_plan')
       .select('*')
       .eq('public_url', slug)
@@ -46,7 +47,8 @@ export async function DELETE(
     const { slug } = await params
 
     // Ensure the plan belongs to the user
-    const { data: plan, error: fetchErr } = await supabase
+  const supabase = getSupabasePublic()
+  const { data: plan, error: fetchErr } = await supabase
       .from('public_plan')
       .select('plan_id, created_by')
       .eq('public_url', slug)
@@ -60,7 +62,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { error: delErr } = await supabase
+  const { error: delErr } = await supabase
       .from('public_plan')
       .delete()
       .eq('plan_id', plan.plan_id)

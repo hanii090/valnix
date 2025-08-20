@@ -18,6 +18,9 @@ export function getSupabasePublic(): SupabaseClient {
   return _publicClient
 }
 
+// Backwards-compatible named export expected by legacy code
+export const supabase = /** @deprecated use getSupabasePublic() */ getSupabasePublic()
+
 let _adminClient: SupabaseClient | undefined
 export function getSupabaseAdmin(): SupabaseClient {
   if (typeof window !== 'undefined') {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabasePublic } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Get the analysis
-    const { data: analysis, error: analysisError } = await supabase
+  const supabase = getSupabasePublic()
+  const { data: analysis, error: analysisError } = await supabase
       .from('analysis')
       .select('markdown_output')
       .eq('id', analysisId)
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     // Check if URL already exists and generate unique one
     while (true) {
-      const { data: existing } = await supabase
+  const { data: existing } = await supabase
         .from('public_plan')
         .select('plan_id')
         .eq('public_url', publicUrl)
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Create public plan
-    const { data: publicPlan, error: createError } = await supabase
+  const { data: publicPlan, error: createError } = await supabase
       .from('public_plan')
       .insert({
         title,
@@ -112,7 +113,8 @@ export async function GET(req: NextRequest) {
     const offset = (page - 1) * limit
     const mine = searchParams.get('mine') === 'true'
 
-    let query = supabase
+  const supabase = getSupabasePublic()
+  let query = supabase
       .from('public_plan')
       .select('plan_id, title, category, summary, created_at, public_url, tags')
       .order('created_at', { ascending: false })
