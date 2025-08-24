@@ -85,25 +85,61 @@ function PricingCardsInner({ currentPlan = 'free', highlightPlan, isUpgradeFlow 
     }
 
     setCheckoutLoading(planId)
+    setError(null)
+    
     try {
+      console.log('Starting checkout for plan:', { planId, interval })
+      
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ planId, interval })
       })
 
+      const responseData = await res.json()
+
       if (!res.ok) {
-        const error = await res.json()
-        throw new Error(error.error || 'Failed to create checkout session')
+        console.error('Checkout API error:', { status: res.status, data: responseData })
+        throw new Error(responseData.error || `HTTP ${res.status}: ${responseData.details || 'Unknown error'}`)
       }
 
-      const { url } = await res.json()
+      const { url, sessionId } = responseData
+      console.log('Checkout successful:', { sessionId, url })
+      
       if (url) {
+        // Store checkout session info in localStorage for debugging
+        try {
+          localStorage.setItem('lastCheckout', JSON.stringify({
+            planId,
+            interval,
+            sessionId,
+            timestamp: new Date().toISOString()
+          }))
+        } catch (e) {
+          console.warn('Failed to store checkout info:', e)
+        }
+        
         window.location.href = url
+      } else {
+        throw new Error('No checkout URL received from server')
       }
     } catch (err) {
       console.error('Checkout error:', err)
-      setError(err instanceof Error ? err.message : 'Failed to start checkout')
+      const errorMessage = err instanceof Error ? err.message : 'Failed to start checkout'
+      setError(errorMessage)
+      
+      // Provide more specific error guidance
+      if (errorMessage.includes('Stripe not configured')) {
+        setError('Payment system temporarily unavailable. Please try again later or contact support.')
+      } else if (errorMessage.includes('Invalid price configuration')) {
+        setError('Plan configuration error. Please try again or contact support.')
+      } else if (errorMessage.includes('Unauthorized')) {
+        setError('Please sign in again to continue with checkout.')
+        // Redirect to sign in
+        setTimeout(() => {
+          window.location.href = '/sign-in?redirect=/pricing'
+        }, 2000)
+      }
     } finally {
       setCheckoutLoading(null)
     }
@@ -159,8 +195,17 @@ function PricingCardsInner({ currentPlan = 'free', highlightPlan, isUpgradeFlow 
       </div>
 
       {error && (
-        <div className="text-center text-red-600 text-sm bg-red-50 p-3 rounded-lg">
-          {error}
+        <div className="text-center text-red-600 text-sm bg-red-50 p-4 rounded-lg border border-red-200 max-w-2xl mx-auto">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <AlertCircle className="w-4 h-4" />
+            <span className="font-semibold">Checkout Error</span>
+          </div>
+          <p className="text-red-700">{error}</p>
+          {error.includes('temporarily unavailable') && (
+            <p className="text-xs text-red-600 mt-2">
+              This is usually a temporary issue. Please try again in a few minutes.
+            </p>
+          )}
         </div>
       )}
 
