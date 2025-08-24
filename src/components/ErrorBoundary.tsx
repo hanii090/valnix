@@ -161,7 +161,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Error Details (Development Only) */}
             {process.env.NODE_ENV === 'development' && this.state.error && (
-              <details className="text-left mb-6 p-3 bg-gray-50 rounded-lg text-xs">
+              <details className="text-left mb-6 p-3 bg-muted rounded-lg text-xs">
                 <summary className="font-medium cursor-pointer mb-2">
                   <Bug size={14} className="inline mr-1" />
                   Error Details (Dev Only)

@@ -79,7 +79,7 @@ export function Hero3D() {
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {PANELS.map((p, i) => (
-                    <div key={i} className="rounded-2xl bg-white/[0.06] border border-white/10 p-3">
+                    <div key={i} className="rounded-2xl bg-accent/10 border border-accent/20 p-3">
                       <div className="text-[11px] font-semibold text-white/80 mb-2">{p.title}</div>
                       <ul className="space-y-1">
                         {p.lines.map((l, idx) => (
@@ -89,7 +89,7 @@ export function Hero3D() {
                     </div>
                   ))}
                 </div>
-                <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4">
+                <div className="rounded-2xl bg-accent/10 border border-accent/20 p-4">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-medium text-white/80">Go-to-market</span>
                     <span className="text-[10px] text-white/50">Draft</span>
@@ -103,7 +103,7 @@ export function Hero3D() {
 
         {/* Floating badge */}
         <div className="absolute -left-6 top-8 [transform:translateZ(40px)]">
-          <div className="px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md text-xs text-white/80">AI Generated</div>
+          <div className="px-3 py-2 rounded-2xl bg-accent/10 border border-accent/20 backdrop-blur-md text-xs text-white/80">AI Generated</div>
         </div>
 
         {/* Floating pill */}

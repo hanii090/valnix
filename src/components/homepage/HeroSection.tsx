@@ -72,7 +72,7 @@ export function HeroSection() {
             <Button 
               size="lg" 
               variant="outline" 
-              className="group bg-white/10 backdrop-blur-sm border-white/20 text-foreground hover:bg-white/20 hover:border-white/30 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1" 
+              className="group bg-accent/10 backdrop-blur-sm border-accent/20 text-foreground hover:bg-accent/20 hover:border-accent/30 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1" 
               asChild
             >
               <Link href="/plan-gallery">
