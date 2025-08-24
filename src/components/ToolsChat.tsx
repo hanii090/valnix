@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sparkles, Rocket, Target, Zap, Crown, Award, Send, Download, Copy, Check, AlertCircle, Loader2 } from "lucide-react";
+import { Rocket, Target, Crown, Send, AlertCircle, Loader2 } from "lucide-react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 

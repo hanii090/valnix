@@ -3,7 +3,7 @@
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ArrowRight, Lock, Sparkles, Rocket, Crown, Award, TrendingUp, Shield, Lightning, Target } from 'lucide-react'
+import { ArrowRight, Crown, Rocket, Shield, Zap, Target } from 'lucide-react'
 import { PLANS, type PlanId } from '@/lib/plan'
 import { type ToolId } from '@/lib/constants'
 
@@ -56,15 +56,15 @@ export function ToolCard({ toolId, name, description, icon, shortDescription, cu
             <Shield className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">Current Plan: {planDef?.name || 'Free'}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Lightning className="w-4 h-4" />
-            <span>
-              {planDef?.quota.generationsPerDay === Infinity 
-                ? '∞ Unlimited generations per day' 
-                : `${planDef?.quota.generationsPerDay || 0} generations per day`
-              }
-            </span>
-          </div>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Zap className="w-4 h-4" />
+              <span>
+                {planDef?.quota.generationsPerDay === Infinity 
+                  ? '∞ Unlimited generations per day' 
+                  : `${planDef?.quota.generationsPerDay || 0} generations per day`
+                }
+              </span>
+            </div>
         </div>
 
         {/* Action */}

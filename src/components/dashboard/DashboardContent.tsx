@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { 
-  BarChart3, 
   FileText, 
   Image as Gallery, 
   Settings, 
@@ -12,13 +11,9 @@ import {
   Crown,
   Star,
   Users,
-  Target,
   Rocket,
-  Shield,
   Sparkles,
   Activity,
-  Calendar,
-  CreditCard,
   CheckCircle
 } from 'lucide-react'
 import { PLANS, type PlanId } from '@/lib/plan'

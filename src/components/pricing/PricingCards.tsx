@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { listPlans } from '@/lib/plan'
 import { formatAmount } from '@/lib/currency'
-import { Check, Star, Zap, Crown, Users, Sparkles, Shield, Rocket, Target, Award, Gem, Lightning } from 'lucide-react'
+import { Check, Star, Zap, Crown, Users, Sparkles, Shield, Rocket, Target, Award, Gem, CheckCircle } from 'lucide-react'
 import { useAuth } from '@clerk/nextjs'
 
 type Currency = 'USD' | 'EUR' | 'GBP'
@@ -234,7 +234,7 @@ function PricingCardsInner({ currentPlan = 'free', highlightPlan, isUpgradeFlow 
                   {/* Usage */}
                   <div className="text-center p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl border border-primary/20">
                     <div className="flex items-center justify-center gap-2 mb-2">
-                      <Lightning className="w-5 h-5 text-primary" />
+                      <Zap className="w-5 h-5 text-primary" />
                       <span className="text-lg font-bold text-primary">
                         {plan.quota.generationsPerDay === Infinity ? '∞' : plan.quota.generationsPerDay}
                       </span>

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Play, Sparkles, Rocket, Target, Zap } from 'lucide-react';
+import { ArrowRight, Sparkles, Rocket, Target } from 'lucide-react';
 import { useHeroAnimation } from '@/lib/gsap/animations';
 import { Hero3D } from './Hero3D';
 import { useState } from 'react';

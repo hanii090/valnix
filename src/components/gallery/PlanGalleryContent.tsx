@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Eye, Download, Search, Filter, Sparkles, Rocket, Target, Award, Zap, Crown, TrendingUp, Users, Globe } from 'lucide-react'
+import { Eye, Download, Filter, Sparkles, Rocket, Target, Award, TrendingUp, Users, Globe } from 'lucide-react'
 
 // Mock data - in production this would come from the database
 const samplePlans = [

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Lock, Sparkles, Rocket, Target, Award, Zap, Shield, Crown } from 'lucide-react'
+import { Rocket, Target, Award, Zap, Crown } from 'lucide-react'
 
 export function UpgradeBanner() {
   return (

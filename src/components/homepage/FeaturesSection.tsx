@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react'
-import { CheckCircle, Users, Shield, Target, FileText, BarChart3, Sparkles, Rocket, Crown, Award, TrendingUp, Zap } from 'lucide-react'
+import { Users, Shield, Target, FileText, BarChart3, Sparkles, CheckCircle } from 'lucide-react'
 
 const features = [
   {
