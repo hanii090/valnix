@@ -84,7 +84,7 @@ export function ToolShowcase() {
           {TOOLS.map((tool) => (
             <ToolCard
               key={tool.id}
-              id={tool.id}
+              toolId={tool.id}
               name={tool.name}
               icon={tool.icon}
               description={tool.description}

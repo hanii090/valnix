@@ -1,27 +1,12 @@
 'use client';
 
-import { 
-  TrendingUp, 
-  Target, 
-  Users, 
-  FileText, 
-  BarChart3, 
-  Shield,
-  CheckCircle 
-} from 'lucide-react';
-import { Feature3DTiles } from './Feature3DTiles'
-import { useEffect } from 'react'
-import { useGSAPAnimation, useScrollAnimation } from '@/lib/gsap/animations'
+import { useRef } from 'react'
+import { CheckCircle, Users, Shield, Target, FileText, BarChart3, Sparkles, Rocket, Crown, Award, TrendingUp, Zap } from 'lucide-react'
 
 const features = [
   {
-    icon: TrendingUp,
-    title: 'AI-Powered Market Analysis',
-    description: 'Get comprehensive market insights, competitor analysis, and industry trends powered by advanced AI algorithms.'
-  },
-  {
     icon: Target,
-    title: 'Strategic Planning Tools',
+    title: 'Strategic Planning',
     description: 'Create detailed business strategies with SWOT analysis, market positioning, and growth planning tools.'
   },
   {
@@ -56,46 +41,40 @@ const benefits = [
 ];
 
 export function FeaturesSection() {
-  const { staggerAnimation } = useGSAPAnimation()
-  const headerRef = useScrollAnimation('fadeIn')
-
-  useEffect(() => {
-    staggerAnimation('.feature-card', 1.0, 0.15, 'slideUp')
-  }, [staggerAnimation])
+  const headerRef = useRef(null)
 
   return (
     <section id="features" className="py-24 bg-gradient-to-br from-background via-accent/5 to-background">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Main Features */}
-        <div ref={headerRef} className="text-center mb-16">
-      <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+        <div ref={headerRef} className="text-center mb-20">
+          <div className="inline-flex items-center gap-2 px-6 py-3 mb-6 bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-full text-sm font-medium text-primary backdrop-blur-sm">
+            <Sparkles className="w-4 h-4" />
+            ✨ Powerful Features
+          </div>
+          <h2 className="font-display heading-tight text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             <span className="text-balance">
               Everything You Need to{' '}
-        <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent animate-pulse">
                 Build
               </span>{' '}
               a Winning Business Plan
             </span>
           </h2>
-          <div className="h-[2px] w-24 mx-auto bg-gradient-to-r from-brand to-brand-light rounded-full mb-4" />
+          <div className="h-[3px] w-32 mx-auto bg-gradient-to-r from-brand to-brand-light rounded-full mb-6" />
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto text-balance leading-relaxed">
             From idea validation to investor presentations, Valnix provides all the tools and insights you need to turn your business vision into reality.
           </p>
         </div>
 
-        {/* 3D Feature Tiles
-        <div className="mb-16">
-          <Feature3DTiles />
-        </div> */}
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24">
           {features.map((feature, index) => (
             <div
               key={index}
-              className="feature-card group bg-card/50 backdrop-blur-sm border border-border hover:border-brand/50 rounded-2xl p-8 hover:shadow-xl transition-all duration-300"
+              className="feature-card group bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm border-0 hover:border-primary/30 rounded-3xl p-8 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
             >
-              <div className="w-14 h-14 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                <feature.icon className="w-7 h-7 text-brand" />
+              <div className="w-16 h-16 bg-gradient-to-br from-brand/20 to-brand-light/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg">
+                <feature.icon className="w-8 h-8 text-brand" />
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-4 group-hover:text-brand transition-colors duration-300">
                 {feature.title}
@@ -103,6 +82,7 @@ export function FeaturesSection() {
               <p className="text-muted-foreground leading-relaxed">
                 {feature.description}
               </p>
+              <div className="w-full h-1 bg-gradient-to-r from-brand/20 to-brand-light/10 rounded-full mt-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </div>
           ))}
         </div>

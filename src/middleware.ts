@@ -7,28 +7,34 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 const isPublicRoute = createRouteMatcher([
   "/",             // landing
   "/pricing",      // pricing
+  "/about",        // about
+  "/blog(.*)",     // blog
+  "/contact",      // contact
+  "/terms",        // terms
+  "/privacy",      // privacy
   "/sign-in(.*)",
   "/sign-up(.*)",
+  "/sso-callback(.*)",
   "/api/webhooks(/.*)?", // webhooks must stay public
-  // Add other explicitly public marketing pages here
+  "/api/health(.*)",     // health checks
+  "/api/pricing(.*)",    // pricing API
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
   // DO NOT call currentUser() or anything async-heavy here. Edge only.
   const { userId } = await auth();
-
   const pathname = req.nextUrl.pathname;
 
-  // If user is signed in and tries to access sign-in/up, send to dashboard (once)
-  if (
-    userId &&
-    (pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up"))
-  ) {
+  // If user is signed in and tries to access sign-in/up, redirect to dashboard
+  if (userId && (pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up"))) {
     const url = new URL("/dashboard", req.url);
-    // Prevent redirect loops: only redirect if not already on /dashboard
-    if (pathname !== "/dashboard") {
-      return Response.redirect(url);
-    }
+    return Response.redirect(url);
+  }
+
+  // If user is signed in and tries to access sso-callback, redirect to dashboard
+  if (userId && pathname.startsWith("/sso-callback")) {
+    const url = new URL("/dashboard", req.url);
+    return Response.redirect(url);
   }
 
   // Protect all non-public routes

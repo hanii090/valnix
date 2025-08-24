@@ -17,7 +17,10 @@ interface EnvironmentVariables {
   // OpenRouter AI
   OPENROUTER_API_KEY: string
   
-  // (Stripe removed) Clerk Billing used instead
+  // Stripe
+  STRIPE_SECRET_KEY: string
+  STRIPE_WEBHOOK_SECRET: string
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: string
   
   // App
   NEXT_PUBLIC_APP_URL: string
@@ -50,11 +53,14 @@ function validateEnvironment(): EnvironmentVariables {
     // OpenRouter AI
     OPENROUTER_API_KEY: validateEnvVar('OPENROUTER_API_KEY', process.env.OPENROUTER_API_KEY),
     
-  // (Stripe removed)
+    // Stripe
+    STRIPE_SECRET_KEY: validateEnvVar('STRIPE_SECRET_KEY', process.env.STRIPE_SECRET_KEY),
+    STRIPE_WEBHOOK_SECRET: validateEnvVar('STRIPE_WEBHOOK_SECRET', process.env.STRIPE_WEBHOOK_SECRET),
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: validateEnvVar('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
     
     // App
     NEXT_PUBLIC_APP_URL: validateEnvVar('NEXT_PUBLIC_APP_URL', process.env.NEXT_PUBLIC_APP_URL),
-  NEXT_PUBLIC_DEFAULT_CURRENCY: validateEnvVar('NEXT_PUBLIC_DEFAULT_CURRENCY', process.env.NEXT_PUBLIC_DEFAULT_CURRENCY, false),
+    NEXT_PUBLIC_DEFAULT_CURRENCY: validateEnvVar('NEXT_PUBLIC_DEFAULT_CURRENCY', process.env.NEXT_PUBLIC_DEFAULT_CURRENCY, false),
     
     // Optional
     ADMIN_USER_ID: validateEnvVar('ADMIN_USER_ID', process.env.ADMIN_USER_ID, false),

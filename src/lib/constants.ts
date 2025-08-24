@@ -9,30 +9,6 @@ export const BRAND_COLORS = {
   dark: '#0C0C0F',
 } as const;
 
-// PLAN_LIMITS adapter derived from canonical PLANS (see plan.ts) to avoid duplication.
-// TODO: Migrate UI to consume PLANS helpers directly and remove this adapter.
-import { PLANS, type PlanId, normalizePlan } from './plan'
-export interface UiPlanLimit { name: string; price: number; dailyLimit: number; toolsAccess: number; features: string[]; allowedTools: readonly string[] }
-const ALLOWED_TOOLS_ALL = ['competitor-analysis','idea-refiner','pitch-generator','pitch-deck-builder','market-validation','plan-comparator'] as const
-type StrictPlanLimits = { free: UiPlanLimit; starter: UiPlanLimit; pro: UiPlanLimit }
-const derivePlan = (id: PlanId): UiPlanLimit => ({
-  name: PLANS[id].name,
-  price: PLANS[id].monthlyPrice,
-  dailyLimit: PLANS[id].quota.generationsPerDay,
-  toolsAccess: ALLOWED_TOOLS_ALL.length,
-  features: PLANS[id].features,
-  allowedTools: ALLOWED_TOOLS_ALL
-})
-export const PLAN_LIMITS: StrictPlanLimits = {
-  free: derivePlan('free'),
-  starter: derivePlan('starter'),
-  pro: derivePlan('pro')
-}
-
-export function getUiPlan(planName: string): UiPlanLimit {
-  return PLAN_LIMITS[normalizePlan(planName)]
-}
-
 export const TOOLS = [
   {
     id: 'competitor-analysis',
@@ -40,9 +16,8 @@ export const TOOLS = [
     icon: '🔍',
     description: 'Research and analyze your competition to find your competitive advantage',
     shortDescription: 'Research competitors',
-  // Optional SEO overrides
-  seoTitle: 'Competitor Analysis Tool for Startups',
-  seoDescription: 'Analyze competitors, strengths, and gaps to find your unfair advantage.',
+    seoTitle: 'Competitor Analysis Tool for Startups',
+    seoDescription: 'Analyze competitors, strengths, and gaps to find your unfair advantage.',
   },
   {
     id: 'idea-refiner',
@@ -50,8 +25,8 @@ export const TOOLS = [
     icon: '💡',
     description: 'Refine and improve your business concept with expert insights',
     shortDescription: 'Refine business ideas',
-  seoTitle: 'Startup Idea Refiner',
-  seoDescription: 'Polish your business idea with AI feedback and actionable suggestions.',
+    seoTitle: 'Startup Idea Refiner',
+    seoDescription: 'Polish your business idea with AI feedback and actionable suggestions.',
   },
   {
     id: 'pitch-generator',
@@ -59,8 +34,8 @@ export const TOOLS = [
     icon: '🎯',
     description: 'Create compelling investor pitches that secure funding',
     shortDescription: 'Generate investor pitches',
-  seoTitle: 'AI Pitch Generator',
-  seoDescription: 'Create concise, compelling investor pitches powered by AI.',
+    seoTitle: 'AI Pitch Generator',
+    seoDescription: 'Create concise, compelling investor pitches powered by AI.',
   },
   {
     id: 'pitch-deck-builder',
@@ -68,8 +43,8 @@ export const TOOLS = [
     icon: '📊',
     description: 'Build slide-by-slide pitch deck content for presentations',
     shortDescription: 'Build pitch decks',
-  seoTitle: 'Pitch Deck Builder',
-  seoDescription: 'Generate slide content for your startup pitch deck in minutes.',
+    seoTitle: 'Pitch Deck Builder',
+    seoDescription: 'Generate slide content for your startup pitch deck in minutes.',
   },
   {
     id: 'market-validation',
@@ -77,8 +52,8 @@ export const TOOLS = [
     icon: '📈',
     description: 'Validate your market opportunity and business assumptions',
     shortDescription: 'Validate market fit',
-  seoTitle: 'Market Validation Tool',
-  seoDescription: 'Assess market size, segments, and gaps to validate your opportunity.',
+    seoTitle: 'Market Validation Tool',
+    seoDescription: 'Assess market size, segments, and gaps to validate your opportunity.',
   },
   {
     id: 'plan-comparator',
@@ -86,8 +61,8 @@ export const TOOLS = [
     icon: '⚖️',
     description: 'Compare different business strategies and approaches',
     shortDescription: 'Compare strategies',
-  seoTitle: 'Business Plan Comparator',
-  seoDescription: 'Compare strategies side-by-side to choose the best path forward.',
+    seoTitle: 'Business Plan Comparator',
+    seoDescription: 'Compare strategies side-by-side to choose the best path forward.',
   },
 ] as const;
 

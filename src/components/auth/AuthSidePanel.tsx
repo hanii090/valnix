@@ -1,15 +1,16 @@
 "use client"
 
-import { TESTIMONIALS, PLAN_LIMITS } from '@/lib/constants'
+import { TESTIMONIALS } from '@/lib/constants'
+import { PLANS } from '@/lib/plan'
 import Image from 'next/image'
 
 /**
  * AuthSidePanel
  * Provides consistent trust & value messaging on auth pages.
- * Pulls dynamic plan data from PLAN_LIMITS to avoid hardcoded drift.
+ * Pulls dynamic plan data from PLANS to avoid hardcoded drift.
  */
 export function AuthSidePanel() {
-  const free = PLAN_LIMITS.free
+  const free = PLANS.free
   const testimonials = TESTIMONIALS.slice(0, 2)
   const logos = [
     { src: '/logos/yc.svg', alt: 'YC', w: 44 },
@@ -27,10 +28,10 @@ export function AuthSidePanel() {
         <div>
           <h3 className="text-sm font-semibold mb-3">Free Plan Includes</h3>
           <ul className="space-y-2 text-xs text-muted-foreground">
-            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />{free.dailyLimit} AI generations / day</li>
-            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />Access to {free.allowedTools.length} core tools</li>
+            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />{free.quota.generationsPerDay} AI generations / day</li>
+            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />Access to 6 core tools</li>
             <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />Community support</li>
-            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />Lightweight PDF export</li>
+            <li className="flex items-start"><span className="mt-1 mr-2 h-1.5 w-1.5 rounded-full bg-brand" />Basic PDF export</li>
           </ul>
         </div>
         <div className="space-y-5">
