@@ -222,7 +222,7 @@ export function FAQSection() {
               Still Have Questions?
             </h2>
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Can't find what you're looking for? Our support team is here to help you get the most out of Valnix.
+              Can&apos;t find what you&apos;re looking for? Our support team is here to help you get the most out of Valnix.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
