@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { wouldCreateRedirectLoop } from "./lib/safe-redirect";
 
 /**
  * Public routes are accessible without auth and won't trigger protect().
@@ -24,6 +25,15 @@ export default clerkMiddleware(async (auth, req) => {
   // DO NOT call currentUser() or anything async-heavy here. Edge only.
   const { userId } = await auth();
   const pathname = req.nextUrl.pathname;
+
+  // Prevent redirect loops: if someone tries to access auth pages with a redirect_url that would create a loop
+  if (pathname.startsWith("/auth/sign-in") || pathname.startsWith("/sign-in")) {
+    const redirectUrl = req.nextUrl.searchParams.get("redirect_url");
+    if (redirectUrl && wouldCreateRedirectLoop(redirectUrl)) {
+      const safeUrl = new URL("/dashboard", req.url);
+      return Response.redirect(safeUrl);
+    }
+  }
 
   // If user is signed in and tries to access sign-in/up, redirect to dashboard
   if (userId && (pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up"))) {

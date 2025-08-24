@@ -4,6 +4,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react'
+import { getSafeAuthRedirectUrl } from '@/lib/safe-redirect';
 
 interface Props {
   children: ReactNode
@@ -57,7 +58,17 @@ export class ErrorBoundary extends Component<Props, State> {
     if (isAuthError && typeof window !== 'undefined') {
       console.log('Auth error detected, will redirect to login in 3 seconds...')
       setTimeout(() => {
-        window.location.href = `/auth/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`
+        // Prevent redirect loops by checking if current path would create a loop
+        const currentPath = window.location.pathname;
+        const safeRedirectUrl = getSafeAuthRedirectUrl(currentPath);
+        
+        if (safeRedirectUrl === '/dashboard') {
+          // If we're already on an auth page, redirect to dashboard instead
+          window.location.href = '/dashboard';
+        } else {
+          // Safe redirect with current path as redirect_url
+          window.location.href = `/auth/sign-in?redirect_url=${encodeURIComponent(safeRedirectUrl)}`
+        }
       }, 3000)
     }
 
