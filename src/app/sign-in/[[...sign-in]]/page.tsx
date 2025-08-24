@@ -13,6 +13,7 @@ export default function Page() {
       <SignIn 
         afterSignInUrl={next} 
         redirectUrl={next}
+        signUpUrl="/sign-up"
       />
     </div>
   );

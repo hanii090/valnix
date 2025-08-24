@@ -164,10 +164,10 @@ export function Navbar() {
             ) : (
               <>
                 <Button variant="ghost" asChild>
-                  <Link href="/auth/sign-in">Sign In</Link>
+                  <Link href="/sign-in">Sign In</Link>
                 </Button>
                 <Button asChild className="shadow-sm hover:shadow">
-                  <Link href="/auth/sign-up">Start Free</Link>
+                  <Link href="/sign-up">Start Free</Link>
                 </Button>
               </>
             )}
@@ -251,12 +251,12 @@ export function Navbar() {
                     <>
                       <SheetClose asChild>
                         <Button variant="ghost" asChild className="justify-start text-left">
-                          <Link href="/auth/sign-in">Sign In</Link>
+                          <Link href="/sign-in">Sign In</Link>
                         </Button>
                       </SheetClose>
                       <SheetClose asChild>
                         <Button asChild className="justify-start text-left">
-                          <Link href="/auth/sign-up">Start Free</Link>
+                          <Link href="/sign-up">Start Free</Link>
                         </Button>
                       </SheetClose>
                     </>

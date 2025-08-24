@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
           window.location.href = '/dashboard';
         } else {
           // Safe redirect with current path as next parameter
-          window.location.href = `/auth/sign-in?next=${encodeURIComponent(safeNext)}`
+          window.location.href = `/sign-in?next=${encodeURIComponent(safeNext)}`
         }
       }, 3000)
     }

@@ -7,7 +7,7 @@ import { safeRedirect } from './safe-redirect'
  * Prevents infinite redirect loops by sanitizing the next parameter.
  */
 export function redirectToSignIn(returnTo?: string) {
-  const basePath = '/auth/sign-in'
+  const basePath = '/sign-in'
   const safeNext = safeRedirect(returnTo)
   
   if (safeNext !== '/dashboard') {
