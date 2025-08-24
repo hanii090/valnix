@@ -31,6 +31,12 @@ export default clerkMiddleware(async (auth, req) => {
     return Response.redirect(url);
   }
 
+  // If user is signed in and tries to access auth routes, redirect to dashboard
+  if (userId && pathname.startsWith("/auth")) {
+    const url = new URL("/dashboard", req.url);
+    return Response.redirect(url);
+  }
+
   // If user is signed in and tries to access sso-callback, redirect to dashboard
   if (userId && pathname.startsWith("/sso-callback")) {
     const url = new URL("/dashboard", req.url);

@@ -8,6 +8,6 @@ export default async function AuthRedirect() {
   if (userId) {
     redirect('/dashboard');
   } else {
-    redirectToSignIn();
+    redirect('/sign-in');
   }
 }

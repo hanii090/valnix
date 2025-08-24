@@ -61,7 +61,7 @@ export function HeroSection() {
               asChild
             >
               <Link
-                href="/auth/sign-up"
+                href="/sign-up"
                 onClick={() => setCtaStatus('Redirecting to sign up')}
               >
                 <Rocket className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" />
