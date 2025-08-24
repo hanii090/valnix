@@ -188,7 +188,9 @@ export function FAQSection() {
               <p className="text-muted-foreground mb-6">
                 {searchQuery 
                   ? `No FAQs match your search for "${searchQuery}"`
-                  : `No FAQs found in the "${selectedCategory}" category`
+                  : selectedCategory !== 'all'
+                  ? `No FAQs found in the "${selectedCategory}" category`
+                  : 'No FAQs found in the selected category.'
                 }
               </p>
               {searchQuery && (

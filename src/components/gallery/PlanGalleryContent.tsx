@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -43,11 +43,7 @@ export function PlanGalleryContent({ initialPlans = [] }: PlanGalleryContentProp
     { id: 'real-estate', name: 'Real Estate', icon: Users }
   ]
 
-  useEffect(() => {
-    fetchPlans()
-  }, [])
-
-  const fetchPlans = async () => {
+  const fetchPlans = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -74,7 +70,11 @@ export function PlanGalleryContent({ initialPlans = [] }: PlanGalleryContentProp
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedCategory])
+
+  useEffect(() => {
+    fetchPlans()
+  }, [fetchPlans])
 
   const filteredPlans = plans.filter(plan => {
     if (searchQuery) {

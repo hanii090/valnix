@@ -6,14 +6,25 @@ import { Star, CheckCircle, Quote } from 'lucide-react'
 import { TESTIMONIALS } from '@/lib/constants'
 import { useRef, useEffect } from 'react'
 
+// Define GSAP interface
+interface GSAP {
+  fromTo: (target: Element[], fromVars: object, toVars: object) => void;
+}
+
+interface WindowWithGSAP extends Window {
+  gsap?: GSAP;
+}
+
 export function TestimonialsSection() {
   const sectionRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (sectionRef.current && typeof window !== 'undefined') {
-      const gsap = (window as any).gsap
+      const gsap = (window as WindowWithGSAP).gsap
       if (gsap) {
-        gsap.fromTo(sectionRef.current.children, 
+        // Convert HTMLCollection to Array
+        const children = Array.from(sectionRef.current.children)
+        gsap.fromTo(children, 
           { opacity: 0, y: 50 },
           { 
             opacity: 1, 
@@ -73,7 +84,7 @@ export function TestimonialsSection() {
                 <div className="relative">
                   <Quote className="w-8 h-8 text-primary/20 absolute -top-2 -left-2" />
                   <blockquote className="text-muted-foreground leading-relaxed italic">
-                    "{testimonial.content}"
+                    &ldquo;{testimonial.content}&rdquo;
                   </blockquote>
                 </div>
 
@@ -88,7 +99,7 @@ export function TestimonialsSection() {
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-semibold text-foreground">{testimonial.name}</h4>
                       {testimonial.verified && (
-                        <CheckCircle className="w-4 h-4 text-green-500" title="Verified User" />
+                        <CheckCircle className="w-4 h-4 text-green-500" />
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">{testimonial.role}</p>
@@ -104,7 +115,7 @@ export function TestimonialsSection() {
                 {/* Helpful Badge */}
                 <div className="flex justify-between items-center pt-4 border-t border-border/20">
                   <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                    {testimonial.helpful}% found helpful
+                    Verified customer
                   </Badge>
                   <div className="text-xs text-muted-foreground">
                     Verified customer

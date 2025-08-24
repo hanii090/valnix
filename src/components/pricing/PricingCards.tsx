@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { listPlans } from '@/lib/plan'
 import { formatAmount } from '@/lib/currency'
-import { Check, Star, Zap, Crown, Users, Sparkles, Shield, Rocket, Target, Award, Gem, CheckCircle } from 'lucide-react'
+import { Check, Star, Zap, Crown, Users, Sparkles, Shield, Rocket, Target, Award, CheckCircle } from 'lucide-react'
 import { useAuth } from '@clerk/nextjs'
 
 type Currency = 'USD' | 'EUR' | 'GBP'
