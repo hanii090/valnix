@@ -1,262 +1,427 @@
-# Valnix - AI-Powered Business Planning SaaS
+# Valnix - AI-Powered Business Planning Platform
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.4.5-black)](https://nextjs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC)](https://tailwindcss.com/)
 
-Valnix is a premium AI-powered SaaS platform that helps entrepreneurs and businesses create comprehensive business plans using advanced AI technology. Built with Next.js 15, TypeScript, and integrated with Supabase, Clerk, and OpenRouter.
+> **Valnix** is an AI-powered business planning platform that helps entrepreneurs, startups, and businesses create comprehensive business plans using advanced AI tools and professional templates.
 
 ## 🚀 Features
 
-### Phase 1 - Frontend Foundation ✅
-- Modern, responsive UI with Tailwind CSS
-- Interactive hero section with GSAP animations
-- Tool showcase with 6 AI business planning tools
-- Plan gallery for community sharing
-- Dark/light theme support
+- **6 AI-Powered Tools**: Competitor Analysis, Idea Refiner, Pitch Generator, Pitch Deck Builder, Market Validation, Plan Comparator
+- **Professional Templates**: Industry-specific business plan templates
+- **Export Options**: PDF, Word, PowerPoint, and Excel export with custom branding
+- **Plan Gallery**: Browse and learn from successful business plans
+- **Team Collaboration**: Work together on business strategies
+- **Analytics Dashboard**: Track your planning progress and success metrics
+- **Multi-Platform Support**: Web, mobile-responsive design
 
-### Phase 2 - Backend Integration ✅
-- **Authentication**: Clerk integration with user management
-- **Database**: Supabase with Row Level Security (RLS)
-- **AI Integration**: OpenRouter API for 6 business planning tools
-- **PDF Export**: Custom branded PDF generation
-- **Usage Tracking**: Plan-based daily limits
-- **Plan Gallery**: Public plan sharing and discovery
+## 🏗️ Architecture
 
-## 🛠️ Tech Stack
-
-### Frontend
-- **Framework**: Next.js 15 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS 4.0
-- **UI Components**: Radix UI + Custom components
-- **Animations**: GSAP
-
-### Backend
-- **Database**: Supabase (PostgreSQL)
+- **Frontend**: Next.js 14 with TypeScript and Tailwind CSS
+- **Backend**: Next.js API routes with Supabase
+- **Database**: PostgreSQL with Supabase
 - **Authentication**: Clerk
-- **AI**: OpenRouter (Claude 3.5 Sonnet)
-- **Payments**: Clerk Billing
-- **PDF Generation**: pdf-lib
-
-### Infrastructure
+- **AI Services**: OpenRouter, OpenAI, Anthropic
+- **Payments**: Stripe
+- **Storage**: Supabase Storage
 - **Deployment**: Vercel (recommended)
-- **Database**: Supabase Cloud
-- **File Storage**: Supabase Storage
-- **Analytics**: Built-in usage tracking
 
-## 🎯 AI Business Planning Tools
+## 📋 Prerequisites
 
-1. **Competitor Analysis** - Analyze competition and market opportunities
-2. **Idea Refiner** - Refine and improve business concepts
-3. **Pitch Generator** - Create compelling investor pitches
-4. **Pitch Deck Builder** - Build slide-by-slide pitch deck content
-5. **Market Validation** - Validate market opportunity and assumptions
-6. **Plan Comparator** - Compare different business strategies
-
-## 💰 Pricing Tiers
-
-| Plan | Price | Daily Limit | Features |
-|------|-------|-------------|----------|
-| **Free** | £0 | 5 analyses | Basic tools, PDF export |
-| **Starter** | £10/mo | 25 analyses | All tools, plan gallery |
-| **Pro** | £29/mo | 100 analyses | Priority AI, API access |
-| **Business** | £79/mo | Unlimited | White-label, custom training |
-
-## 🚀 Quick Start
-
-### Prerequisites
 - Node.js 18+ 
 - npm or yarn
+- PostgreSQL database
 - Supabase account
 - Clerk account
-- OpenRouter API key
+- Stripe account
+- OpenRouter/OpenAI API key
 
-### 1. Clone the repository
+## 🛠️ Installation
+
+### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/yourusername/valnix.git
 cd valnix
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
+
 ```bash
 npm install
+# or
+yarn install
 ```
 
-### 3. Set up environment variables
+### 3. Environment Configuration
+
+Copy the environment example file and configure your variables:
+
 ```bash
-cp .env.example .env.local
+cp env.example .env.local
 ```
 
-Fill in your environment variables:
-```env
-# Clerk Auth
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-CLERK_SECRET_KEY=your_clerk_secret_key
-CLERK_WEBHOOK_SECRET=your_clerk_webhook_secret
+Fill in your actual values for:
+- Database credentials
+- API keys
+- Authentication settings
+- Payment processing
+- External services
 
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+### 4. Database Setup
 
-# OpenRouter
-OPENROUTER_API_KEY=your_openrouter_api_key
+#### Option A: Supabase (Recommended)
 
-# Clerk Billing
-NEXT_PUBLIC_CLERK_STARTER_PLAN_ID=plan_starter
-NEXT_PUBLIC_CLERK_PRO_PLAN_ID=plan_pro
+1. Create a new Supabase project
+2. Run the database schema:
 
-# App URL
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### 4. Set up the database
-Run the SQL schema in your Supabase dashboard:
 ```bash
-# Copy the contents of supabase/schema.sql and run it in Supabase SQL Editor
+# Connect to your Supabase database
+psql "postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres"
+
+# Run the schema
+\i db/schema.sql
 ```
 
-### 5. Configure webhooks
+#### Option B: Local PostgreSQL
 
-#### Clerk Webhook
-- Go to Clerk Dashboard → Webhooks
-- Add endpoint: `https://yourapp.com/api/webhooks/clerk`
-- Subscribe to: `user.created`, `user.deleted`
+1. Install PostgreSQL locally
+2. Create a new database
+3. Run the schema:
 
-### 6. Run the development server
+```bash
+psql -U postgres -d valnix -f db/schema.sql
+```
+
+### 5. Development Server
+
 ```bash
 npm run dev
+# or
+yarn dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## 📁 Project Structure
+## 🚀 Production Deployment
 
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── api/               # API routes
-│   │   ├── generate/    # AI generation endpoint
-│   │   ├── export/       # PDF export
-│   │   └── webhooks/     # Clerk webhooks
-│   ├── auth/             # Authentication pages
-│   ├── dashboard/        # User dashboard
-│   ├── plans/            # Public plan pages
-│   ├── pricing/          # Pricing page
-│   └── tools/            # Chat tools page
-├── components/            # React components
-│   ├── homepage/         # Landing page
-│   ├── layout/           # Layout components
-│   ├── pricing/          # Pricing components
-│   ├── tools/            # AI tool interfaces
-│   └── ui/               # Base UI components
-└── lib/                  # Utilities and configs
-    ├── openrouter.ts     # AI integration
-    ├── supabase.ts       # Database client
-    ├── usage.ts          # Usage tracking
-    └── pdf-export.ts     # PDF generation
+### Vercel Deployment (Recommended)
+
+1. **Connect Repository**
+   ```bash
+   vercel --prod
+   ```
+
+2. **Configure Environment Variables**
+   - Go to Vercel Dashboard → Your Project → Settings → Environment Variables
+   - Add all variables from `.env.local`
+
+3. **Deploy**
+   ```bash
+   git push origin main
+   ```
+
+### Docker Deployment
+
+1. **Build Image**
+   ```bash
+   docker build -t valnix .
+   ```
+
+2. **Run Container**
+   ```bash
+   docker run -p 3000:3000 --env-file .env.local valnix
+   ```
+
+### Manual Server Deployment
+
+1. **Build Application**
+   ```bash
+   npm run build
+   ```
+
+2. **Start Production Server**
+   ```bash
+   npm start
+   ```
+
+## 🔧 Configuration
+
+### Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `NEXT_PUBLIC_APP_URL` | Your application URL | Yes |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk public key | Yes |
+| `CLERK_SECRET_KEY` | Clerk secret key | Yes |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key | Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key | Yes |
+| `OPENROUTER_API_KEY` | OpenRouter API key | Yes |
+| `STRIPE_SECRET_KEY` | Stripe secret key | Yes |
+| `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key | Yes |
+
+### Database Configuration
+
+The application uses PostgreSQL with the following key tables:
+- `users` - User accounts and profiles
+- `business_plans` - Business plan documents
+- `ai_generations` - AI tool usage history
+- `subscription_plans` - Pricing plans
+- `user_subscriptions` - User subscription data
+
+### AI Service Configuration
+
+Configure your preferred AI providers in the environment variables:
+- **OpenRouter** (recommended for cost-effectiveness)
+- **OpenAI** (fallback option)
+- **Anthropic** (alternative for specific use cases)
+
+## 📊 Usage
+
+### For Users
+
+1. **Sign Up**: Create an account at `/sign-up`
+2. **Choose Tool**: Select from 6 AI-powered business planning tools
+3. **Input Details**: Provide your business idea or requirements
+4. **Generate Plan**: AI creates comprehensive business plan
+5. **Customize**: Edit and refine the generated content
+6. **Export**: Download in your preferred format
+7. **Share**: Publish to plan gallery or share with team
+
+### For Developers
+
+1. **API Endpoints**: All tools available via `/api/generate`
+2. **Webhooks**: Configure webhooks for real-time updates
+3. **Customization**: Modify AI prompts and business logic
+4. **Integration**: Use our API for custom integrations
+
+## 🧪 Testing
+
+### Run Tests
+
+```bash
+# Unit tests
+npm run test
+
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:coverage
 ```
 
-## 🔧 API Endpoints
+### Test Configuration
+
+- **Unit Tests**: Vitest + React Testing Library
+- **E2E Tests**: Playwright
+- **API Tests**: Supertest
+- **Database Tests**: Test database with transactions
+
+## 📈 Monitoring & Analytics
+
+### Built-in Monitoring
+
+- **Performance**: Next.js built-in performance monitoring
+- **Errors**: Error boundary with error reporting
+- **Analytics**: User behavior and tool usage tracking
+- **Health Checks**: `/api/health` endpoint
+
+### External Monitoring (Optional)
+
+- **Sentry**: Error tracking and performance monitoring
+- **PostHog**: Product analytics and user insights
+- **Vercel Analytics**: Web vitals and performance metrics
+
+## 🔒 Security
+
+### Security Features
+
+- **Authentication**: Clerk-based secure authentication
+- **Authorization**: Role-based access control
+- **Rate Limiting**: API rate limiting to prevent abuse
+- **Data Encryption**: Encrypted data storage and transmission
+- **Input Validation**: Comprehensive input sanitization
+- **SQL Injection Protection**: Parameterized queries
+- **XSS Protection**: Content Security Policy headers
+
+### Security Best Practices
+
+1. **Environment Variables**: Never commit secrets to version control
+2. **API Keys**: Rotate API keys regularly
+3. **Database**: Use connection pooling and prepared statements
+4. **HTTPS**: Always use HTTPS in production
+5. **Updates**: Keep dependencies updated
+6. **Audit**: Regular security audits and penetration testing
+
+## 🚨 Troubleshooting
+
+### Common Issues
+
+1. **Database Connection Errors**
+   - Check Supabase credentials
+   - Verify database is running
+   - Check network connectivity
+
+2. **AI Generation Failures**
+   - Verify API key validity
+   - Check API rate limits
+   - Review error logs
+
+3. **Authentication Issues**
+   - Verify Clerk configuration
+   - Check redirect URLs
+   - Clear browser cookies
+
+4. **Export Failures**
+   - Check file permissions
+   - Verify storage configuration
+   - Review error logs
+
+### Debug Mode
+
+Enable debug mode for detailed logging:
+
+```bash
+NEXT_PUBLIC_ENABLE_DEBUG=true npm run dev
+```
+
+## 📚 API Documentation
+
+### Core Endpoints
+
+- `POST /api/generate` - Generate business plan content
+- `GET /api/plans` - Retrieve user plans
+- `POST /api/export` - Export plans in various formats
+- `GET /api/health` - Health check endpoint
 
 ### Authentication
-- `POST /api/webhooks/clerk` - User creation/deletion sync
 
-### AI Tools
-- `POST /api/ai/generate` - Generate AI analysis
-- `POST /api/export/pdf` - Export analysis to PDF
+All protected endpoints require valid Clerk authentication tokens.
 
-### Billing
+### Rate Limiting
 
-### Plan Gallery
-- `GET /api/plans` - List public plans
-- `GET /api/plans/[slug]` - Get specific plan
-- `POST /api/plans` - Publish plan to gallery
-
-### Usage Tracking
-- `GET /api/usage` - Get usage stats and history
-
-## 🔒 Security Features
-
-- **Row Level Security**: All database access is protected
-- **Authentication**: Clerk handles user management
-- **API Protection**: All endpoints require authentication
-- **Webhook Verification**: Signed webhooks from Clerk
-- **Environment Variables**: Sensitive data in environment variables
-
-## 📈 Usage Tracking & Limits
-
-The system tracks daily usage per user and enforces plan-based limits:
-
-- **Free**: 5 analyses per day
-- **Starter**: 25 analyses per day  
-- **Pro**: 100 analyses per day
-- **Business**: Unlimited analyses
-
-Limits reset daily at midnight UTC via Supabase scheduled function.
-
-## 🧾 Billing & Plan Gating (Clerk)
-
-
-## 🎨 Customization
-
-### Adding New AI Tools
-1. Add tool configuration to `src/lib/openrouter.ts`
-2. Create tool page in `src/app/tools/[tool]/page.tsx`
-3. Update the tools list in `src/app/dashboard/page.tsx`
-
-### Modifying Pricing Plans
-1. Update `PRICING_PLANS` in `src/lib/plans.ts`
-2. Create corresponding plans in the Clerk dashboard
-3. Update environment variables with new Clerk plan IDs
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-1. Connect your GitHub repository to Vercel
-2. Add environment variables in Vercel dashboard
-3. Deploy!
-
-### Manual Deployment
-```bash
-npm run build
-npm start
-```
-
-## 📊 Analytics & Monitoring
-
-- Usage statistics per user and plan
-- User engagement metrics
-- Plan conversion analytics
+- **Free Plan**: 5 requests per day
+- **Starter Plan**: 25 requests per day
+- **Pro Plan**: 100 requests per day
+- **Business Plan**: Unlimited requests
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
-## 📝 License
+### Development Setup
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+### Code Style
+
+- **TypeScript**: Strict mode enabled
+- **ESLint**: Airbnb configuration
+- **Prettier**: Consistent code formatting
+- **Husky**: Pre-commit hooks
+
+## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🆘 Support
 
-- 📧 Email: support@valnix.com
-- 📖 Documentation: [docs.valnix.com](https://docs.valnix.com)
-- 🐛 Issues: [GitHub Issues](https://github.com/yourusername/valnix/issues)
+### Getting Help
 
-## 🔮 Roadmap
+- **Documentation**: [docs.valnix.com](https://docs.valnix.com)
+- **Community**: [community.valnix.com](https://community.valnix.com)
+- **Email**: support@valnix.com
+- **Discord**: [Join our Discord](https://discord.gg/valnix)
 
-- [ ] Team collaboration features
-- [ ] Custom AI model training
-- [ ] Advanced analytics dashboard
-- [ ] Mobile app
-- [ ] API for third-party integrations
-- [ ] White-label solutions
+### Bug Reports
+
+Please use our [GitHub Issues](https://github.com/yourusername/valnix/issues) for bug reports.
+
+### Feature Requests
+
+We welcome feature requests! Please submit them via GitHub Issues or our community forum.
+
+## 🏆 Production Checklist
+
+Before deploying to production, ensure you have:
+
+### ✅ Infrastructure
+- [ ] Production database configured
+- [ ] Environment variables set
+- [ ] SSL certificates installed
+- [ ] CDN configured
+- [ ] Backup strategy implemented
+
+### ✅ Security
+- [ ] Authentication configured
+- [ ] Rate limiting enabled
+- [ ] Input validation implemented
+- [ ] Error handling configured
+- [ ] Security headers set
+
+### ✅ Monitoring
+- [ ] Error tracking configured
+- [ ] Performance monitoring enabled
+- [ ] Health checks implemented
+- [ ] Logging configured
+- [ ] Alerting set up
+
+### ✅ Testing
+- [ ] Unit tests passing
+- [ ] Integration tests passing
+- [ ] E2E tests passing
+- [ ] Load testing completed
+- [ ] Security testing completed
+
+### ✅ Documentation
+- [ ] API documentation updated
+- [ ] User guides created
+- [ ] Deployment guide complete
+- [ ] Troubleshooting guide ready
+- [ ] Support contact information updated
+
+## 🔄 Updates & Maintenance
+
+### Regular Maintenance
+
+- **Weekly**: Review error logs and performance metrics
+- **Monthly**: Update dependencies and security patches
+- **Quarterly**: Performance optimization and feature updates
+- **Annually**: Security audit and infrastructure review
+
+### Update Process
+
+1. **Staging**: Test all changes in staging environment
+2. **Backup**: Create database and file backups
+3. **Deploy**: Deploy to production during low-traffic hours
+4. **Monitor**: Watch for any issues post-deployment
+5. **Rollback**: Have rollback plan ready if needed
+
+## 📊 Performance Metrics
+
+### Target Metrics
+
+- **Page Load Time**: < 2 seconds
+- **API Response Time**: < 500ms
+- **Uptime**: > 99.9%
+- **Error Rate**: < 0.1%
+
+### Monitoring Tools
+
+- **Vercel Analytics**: Web vitals and performance
+- **Supabase**: Database performance
+- **Clerk**: Authentication metrics
+- **Stripe**: Payment processing metrics
 
 ---
 
-Built with ❤️ by the Valnix team
+**Built with ❤️ by the Valnix Team**
+
+For more information, visit [valnix.com](https://valnix.com)

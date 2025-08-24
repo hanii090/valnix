@@ -44,6 +44,14 @@ export const dynamic = 'force-dynamic'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <style jsx global>{`
+          :root {
+            --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+          }
+        `}</style>
+      </head>
       <body className="font-sans antialiased bg-background text-foreground">
         <ClerkAppProvider>
           <ClerkLoader />

@@ -21,7 +21,28 @@
   --input: #2A2A2E;
   --ring: #F7A400;
   --radius: 0.5rem;
+  
+  /* Brand colors for gradients */
+  --brand: #F7A400;
+  --brand-light: #FFCC70;
+  --brand-dark: #E59400;
 }
 
 * { border-color: var(--border); }
 body { background-color: var(--background); color: var(--foreground); }
+
+/* Custom utility classes for brand gradients */
+.bg-gradient-brand {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
+}
+
+.text-gradient-brand {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.border-gradient-brand {
+  border-image: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%) 1;
+}
