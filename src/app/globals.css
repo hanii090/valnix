@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Font definitions */
+:root {
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
 /* Default (now dark / charcoal) theme */
 :root {
   --background: #0C0C0F;
@@ -31,18 +37,121 @@
 * { border-color: var(--border); }
 body { background-color: var(--background); color: var(--foreground); }
 
-/* Custom utility classes for brand gradients */
-.bg-gradient-brand {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
+/* Light theme (if needed) */
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #FFFFFF;
+    --foreground: #0C0C0F;
+    --card: #F8FAFC;
+    --card-foreground: #0C0C0F;
+    --popover: #F8FAFC;
+    --popover-foreground: #0C0C0F;
+    --primary: #F7A400;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F1F5F9;
+    --secondary-foreground: #0C0C0F;
+    --muted: #F1F5F9;
+    --muted-foreground: #64748B;
+    --accent: #F1F5F9;
+    --accent-foreground: #0C0C0F;
+    --destructive: #DC2626;
+    --border: #E2E8F0;
+    --input: #E2E8F0;
+    --ring: #F7A400;
+    
+    /* Brand colors for light theme */
+    --brand: #F7A400;
+    --brand-light: #FFCC70;
+    --brand-dark: #E59400;
+  }
 }
 
-.text-gradient-brand {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* Custom utility classes */
+.gradient-ring {
+  background: conic-gradient(from 0deg, var(--primary), var(--primary-light), var(--primary), var(--primary-light), var(--primary));
+  animation: rotate 4s linear infinite;
 }
 
-.border-gradient-brand {
-  border-image: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%) 1;
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Marquee animation for trusted by section */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee { 
+  width: 200%; 
+  animation: marquee 28s linear infinite; 
+}
+
+/* Pause animation on hover for better UX */
+.marquee:hover .animate-marquee,
+.marquee:focus-within .animate-marquee { 
+  animation-play-state: paused; 
+}
+
+/* Mobile devices: slightly slower */
+@media (hover: none) {
+  .animate-marquee { 
+    animation-duration: 36s; 
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { 
+    animation: none; 
+    transform: translateX(0); 
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-dark);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Selection styles */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Smooth transitions */
+* {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
 }
