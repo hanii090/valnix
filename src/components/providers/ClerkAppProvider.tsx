@@ -15,7 +15,7 @@ export function ClerkAppProvider({ children }: { children: React.ReactNode }) {
           colorInputText: 'var(--foreground)'
         },
         elements: {
-          card: 'bg-white dark:bg-card border border-border shadow-xl rounded-xl p-6',
+          card: 'bg-card border border-border shadow-xl rounded-xl p-6',
           headerTitle: 'text-foreground font-bold',
           headerSubtitle: 'text-muted-foreground',
           socialButtonsBlockButton: 'bg-background border border-border text-foreground hover:bg-accent',

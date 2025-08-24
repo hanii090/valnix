@@ -237,7 +237,7 @@ export function FAQSection() {
                 variant="outline" 
                 size="lg" 
                 onClick={() => window.location.href = '/docs'}
-                className="white/10 backdrop-blur-sm border-white/20 text-foreground hover:bg-white/20 hover:border-white/30 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                className="bg-accent/10 backdrop-blur-sm border-accent/20 text-foreground hover:bg-accent/20 hover:border-accent/30 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
               >
                 <HelpCircle className="w-5 h-5 mr-2" />
                 View Documentation

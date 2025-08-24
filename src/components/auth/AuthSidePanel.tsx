@@ -18,7 +18,7 @@ export function AuthSidePanel() {
     { src: '/logos/a16z.svg', alt: 'a16z', w: 56 },
   ]
   return (
-    <aside className="hidden lg:flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 w-full max-w-sm shrink-0 relative overflow-hidden">
+    <aside className="hidden lg:flex flex-col justify-between rounded-2xl border border-accent/20 bg-accent/10 backdrop-blur-xl p-8 w-full max-w-sm shrink-0 relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none opacity-[0.08] bg-[radial-gradient(circle_at_80%_20%,var(--color-brand),transparent_70%)]" />
       <div className="space-y-8 relative z-10">
         <div>
@@ -36,7 +36,7 @@ export function AuthSidePanel() {
         </div>
         <div className="space-y-5">
           {testimonials.map(t => (
-            <div key={t.name} className="p-4 rounded-lg border border-white/10 bg-white/5">
+            <div key={t.name} className="p-4 rounded-lg border border-accent/20 bg-accent/10">
               <p className="text-[13px] text-muted-foreground leading-relaxed mb-3">“{t.content.split('. ')[0]}.”</p>
               <div className="text-xs font-medium">
                 <span className="text-foreground">{t.name}</span>
